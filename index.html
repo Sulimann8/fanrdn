@@ -72,13 +72,13 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 <div class="sea"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <div class="app">
 <aside class="side glass" id="side">
-  <div class="brand"><div class="logo">ف</div><div><b>فن ردن</b><small>الثياب الجاهزة</small></div></div>
+  <div class="brand"><div class="logo" id="slogo">ف</div><div><b>فن ردن</b><small>الثياب الجاهزة</small></div></div>
   
   <nav class="nav" id="nav"></nav>
   <div class="foot">نسخة تجربة ببيانات وهمية لسنة 2026. أي شي تسجله هنا ما ينحفظ في الشيت.<br><button id="reset">إعادة بيانات التجربة</button></div>
 </aside>
 <main>
-  <header class="top glass"><div><h1 id="title">البيع</h1><p id="sub"></p></div><div class="when" id="when"></div><div class="tools"><div class="role" id="role"><button data-r="emp" class="on">الموظف</button><button data-r="mgr">المدير</button></div><button class="thm" id="thm" type="button"></button></div></header>
+  <header class="top glass"><div class="hlogo" id="hlogo">ف</div><div><h1 id="title">البيع</h1><p id="sub"></p></div><div class="when" id="when"></div><div class="tools"><div class="role" id="role"><button data-r="emp" class="on">الموظف</button><button data-r="mgr">المدير</button></div><button class="thm" id="thm" type="button"></button></div></header>
   <div id="view"></div>
 </main>
 </div>
@@ -152,6 +152,7 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:14px;color:var(--mute)}
 .mob{display:none}
+.hlogo{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--gold),color-mix(in oklab,var(--gold),#000 25%));color:#fff;font-weight:700;font-size:24px}.hlogo.img,.logo.img{background:none;box-shadow:none}.hlogo img,.logo img{width:100%;height:100%;object-fit:contain}.hlogo.big{width:88px;height:88px;font-size:36px;border-radius:22px}.logo{overflow:hidden}
 .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
 #offbar{position:fixed;top:0;left:0;right:0;z-index:30;display:none;background:var(--amber);color:#fff;text-align:center;font-weight:700;padding:6px 10px;font-size:14px}
 .gatebox{position:fixed;inset:0;z-index:19;display:grid;place-items:center;padding:16px;background:var(--bg);overflow:auto}.gatebox .lock{margin:0}.gatebox .btn{min-height:56px;font-size:18px}.gatebox .in{margin-bottom:12px}
@@ -251,7 +252,7 @@ function go(v){if(LIVE&&mode!=='mgr'&&!NAV.emp.some(x=>x[0]===v))v='sale';if(!NA
 function toast(msg,cls='ok'){const t=$('#toast');t.className='toast glass show '+cls;t.textContent=msg;clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast glass',2600)}
 function render(){const mm=LIVE&&mode==='mgr';if(role==='emp'&&!mm)unlocked=false;const lk=role==='mgr'&&!unlocked&&!mm;const it=NAV[role].find(x=>x[0]===view);$('#title').textContent=it[1];$('#sub').textContent=lk?'اكتب الرمز السري للدخول':'';
  const d=now;$('#when').innerHTML='<b>'+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+'</b>';
- nav();$('#view').innerHTML=lk?lockView():V[view]();(lk?lockH:(H[view]||(()=>{})))();if(window.lucide)lucide.createIcons();}
+ nav();applyLogo();$('#view').innerHTML=lk?lockView():V[view]();(lk?lockH:(H[view]||(()=>{})))();if(window.lucide)lucide.createIcons();}
 const V={},H={};
 const PIN='123456';let unlocked=false;
 function lockView(){return '<section class="card glass lock"><div class="lk">'+icon('lock')+'</div><h2>واجهة المدير مقفلة</h2><p>اكتب الرمز السري (6 أرقام)</p><form id="pf" autocomplete="off"><input class="in" id="pin" type="password" inputmode="numeric" maxlength="6" dir="ltr" placeholder="••••••" aria-label="الرمز السري"><div id="pmsg"></div><button class="btn" style="width:100%">فتح</button></form></section>'}
@@ -392,10 +393,19 @@ function rgate(show){let g=$('#rgate');if(!show){if(g)g.remove();return}if(g)g.r
   $('#rf').onsubmit=async e=>{e.preventDefault();if(!ready){$('#rmsg').innerHTML='<div class="result info">لحظة، جاري التحميل…</div>';return}
    if(await pinOk(who,I.value)){mode=who;unlocked=who==='mgr';rgate(false);role=who;go(who==='mgr'?'dash':'sale')}else{$('#rmsg').innerHTML='<div class="result bad">الرمز غلط</div>';I.value='';I.focus()}}})}
 V.settings=()=>{const pf=(who,t)=>'<section class="card glass"><h2>'+icon('key-round')+t+'</h2><form class="f" id="pf_'+who+'" autocomplete="off"><div class="row2"><div><label for="n_'+who+'">الرمز الجديد</label><input class="in" id="n_'+who+'" type="password" inputmode="numeric" dir="ltr"></div><div><label for="c_'+who+'">أعد كتابته</label><input class="in" id="c_'+who+'" type="password" inputmode="numeric" dir="ltr"></div></div><button class="btn">حفظ</button></form></section>';
- return '<div class="grid g2">'+pf('emp','رمز الموظف')+pf('mgr','رمز المدير')+'</div><p class="sample">الرمز من 4 إلى 12 رقم، ويتغيّر على كل الأجهزة على طول.</p>'+EXTRA()};
-H.settings=()=>{extraH();setPins()};const setPins=()=>['emp','mgr'].forEach(who=>{$('#pf_'+who).onsubmit=async e=>{e.preventDefault();const a=$('#n_'+who).value,b=$('#c_'+who).value;
+ return '<div class="grid g2">'+pf('emp','رمز الموظف')+pf('mgr','رمز المدير')+'</div><p class="sample">الرمز من 4 إلى 12 رقم، ويتغيّر على كل الأجهزة على طول.</p>'+LOGOBOX()+EXTRA()};
+H.settings=()=>{extraH();setPins();logoH()};const setPins=()=>['emp','mgr'].forEach(who=>{$('#pf_'+who).onsubmit=async e=>{e.preventDefault();const a=$('#n_'+who).value,b=$('#c_'+who).value;
  if(!/^\d{4,12}$/.test(a))return toast('الرمز لازم يكون من 4 إلى 12 رقم','warn');if(a!==b)return toast('الرمزين مو نفس بعض','warn');
  try{await db.collection('settings').doc('pins').set({[who]:await hashPin(a)},{merge:true});toast('✅ تغيّر رمز '+(who==='mgr'?'المدير':'الموظف'));render()}catch(err){toast(FAILMSG,'bad')}}});
+// ===== الشعار
+let logoNow=null,demoLogo='';
+const curLogo=()=>LIVE?(FB.logo||''):demoLogo;
+function applyLogo(){const d=curLogo();if(d===logoNow)return;logoNow=d;const h=d?'<img src="'+d.replace(/"/g,'')+'" alt="الشعار">':'ف';['#hlogo','#slogo'].forEach(q=>{const e=$(q);if(e){e.innerHTML=h;e.classList.toggle('img',!!d)}});
+ let f=document.querySelector('link[rel=icon]');if(d){if(!f){f=document.createElement('link');f.rel='icon';document.head.appendChild(f)}f.href=d}else if(f)f.remove()}
+const LOGOBOX=()=>'<section class="card glass"><h2>'+icon('image')+'الشعار</h2><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="hlogo big'+(curLogo()?' img':'')+'">'+(curLogo()?'<img src="'+curLogo().replace(/"/g,'')+'" alt="الشعار">':'ف')+'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn" for="lf" style="display:inline-flex;align-items:center">تغيير الشعار</label><input type="file" id="lf" accept="image/*" hidden>'+(curLogo()?'<button class="btn ghost" id="lr">إزالة الشعار</button>':'')+'</div></div><p class="sample" style="margin-top:10px">يفضّل صورة مربعة بخلفية شفافة (PNG).</p></section>';
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=256,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let d=c.toDataURL('image/png');if(d.length>400000)d=c.toDataURL('image/jpeg',.85);ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function saveLogo(d){const done=()=>{toast(d?'✅ تغيّر الشعار':'انشال الشعار');applyLogo();render()};if(LIVE){fbw(db.collection('settings').doc('logo').set({d})).then(()=>{FB.logo=d;done()}).catch(()=>toast(FAILMSG,'bad'));return}demoLogo=d;done()}
+function logoH(){const f=$('#lf');if(f)f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;if(!/^image\//.test(x.type))return toast('اختر صورة','warn');try{saveLogo(await shrink(x))}catch(e){toast('ما قدرت أقرأ الصورة','bad')}};const r=$('#lr');if(r)r.onclick=()=>saveLogo('')}
 // ===== تنزيل نسخة احتياطية (Excel)
 async function backupXlsx(){const b=$('#bk');if(b)b.disabled=true;try{if(!window.XLSX)await loadJS('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
  const wb=XLSX.utils.book_new(),add=(name,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{'':'فاضي'}]),name);
@@ -412,7 +422,7 @@ const extraH=()=>{const b=$('#wipe');if(b)b.onclick=wipeDlg;const k=$('#bk');if(
 function wipeDlg(){dlg('<h2 style="color:var(--coral)">'+icon('alert-octagon')+'مسح كل البيانات</h2><p style="margin:0 0 12px">كل شي بينمسح نهائياً من كل الأجهزة، وما تقدر ترجعه.<br>للتأكيد اكتب كلمة <b>مسح</b>:</p><input class="in" id="wc" autocomplete="off" style="margin-bottom:12px"><div id="wmsg"></div><div class="row2"><button class="btn danger" id="wy" disabled>امسح الحين</button><button class="btn ghost" id="ec">إلغاء</button></div>');if(window.lucide)lucide.createIcons();
  $('#wc').oninput=e=>{$('#wy').disabled=e.target.value.trim()!=='مسح'};
  $('#wy').onclick=async()=>{if(!navigator.onLine){$('#wmsg').innerHTML='<div class="result bad">المسح يحتاج نت</div>';return}$('#wy').disabled=true;$('#wc').disabled=true;$('#wmsg').innerHTML='<div class="result info">جاري المسح…</div>';
-  try{const refs=[];for(const n of['orders','returns','receipts','customers','waitlist','counters','settings']){const q=await db.collection(n).get();q.docs.forEach(d=>{if(!(n==='settings'&&d.id==='pins'))refs.push(d.ref)})}
+  try{const refs=[];for(const n of['orders','returns','receipts','customers','waitlist','counters','settings']){const q=await db.collection(n).get();q.docs.forEach(d=>{if(!(n==='settings'&&(d.id==='pins'||d.id==='logo')))refs.push(d.ref)})}
    for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
    await db.collection('settings').doc('sizes').set({s0:[],s1:[]});closeDlg();toast('🧹 انمسح كل شي');render()}
   catch(e){$('#wmsg').innerHTML='<div class="result bad">ما كمل المسح — تأكد من الإنترنت وجرّب مرة ثانية</div>';$('#wy').disabled=false;$('#wc').disabled=false}}}
@@ -523,8 +533,8 @@ function gate(show,msg){let g=$('#gate');if(!show){if(g)g.remove();return}
 async function boot(){try{for(const f of['app','auth','firestore'])await loadJS('https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'+f+'-compat.js');firebase.initializeApp(FB_CONFIG);auth=firebase.auth();db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}}
  catch(e){gate(true,BAD+'ما قدرت أتصل — تأكد من الإنترنت وحدّث الصفحة</div>');return}
  let subs=[];auth.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];if(!u){ready=false;mode=null;for(const k in FB)delete FB[k];S=emptyS();unlocked=false;role='emp';view='sale';render();rgate(false);gate(true);return}
-  gate(false);if(!mode)rgate(true);const got=new Set();const on=(name,q)=>subs.push(q.onSnapshot(s=>{if(name==='sizes')FB.sizes=s.exists?s.data():null;else if(name==='pins')FB.pins=s.exists?s.data():{};else FB[name]=s.docs.map(d=>({id:d.id,...d.data()}));rebuild();got.add(name);if(!ready){if(got.size===7){ready=true;render()}}else softRender()},()=>toast('مشكلة في الاتصال بالبيانات','bad')));
-  on('customers',db.collection('customers'));on('orders',db.collection('orders'));on('receipts',db.collection('receipts'));on('returns',db.collection('returns'));on('waitlist',db.collection('waitlist'));on('sizes',db.collection('settings').doc('sizes'));on('pins',db.collection('settings').doc('pins'))})}
+  gate(false);if(!mode)rgate(true);const got=new Set();const on=(name,q)=>subs.push(q.onSnapshot(s=>{if(name==='sizes')FB.sizes=s.exists?s.data():null;else if(name==='pins')FB.pins=s.exists?s.data():{};else if(name==='logo'){FB.logo=s.exists?s.data().d||'':'';applyLogo()}else FB[name]=s.docs.map(d=>({id:d.id,...d.data()}));rebuild();got.add(name);if(!ready){if(got.size===8){ready=true;render()}}else softRender()},()=>toast('مشكلة في الاتصال بالبيانات','bad')));
+  on('customers',db.collection('customers'));on('orders',db.collection('orders'));on('receipts',db.collection('receipts'));on('returns',db.collection('returns'));on('waitlist',db.collection('waitlist'));on('sizes',db.collection('settings').doc('sizes'));on('pins',db.collection('settings').doc('pins'));on('logo',db.collection('settings').doc('logo'))})}
 // ===== تشغيل
 document.querySelectorAll('#role button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(a){e.preventDefault();go(a.dataset.v)}});
