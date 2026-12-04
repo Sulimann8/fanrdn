@@ -205,7 +205,7 @@ function load(){
  S={c:r.c.map(([p,n])=>({p,n})),o:r.o.map(([no,t,c,ty,sz,q,pay])=>({no,t,c,ty,sz,q,pay})),rc:r.rc.map(([t,ty,sz,q,note])=>({t,ty,sz,q,note})),rt:r.rt.map(([o,t,q,op,cond,why,nt,ns])=>({o,t,q,op,cond,why,nt,ns})),w:r.w.map(([c,ty,sz,q,t,act])=>({c,ty,sz,q,t,act})),sz:r.sz};
  [[12005,'r','bad','خياطة مفتوحة'],[11035,'x','ok','',0,'56x24'],[11040,'x','bad','بقعة',1,'58x24']].forEach(([o,op,cond,why,nt,ns])=>S.rt.push({o,t:'2026-12-04T17:20',q:1,op,cond,why,nt:nt??null,ns:ns??null}));
 }
-const FB_CONFIG=null;// ← أرقام ربط Firebase تنحط هنا. لو فاضي = وضع التجربة
+const FB_CONFIG={apiKey:"AIzaSyD3ODUzTsK7dLIODhLotLp20lpzoTmcFDw",authDomain:"fanrdn01.firebaseapp.com",projectId:"fanrdn01",storageBucket:"fanrdn01.firebasestorage.app",messagingSenderId:"301175510565",appId:"1:301175510565:web:be47a409511803994851cc"};// ← أرقام ربط Firebase تنحط هنا. لو فاضي = وضع التجربة
 const LIVE=!!FB_CONFIG,USERS={'ردن':'rdn@fanrdn.app'};let db=null,auth=null,ready=!LIVE;const FB={};
 const emptyS=()=>({c:[],o:[],rc:[],rt:[],w:[],sz:JSON.parse(JSON.stringify(RAW.sz))});
 if(LIVE)S=emptyS();else load();
