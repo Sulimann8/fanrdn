@@ -152,6 +152,7 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:14px;color:var(--mute)}
 .mob{display:none}
+.gatebox{position:fixed;inset:0;z-index:19;display:grid;place-items:center;padding:16px;background:var(--bg);overflow:auto}.gatebox .lock{margin:0}.gatebox .btn{min-height:56px;font-size:18px}.gatebox .in{margin-bottom:12px}
 .chips .empty{grid-column:1/-1;padding:14px 10px}
 #sub:empty{display:none}
 #dlg{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;overflow:auto}#dlg .dbox{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg)}
@@ -234,18 +235,19 @@ try{theme=localStorage.getItem('fr-theme')==='dark'?'dark':'light'}catch(e){}
 const applyTheme=()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('fr-theme',theme)}catch(e){}};applyTheme();
 const toggleTheme=()=>{theme=theme==='dark'?'light':'dark';applyTheme();render()};
 const NAV={emp:[['sale','البيع','shopping-bag'],['returns','الاسترجاع والتبديل','rotate-ccw'],['stock','المخزون','package'],['receive','استلام البضاعة','truck'],['wait','قائمة الانتظار','hourglass'],['search','بحث عميل','search'],['damage','التالف','trash-2']],mgr:[['dash','لوحة التحكم','layout-dashboard'],['year','ملخص السنة','calendar-range'],['top','الأكثر مبيعاً','trophy'],['best','أفضل العملاء','star'],['analysis','التحليل','line-chart'],['value','المخزون والقيمة','wallet'],['mwait','قائمة الانتظار','hourglass'],['mdamage','التالف والتبديل','trash-2'],['log','سجل الطلبات','list']]};
+if(LIVE)NAV.mgr.push(['settings','الإعدادات','settings']);let mode=null;
 const SUBS={sale:'سجّل بيعة جديدة، والمخزون ينقص لحاله',returns:'رجّع فلوس أو بدّل ثوب، والنظام يتحقق من كل شي',stock:'كم باقي من كل مقاس',receive:'كل شحنة توصلك تنضاف هنا',wait:'عملاء ينتظرون مقاس خلصان',search:'كل طلبات العميل في مكان واحد',damage:'القطع اللي رجعت وفيها خلل',dash:'نظرة سريعة على اليوم والشهر والسنة',year:'كل شهر في سطر',top:'المقاسات من الأكثر للأقل حسب الصافي',best:'العملاء مرتبين حسب الصرف',analysis:'متى يكثر البيع',value:'كم باقي وكم يسوى',mwait:'العملاء اللي ينتظرون مقاس',mdamage:'القطع التالفة والمقاسات اللي تتبدل',log:'كل طلبات السنة'};
 function waitState(w){if(w.act==='✅ اشترى')return['منتهي (اشترى)','info'];if(w.act==='✖ ملغي')return['ملغي','info'];const l=stock(w.ty,w.sz).left;return l>=w.q?['متوفر الحين — كلّم العميل','ok']:['ينتظر','warn']}
 function nav(){const it=NAV[role],ready=S.w.filter(w=>waitState(w)[1]==='ok').length;
  $('#nav').innerHTML=it.map(([k,l,ic])=>'<a href="#'+k+'" data-v="'+k+'" class="'+(k===view?'on':'')+'">'+icon(ic)+l+((k==='wait'||k==='mwait')&&ready?'<span class="n">'+ready+'</span>':'')+'</a>').join('');
  $('#mob').innerHTML=it.map(([k,l,ic])=>'<a href="#'+k+'" data-v="'+k+'" class="'+(k===view?'on':'')+'">'+icon(ic)+'<span>'+l.split(' ')[0]+'</span></a>').join('');
- document.querySelectorAll('#role button').forEach(b=>b.classList.toggle('on',b.dataset.r===role));
+ document.querySelectorAll('#role button').forEach(b=>b.classList.toggle('on',b.dataset.r===role));$('#role').style.display=LIVE&&mode!=='mgr'?'none':'';
 
  const tb=$('#thm');tb.innerHTML=icon(theme==='dark'?'sun':'moon');tb.title=theme==='dark'?'الوضع الفاتح':'الوضع الداكن';tb.setAttribute('aria-label',tb.title);tb.onclick=toggleTheme;}
-function setRole(r){role=r;go(NAV[r][0][0])}
-function go(v){if(!NAV[role].some(x=>x[0]===v))role=NAV.emp.some(x=>x[0]===v)?'emp':'mgr';view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render()}
+function setRole(r){if(LIVE&&mode!=='mgr')r='emp';role=r;go(NAV[r][0][0])}
+function go(v){if(LIVE&&mode!=='mgr'&&!NAV.emp.some(x=>x[0]===v))v='sale';if(!NAV[role].some(x=>x[0]===v))role=NAV.emp.some(x=>x[0]===v)?'emp':'mgr';view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render()}
 function toast(msg,cls='ok'){const t=$('#toast');t.className='toast glass show '+cls;t.textContent=msg;clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast glass',2600)}
-function render(){if(role==='emp')unlocked=false;const lk=role==='mgr'&&!unlocked;const it=NAV[role].find(x=>x[0]===view);$('#title').textContent=it[1];$('#sub').textContent=lk?'اكتب الرمز السري للدخول':'';
+function render(){const mm=LIVE&&mode==='mgr';if(role==='emp'&&!mm)unlocked=false;const lk=role==='mgr'&&!unlocked&&!mm;const it=NAV[role].find(x=>x[0]===view);$('#title').textContent=it[1];$('#sub').textContent=lk?'اكتب الرمز السري للدخول':'';
  const d=now;$('#when').innerHTML='<b>'+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+'</b>';
  nav();$('#view').innerHTML=lk?lockView():V[view]();(lk?lockH:(H[view]||(()=>{})))();if(window.lucide)lucide.createIcons();}
 const V={},H={};
@@ -376,13 +378,39 @@ V.value=()=>{const t=totals(),L=S.sz[vTy].map(z=>({z,...stock(vTy,z)})),sm=L.red
 H.value=()=>{$('#vt').querySelectorAll('button').forEach(b=>b.onclick=()=>{vTy=+b.dataset.i;vSel='';render()});document.querySelectorAll('#view button.chip').forEach(b=>b.onclick=()=>{vSel=b.dataset.z;render()})};
 V.mwait=()=>'<section class="card glass"><h2>'+icon('hourglass')+'قائمة الانتظار</h2>'+waitList(true)+'</section>';
 V.mdamage=()=>{const bad=S.rt.filter(r=>r.cond==='bad'),q=bad.reduce((a,r)=>a+r.q,0),xs=S.rt.filter(r=>r.op==='x').reduce((a,r)=>a+r.q,0);return '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi glass neg"><span>'+icon('trash-2')+'القطع التالفة</span><b>'+q+'</b><small>قيمتها '+SAR(q*PRICE)+'</small></div><div class="kpi glass"><span>'+icon('repeat')+'قطع التبديل</span><b>'+xs+'</b></div></div><section class="card glass"><h2>'+icon('list')+'قائمة التالف</h2>'+dmgList()+'</section>'};
+// ===== اختيار موظف/مدير + الرموز
+const DEFPIN={emp:'111111',mgr:'123456'};
+async function hashPin(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fanrdn:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pinOk(who,p){const h=(FB.pins||{})[who];return h?(await hashPin(p))===h:p===DEFPIN[who]}
+function rgate(show){let g=$('#rgate');if(!show){if(g)g.remove();return}if(g)g.remove();
+ document.body.insertAdjacentHTML('beforeend','<div id="rgate" class="gatebox"><div class="card glass lock"><div class="lk">'+icon('users')+'</div><h2>مين يستخدم الحين؟</h2><div id="rstep"><div class="row2"><button class="btn" data-w="emp">موظف</button><button class="btn" data-w="mgr">مدير</button></div></div></div></div>');if(window.lucide)lucide.createIcons();
+ document.querySelectorAll('#rgate [data-w]').forEach(b=>b.onclick=()=>{const who=b.dataset.w;
+  $('#rstep').innerHTML='<p>رمز '+(who==='mgr'?'المدير':'الموظف')+'</p><form id="rf" autocomplete="off"><input class="in" id="rp2" type="password" inputmode="numeric" dir="ltr" placeholder="••••••" aria-label="الرمز"><div id="rmsg"></div><div class="row2"><button class="btn" id="rgo">دخول</button><button class="btn ghost" type="button" id="rback">رجوع</button></div></form>';
+  const I=$('#rp2');try{I.focus()}catch(e){}$('#rback').onclick=()=>rgate(true);
+  $('#rf').onsubmit=async e=>{e.preventDefault();if(!ready){$('#rmsg').innerHTML='<div class="result info">لحظة، جاري التحميل…</div>';return}
+   if(await pinOk(who,I.value)){mode=who;unlocked=who==='mgr';rgate(false);role=who;go(who==='mgr'?'dash':'sale')}else{$('#rmsg').innerHTML='<div class="result bad">الرمز غلط</div>';I.value='';I.focus()}}})}
+V.settings=()=>{const pf=(who,t)=>'<section class="card glass"><h2>'+icon('key-round')+t+'</h2><form class="f" id="pf_'+who+'" autocomplete="off"><div class="row2"><div><label for="n_'+who+'">الرمز الجديد</label><input class="in" id="n_'+who+'" type="password" inputmode="numeric" dir="ltr"></div><div><label for="c_'+who+'">أعد كتابته</label><input class="in" id="c_'+who+'" type="password" inputmode="numeric" dir="ltr"></div></div><button class="btn">حفظ</button></form></section>';
+ return '<div class="grid g2">'+pf('emp','رمز الموظف')+pf('mgr','رمز المدير')+'</div><p class="sample">الرمز من 4 إلى 12 رقم، ويتغيّر على كل الأجهزة على طول.</p>'};
+H.settings=()=>['emp','mgr'].forEach(who=>{$('#pf_'+who).onsubmit=async e=>{e.preventDefault();const a=$('#n_'+who).value,b=$('#c_'+who).value;
+ if(!/^\d{4,12}$/.test(a))return toast('الرمز لازم يكون من 4 إلى 12 رقم','warn');if(a!==b)return toast('الرمزين مو نفس بعض','warn');
+ try{await db.collection('settings').doc('pins').set({[who]:await hashPin(a)},{merge:true});toast('✅ تغيّر رمز '+(who==='mgr'?'المدير':'الموظف'));render()}catch(err){toast(FAILMSG,'bad')}}});
+// ===== تنزيل نسخة احتياطية (Excel)
+async function backupXlsx(){const b=$('#bk');if(b)b.disabled=true;try{if(!window.XLSX)await loadJS('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+ const wb=XLSX.utils.book_new(),add=(name,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{'':'فاضي'}]),name);
+ add('الطلبات',S.o.map(o=>{const c=cust(o.c);return{'رقم الطلب':o.no,'التاريخ':o.t.replace('T',' '),'الجوال':c.p,'الاسم':c.n,'النوع':TY[o.ty],'المقاس':o.sz,'الكمية':o.q,'الدفع':PAY[o.pay],'المبلغ':o.q*PRICE}}));
+ add('المرتجعات',S.rt.map(r=>({'رقم الطلب':r.o,'التاريخ':r.t.replace('T',' '),'الكمية':r.q,'العملية':r.op==='x'?'تبديل':'استرجاع','الحالة':r.cond==='bad'?'تالف':'سليم','الخلل':r.why||'','الجديد':r.op==='x'?TY[r.nt]+' '+r.ns:''})));
+ add('الاستلام',S.rc.map(r=>({'التاريخ':r.t.replace('T',' '),'النوع':TY[r.ty],'المقاس':r.sz,'الكمية':r.q,'ملاحظة':r.note||''})));
+ add('العملاء',S.c.map(c=>({'الجوال':c.p,'الاسم':c.n})));
+ add('الانتظار',S.w.map(w=>{const c=cust(w.c);return{'الجوال':c.p,'الاسم':c.n,'النوع':TY[w.ty],'المقاس':w.sz,'الكمية':w.q,'التاريخ':w.t.replace('T',' '),'الإجراء':w.act||''}}));
+ add('المخزون',[0,1].flatMap(ty=>S.sz[ty].map(z=>{const k=stock(ty,z);return{'النوع':TY[ty],'المقاس':z,'المستلم':k.rec,'المباع والمبدّل':k.sold,'الراجع السليم':k.back,'الباقي':k.left}})));
+ XLSX.writeFile(wb,'fanrdn-backup-'+stamp().slice(0,10)+'.xlsx');toast('✅ تحمّلت النسخة')}catch(e){toast('ما قدرت أحمّل النسخة — تأكد من الإنترنت','bad')}if(b)b.disabled=false}
 // ===== مسح كل البيانات (زر مؤقت)
-const _dash=V.dash;V.dash=()=>_dash()+(LIVE?'<section class="card glass" style="border-color:var(--coral)"><h2 style="color:var(--coral)">'+icon('alert-octagon')+'مسح كل البيانات</h2><p style="margin:0 0 14px">يمسح الطلبات والمرتجعات والاستلام والعملاء وقائمة الانتظار وكل المقاسات، ويرجع ترقيم الطلبات من البداية.</p><button class="btn danger" id="wipe">مسح كل البيانات</button></section>':'');
-H.dash=()=>{const b=$('#wipe');if(b)b.onclick=wipeDlg};
+const _dash=V.dash;V.dash=()=>_dash()+(LIVE?'<section class="card glass"><h2>'+icon('download')+'نسخة احتياطية</h2><p style="margin:0 0 14px">ملف Excel فيه كل البيانات. احفظه في جوالك مرة كل أسبوع.</p><button class="btn" id="bk">تنزيل نسخة احتياطية</button></section>':'')+(LIVE?'<section class="card glass" style="border-color:var(--coral)"><h2 style="color:var(--coral)">'+icon('alert-octagon')+'مسح كل البيانات</h2><p style="margin:0 0 14px">يمسح الطلبات والمرتجعات والاستلام والعملاء وقائمة الانتظار وكل المقاسات، ويرجع ترقيم الطلبات من البداية.</p><button class="btn danger" id="wipe">مسح كل البيانات</button></section>':'');
+H.dash=()=>{const b=$('#wipe');if(b)b.onclick=wipeDlg;const k=$('#bk');if(k)k.onclick=backupXlsx};
 function wipeDlg(){dlg('<h2 style="color:var(--coral)">'+icon('alert-octagon')+'مسح كل البيانات</h2><p style="margin:0 0 12px">كل شي بينمسح نهائياً من كل الأجهزة، وما تقدر ترجعه.<br>للتأكيد اكتب كلمة <b>مسح</b>:</p><input class="in" id="wc" autocomplete="off" style="margin-bottom:12px"><div id="wmsg"></div><div class="row2"><button class="btn danger" id="wy" disabled>امسح الحين</button><button class="btn ghost" id="ec">إلغاء</button></div>');if(window.lucide)lucide.createIcons();
  $('#wc').oninput=e=>{$('#wy').disabled=e.target.value.trim()!=='مسح'};
  $('#wy').onclick=async()=>{$('#wy').disabled=true;$('#wc').disabled=true;$('#wmsg').innerHTML='<div class="result info">جاري المسح…</div>';
-  try{const refs=[];for(const n of['orders','returns','receipts','customers','waitlist','counters','settings']){const q=await db.collection(n).get();q.docs.forEach(d=>refs.push(d.ref))}
+  try{const refs=[];for(const n of['orders','returns','receipts','customers','waitlist','counters','settings']){const q=await db.collection(n).get();q.docs.forEach(d=>{if(!(n==='settings'&&d.id==='pins'))refs.push(d.ref)})}
    for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}
    await db.collection('settings').doc('sizes').set({s0:[],s1:[]});closeDlg();toast('🧹 انمسح كل شي');render()}
   catch(e){$('#wmsg').innerHTML='<div class="result bad">ما كمل المسح — تأكد من الإنترنت وجرّب مرة ثانية</div>';$('#wy').disabled=false;$('#wc').disabled=false}}}
@@ -445,16 +473,16 @@ function gate(show,msg){let g=$('#gate');if(!show){if(g)g.remove();return}
  $('#gmsg').innerHTML=msg||''}
 async function boot(){try{for(const f of['app','auth','firestore'])await loadJS('https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'+f+'-compat.js');firebase.initializeApp(FB_CONFIG);auth=firebase.auth();db=firebase.firestore()}
  catch(e){gate(true,BAD+'ما قدرت أتصل — تأكد من الإنترنت وحدّث الصفحة</div>');return}
- let subs=[];auth.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];if(!u){ready=false;for(const k in FB)delete FB[k];S=emptyS();unlocked=false;render();gate(true);return}
-  gate(false);const got=new Set();const on=(name,q)=>subs.push(q.onSnapshot(s=>{if(name==='sizes')FB.sizes=s.exists?s.data():null;else FB[name]=s.docs.map(d=>({id:d.id,...d.data()}));rebuild();got.add(name);if(!ready){if(got.size===6){ready=true;render()}}else softRender()},()=>toast('مشكلة في الاتصال بالبيانات','bad')));
-  on('customers',db.collection('customers'));on('orders',db.collection('orders'));on('receipts',db.collection('receipts'));on('returns',db.collection('returns'));on('waitlist',db.collection('waitlist'));on('sizes',db.collection('settings').doc('sizes'))})}
+ let subs=[];auth.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];if(!u){ready=false;mode=null;for(const k in FB)delete FB[k];S=emptyS();unlocked=false;role='emp';view='sale';render();rgate(false);gate(true);return}
+  gate(false);if(!mode)rgate(true);const got=new Set();const on=(name,q)=>subs.push(q.onSnapshot(s=>{if(name==='sizes')FB.sizes=s.exists?s.data():null;else if(name==='pins')FB.pins=s.exists?s.data():{};else FB[name]=s.docs.map(d=>({id:d.id,...d.data()}));rebuild();got.add(name);if(!ready){if(got.size===7){ready=true;render()}}else softRender()},()=>toast('مشكلة في الاتصال بالبيانات','bad')));
+  on('customers',db.collection('customers'));on('orders',db.collection('orders'));on('receipts',db.collection('receipts'));on('returns',db.collection('returns'));on('waitlist',db.collection('waitlist'));on('sizes',db.collection('settings').doc('sizes'));on('pins',db.collection('settings').doc('pins'))})}
 // ===== تشغيل
 document.querySelectorAll('#role button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(a){e.preventDefault();go(a.dataset.v)}});
 $('#reset').onclick=()=>{load();sale={ty:0,sz:'',q:1,pay:0};rs={p:'',no:0,q:'',op:'r',cond:'ok',why:'',nt:0,ns:''};toast('رجعت بيانات التجربة');render()};
 const start=(location.hash||'').slice(1);if(start&&(NAV.emp.some(x=>x[0]===start)||NAV.mgr.some(x=>x[0]===start))){role=NAV.emp.some(x=>x[0]===start)?'emp':'mgr';view=start}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==view&&(NAV.emp.some(x=>x[0]===h)||NAV.mgr.some(x=>x[0]===h)))go(h)});
-if(LIVE){const f=$('#reset').parentElement;f.remove();$('.tools').insertAdjacentHTML('beforeend','<button class="thm" id="lo" type="button" title="تسجيل خروج" aria-label="تسجيل خروج">'+icon('log-out')+'</button>');$('#lo').onclick=()=>{if(auth)auth.signOut()};gate(true);boot()}
+if(LIVE){role='emp';view='sale';const f=$('#reset').parentElement;f.remove();$('.tools').insertAdjacentHTML('beforeend','<button class="thm" id="sw" type="button" title="تبديل موظف/مدير" aria-label="تبديل موظف/مدير">'+icon('users')+'</button><button class="thm" id="lo" type="button" title="تسجيل خروج" aria-label="تسجيل خروج">'+icon('log-out')+'</button>');$('#lo').onclick=()=>{if(auth)auth.signOut()};$('#sw').onclick=()=>{mode=null;role='emp';view='sale';render();rgate(true)};gate(true);boot()}
 render();
 }
 </script>
