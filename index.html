@@ -613,6 +613,10 @@ async function boot(){try{for(const f of['app','auth','firestore'])await loadJS(
  let subs=[];auth.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];if(!u){ready=false;mode=null;for(const k in FB)delete FB[k];S=emptyS();unlocked=false;role='emp';view='sale';render();rgate(false);gate(true);return}
   gate(false);if(!mode)rgate(true);const got=new Set();const on=(name,q)=>subs.push(q.onSnapshot(s=>{if(name==='sizes')FB.sizes=s.exists?s.data():null;else if(name==='pins')FB.pins=s.exists?s.data():{};else if(name==='logo'){FB.logo=s.exists?s.data().d||'':'';applyLogo()}else if(name==='msg')FB.msg=s.exists?s.data().t||'':'';else if(name==='cost')FB.cost=s.exists?s.data():null;else FB[name]=s.docs.map(d=>({id:d.id,...d.data()}));rebuild();got.add(name);if(!ready){if(got.size===10){ready=true;render()}}else softRender()},()=>toast('مشكلة في الاتصال بالبيانات','bad')));
   on('customers',db.collection('customers'));on('orders',db.collection('orders'));on('receipts',db.collection('receipts'));on('returns',db.collection('returns'));on('waitlist',db.collection('waitlist'));on('sizes',db.collection('settings').doc('sizes'));on('pins',db.collection('settings').doc('pins'));on('logo',db.collection('settings').doc('logo'));on('msg',db.collection('settings').doc('msg'));on('cost',db.collection('settings').doc('cost'))})}
+// ===== الأرقام العربية تتحول لإنجليزية وأنت تكتب
+document.addEventListener('input',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||/^(file|checkbox|radio|date|month)$/.test(el.type))return;const v=el.value,num=el.dir==='ltr'||/numeric|decimal/.test(el.inputMode)||el.type==='password';
+ let w=v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));if(num)w=w.replace(/٫/g,'.');
+ if(w!==v){let a=null,b=null;try{a=el.selectionStart;b=el.selectionEnd}catch(_){}el.value=w;try{if(a!==null)el.setSelectionRange(a,b)}catch(_){}}},true);
 // ===== تشغيل
 document.querySelectorAll('#role button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(a){e.preventDefault();go(a.dataset.v)}});
