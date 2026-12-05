@@ -433,7 +433,7 @@ function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(f
 function saveLogo(d){const done=()=>{toast(d?'✅ تغيّر الشعار':'انشال الشعار');applyLogo();render()};if(LIVE){fbw(db.collection('settings').doc('logo').set({d})).then(()=>{FB.logo=d;done()}).catch(()=>toast(FAILMSG,'bad'));return}demoLogo=d;done()}
 function logoH(){const f=$('#lf');if(f)f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;if(!/^image\//.test(x.type))return toast('اختر صورة','warn');try{saveLogo(await shrink(x))}catch(e){toast('ما قدرت أقرأ الصورة','bad')}};const r=$('#lr');if(r)r.onclick=()=>saveLogo('')}
 // ===== تنزيل نسخة احتياطية (Excel)
-async function backupXlsx(){const b=$('#bk');if(b)b.disabled=true;try{if(!window.XLSX)await loadJS('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+async function backupXlsx(){const b=$('#bk'),lbl=b?b.textContent:'';if(b){if(b.disabled)return;b.disabled=true;b.textContent='جاري تجهيز الملف…'}try{if(!window.XLSX)await loadJS('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
  const wb=XLSX.utils.book_new(),add=(name,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{'':'فاضي'}]),name);
  add('الطلبات',S.o.map(o=>{const c=cust(o.c);return{'رقم الطلب':o.no,'التاريخ':o.t.replace('T',' '),'الجوال':c.p,'الاسم':c.n,'النوع':TY[o.ty],'المقاس':o.sz,'الكمية':o.q,'الدفع':PAY[o.pay],'المبلغ':o.q*PRICE}}));
  add('المرتجعات',S.rt.map(r=>({'رقم الطلب':r.o,'التاريخ':r.t.replace('T',' '),'الكمية':r.q,'العملية':r.op==='x'?'تبديل':'استرجاع','الحالة':r.cond==='bad'?'تالف':'سليم','الخلل':r.why||'','الجديد':r.op==='x'?TY[r.nt]+' '+r.ns:''})));
@@ -441,7 +441,7 @@ async function backupXlsx(){const b=$('#bk');if(b)b.disabled=true;try{if(!window
  add('العملاء',S.c.map(c=>({'الجوال':c.p,'الاسم':c.n})));
  add('الانتظار',S.w.map(w=>{const c=cust(w.c);return{'الجوال':c.p,'الاسم':c.n,'النوع':TY[w.ty],'المقاس':w.sz,'الكمية':w.q,'التاريخ':w.t.replace('T',' '),'الإجراء':w.act||''}}));
  add('المخزون',[0,1].flatMap(ty=>S.sz[ty].map(z=>{const k=stock(ty,z);return{'النوع':TY[ty],'المقاس':z,'المستلم':k.rec,'المباع والمبدّل':k.sold,'الراجع السليم':k.back,'الباقي':k.left}})));
- XLSX.writeFile(wb,'fanrdn-backup-'+stamp().slice(0,10)+'.xlsx');toast('✅ تحمّلت النسخة')}catch(e){toast('ما قدرت أحمّل النسخة — تأكد من الإنترنت','bad')}if(b)b.disabled=false}
+ XLSX.writeFile(wb,'fanrdn-backup-'+stamp().slice(0,10)+'.xlsx');toast('✅ تحمّلت النسخة')}catch(e){toast('ما قدرت أحمّل النسخة — تأكد من الإنترنت','bad')}const b2=$('#bk');if(b2){b2.disabled=false;b2.textContent=lbl||'تنزيل نسخة احتياطية'}}
 // ===== مسح كل البيانات (زر مؤقت)
 const EXTRA=()=>(LIVE?'<section class="card glass"><h2>'+icon('download')+'نسخة احتياطية</h2><p style="margin:0 0 14px">ملف Excel فيه كل البيانات. احفظه في جوالك مرة كل أسبوع.</p><button class="btn" id="bk">تنزيل نسخة احتياطية</button></section>':'')+(LIVE?'<section class="card glass" style="border-color:var(--coral)"><h2 style="color:var(--coral)">'+icon('alert-octagon')+'مسح كل البيانات</h2><p style="margin:0 0 14px">يمسح الطلبات والمرتجعات والاستلام والعملاء وقائمة الانتظار وكل المقاسات، ويرجع ترقيم الطلبات من البداية.</p><button class="btn danger" id="wipe">مسح كل البيانات</button></section>':'');
 const extraH=()=>{const b=$('#wipe');if(b)b.onclick=wipeDlg;const k=$('#bk');if(k)k.onclick=backupXlsx};
