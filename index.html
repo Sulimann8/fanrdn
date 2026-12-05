@@ -158,6 +158,17 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:14px;color:var(--mute)}
 .mob{display:none}
+:root[data-skin=liquid]{--glass:light-dark(rgba(255,255,255,.26),rgba(255,255,255,.055));--glass2:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1));--edge:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.2));--hl:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.32))}
+[data-skin=liquid] .glass{background:linear-gradient(155deg,light-dark(rgba(255,255,255,.45),rgba(255,255,255,.10)) 0%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 72%,light-dark(rgba(255,255,255,.22),rgba(255,255,255,.05)) 100%),var(--glass);backdrop-filter:blur(30px) saturate(190%) brightness(1.03);-webkit-backdrop-filter:blur(30px) saturate(190%) brightness(1.03);border-radius:30px;box-shadow:inset 0 1px 0 var(--hl),inset 0 -1px 0 light-dark(rgba(0,0,0,.05),rgba(0,0,0,.35)),0 14px 40px light-dark(rgba(11,37,41,.13),rgba(0,0,0,.45))}
+[data-skin=liquid] .sea i{opacity:.78;filter:blur(60px) saturate(140%)}
+[data-skin=liquid] .btn,[data-skin=liquid] .seg button,[data-skin=liquid] .mini,[data-skin=liquid] input.in,[data-skin=liquid] select.in,[data-skin=liquid] .role,[data-skin=liquid] .role button,[data-skin=liquid] .tag,[data-skin=liquid] .thm,[data-skin=liquid] .step{border-radius:999px}
+[data-skin=liquid] .chip,[data-skin=liquid] .li,[data-skin=liquid] .sc,[data-skin=liquid] .det,[data-skin=liquid] .result{border-radius:22px}
+[data-skin=liquid] .chip,[data-skin=liquid] .li,[data-skin=liquid] .in,[data-skin=liquid] .seg button,[data-skin=liquid] .btn.ghost,[data-skin=liquid] .mini,[data-skin=liquid] .thm{box-shadow:inset 0 1px 0 var(--hl);border-color:var(--edge)}
+[data-skin=liquid] .role button.on,[data-skin=liquid] .seg button.on,[data-skin=liquid] .chip.on,[data-skin=liquid] .nav a.on{box-shadow:inset 0 1px 0 var(--hl),0 6px 18px light-dark(rgba(11,37,41,.16),rgba(0,0,0,.4));backdrop-filter:blur(12px)}
+[data-skin=liquid] .nav a{border-radius:999px}
+[data-skin=liquid] .btn:not(.ghost):not(.danger){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px color-mix(in oklab,var(--gold),transparent 60%)}
+@media (max-width:820px){[data-skin=liquid] .mob{left:16px;right:16px;bottom:14px;border-radius:999px;padding:7px;background:linear-gradient(155deg,light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1)),rgba(255,255,255,0) 60%),light-dark(rgba(246,250,249,.86),rgba(10,28,32,.7))}[data-skin=liquid] .mob a{border-radius:999px}[data-skin=liquid] .mob a.on{background:var(--glass2);box-shadow:inset 0 1px 0 var(--hl),0 6px 18px light-dark(rgba(11,37,41,.18),rgba(0,0,0,.45))}}
+
 .fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fbar>svg{width:20px;height:20px;color:var(--gold);flex:none}.fbar .in{width:auto;min-height:42px;padding:6px 10px;flex:1 1 90px}.fbar .in:disabled{opacity:.5}
 .cols.many{gap:2px}.cols.many .col span{font-size:9.5px}.cols.many .col i em{display:none}
 .pr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.pr2 label{font-size:13px}.erow{display:grid;grid-template-columns:minmax(0,1fr) 92px 82px 40px;gap:6px;align-items:center}.erow .in{min-height:42px;padding:8px 10px;font-size:15px}.erow select.in{padding:8px 4px}
@@ -247,6 +258,7 @@ function money(a,b){let s=0,r=0;for(const o of S.o)if(inP(o.t,a,b))s+=o.q;for(co
 const mRange=(m,y=curY())=>[y+'-'+pad(m+1)+'-01',m===11?(y+1)+'-01-01':y+'-'+pad(m+2)+'-01'];
 const dayEnd=d=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+1);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
 const NOSZ='<div class="empty">ما فيه مقاسات — أضفها من صفحة المخزون</div>';
+let skin='glass';try{skin=localStorage.getItem('fr-skin')==='liquid'?'liquid':'glass'}catch(e){}document.documentElement.dataset.skin=skin;
 let role='emp',view='sale',theme='light';
 try{theme=localStorage.getItem('fr-theme')==='dark'?'dark':'light'}catch(e){}
 const applyTheme=()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('fr-theme',theme)}catch(e){}};applyTheme();
@@ -443,10 +455,13 @@ function rgate(show){let g=$('#rgate');if(!show){if(g)g.remove();return}if(g)g.r
   $('#rf').onsubmit=async e=>{e.preventDefault();if(!ready){$('#rmsg').innerHTML='<div class="result info">لحظة، جاري التحميل…</div>';return}
    if(await pinOk(who,I.value)){mode=who;rememberMode();unlocked=who==='mgr';rgate(false);role=who;go(who==='mgr'?'dash':'sale')}else{$('#rmsg').innerHTML='<div class="result bad">الرمز غلط</div>';I.value='';I.focus()}}})}
 V.settings=()=>{const pf=(who,t)=>'<section class="card glass"><h2>'+icon('key-round')+t+'</h2><form class="f" id="pf_'+who+'" autocomplete="off"><div class="row2"><div><label for="n_'+who+'">الرمز الجديد</label><input class="in" id="n_'+who+'" type="password" inputmode="numeric" dir="ltr"></div><div><label for="c_'+who+'">أعد كتابته</label><input class="in" id="c_'+who+'" type="password" inputmode="numeric" dir="ltr"></div></div><button class="btn">حفظ</button></form></section>';
- return '<div class="grid g2">'+pf('emp','رمز الموظف')+pf('mgr','رمز المدير')+'</div><p class="sample">الرمز من 4 إلى 12 رقم، ويتغيّر على كل الأجهزة على طول.</p>'+MSGBOX()+LOGOBOX()+EXTRA()};
-H.settings=()=>{extraH();setPins();logoH();msgH()};const setPins=()=>['emp','mgr'].forEach(who=>{$('#pf_'+who).onsubmit=async e=>{e.preventDefault();const a=$('#n_'+who).value,b=$('#c_'+who).value;
+ return '<div class="grid g2">'+pf('emp','رمز الموظف')+pf('mgr','رمز المدير')+'</div><p class="sample">الرمز من 4 إلى 12 رقم، ويتغيّر على كل الأجهزة على طول.</p>'+SKINBOX()+MSGBOX()+LOGOBOX()+EXTRA()};
+H.settings=()=>{extraH();setPins();logoH();msgH();skinH()};const setPins=()=>['emp','mgr'].forEach(who=>{$('#pf_'+who).onsubmit=async e=>{e.preventDefault();const a=$('#n_'+who).value,b=$('#c_'+who).value;
  if(!/^\d{4,12}$/.test(a))return toast('الرمز لازم يكون من 4 إلى 12 رقم','warn');if(a!==b)return toast('الرمزين مو نفس بعض','warn');
  try{await db.collection('settings').doc('pins').set({[who]:await hashPin(a)},{merge:true});toast('✅ تغيّر رمز '+(who==='mgr'?'المدير':'الموظف'));render()}catch(err){toast(FAILMSG,'bad')}}});
+// ===== شكل الموقع
+const SKINBOX=()=>'<section class="card glass"><h2>'+icon('sparkles')+'شكل الموقع<small>لهذا الجهاز</small></h2><div class="seg" id="skn"><button type="button" data-s="glass" class="'+(skin==='glass'?'on':'')+'">زجاجي</button><button type="button" data-s="liquid" class="'+(skin==='liquid'?'on':'')+'">زجاج سائل</button></div><p class="sample" style="margin-top:10px">الزجاج السائل أجمل بس أثقل شوي على الجوالات القديمة.</p></section>';
+function skinH(){const b=$('#skn');if(b)b.querySelectorAll('button').forEach(x=>x.onclick=()=>{skin=x.dataset.s;document.documentElement.dataset.skin=skin;try{localStorage.setItem('fr-skin',skin)}catch(e){}render()})}
 // ===== رسالة الواتساب
 const DEFMSG='هلا {الاسم}، معك فن ردن للخياطة الرجالية. مقاسك {النوع} {المقاس} صار متوفر عندنا، حياك الله.';
 let demoMsg='';const curMsg=()=>(LIVE?FB.msg:demoMsg)||DEFMSG;
