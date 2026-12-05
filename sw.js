@@ -1,5 +1,5 @@
 // فن ردن — يخلي الموقع يفتح بدون نت (بعد أول فتحة)
-const C='fanrdn-v1';
+const C='fanrdn-v2';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 const put=(r,res)=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res};
