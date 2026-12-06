@@ -62,7 +62,7 @@ function invEl(){if(IW)return IW;IW=document.createElement('div');IW.className='
   if(a==='x')IW.classList.remove('on');
   if(a==='p'){document.body.classList.add('tf-printing');const off=()=>{document.body.classList.remove('tf-printing');removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print();setTimeout(off,1500)}
   if(a==='w'&&curO){const o=curO,paid=paidOf(o);let p=String(o.p||'').replace(/\D/g,'');if(p.startsWith('05'))p='966'+p.slice(1);
-   const t='هلا '+(o.n||'')+' 👋\nتم تسجيل طلب التفصيل في فن ردن\nرقم الطلب: '+o.no+'\nعدد الثياب: '+qOf(o)+'\nموعد التسليم: '+(o.due||'—')+'\nالإجمالي: '+(o.total||0)+' ر.س\nالمدفوع: '+paid+' ر.س\nالمتبقي: '+Math.max(0,(o.total||0)-paid)+' ر.س';open('https://wa.me/'+p+'?text='+encodeURIComponent(t),'_blank')}};
+   const t=window.tfMsgFn?window.tfMsgFn('new',o):'طلب '+o.no;open('https://wa.me/'+p+'?text='+encodeURIComponent(t),'_blank')}};
  addEventListener('resize',()=>{if(IW.classList.contains('on'))fit()});return IW}
 const paidOf=o=>(o.pays||[]).reduce((s,x)=>s+(+x.a||0),0),qOf=o=>(o.items||[]).reduce((s,x)=>s+(+x.q||0),0);
 function fit(){IW.querySelector('.tf-inv').style.zoom=Math.min(1,(innerWidth-20)/794)}
