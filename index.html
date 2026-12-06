@@ -88,6 +88,17 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 .sample{font-size:13px;color:var(--mute);padding:0 6px}
 </style>
 <style>
+#dlg .dbox{background:var(--bg)!important}
+#dlg .dbox.wide{width:min(860px,100%)}
+#ff .row2{align-items:end;gap:14px 18px}
+#ff label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:26px}
+#ff .in{min-height:50px;font-size:17px}
+#ff .seg button{min-height:50px}
+.fcv{border:2px dashed var(--sky)!important;background:var(--skybg);border-radius:16px!important;padding:12px 14px!important}
+.fcv b{color:var(--sky);font-size:14px!important}
+.fcv .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px 10px!important}
+.fcv label{color:var(--sky)!important}
+.fcv .in{background:transparent!important;border-style:dashed!important;min-height:42px!important;font-size:15px!important}
 .fbtool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.fbtool .in{flex:1 1 220px;width:auto}.fbtool .seg{flex:1 1 300px}.fbbtn{display:flex;gap:8px;flex-wrap:wrap}.fbbtn .btn{display:inline-flex;align-items:center;gap:6px}.fbbtn svg,.fbi svg,#stm svg,#vm svg{width:16px;height:16px}
 #stm button,#vm button{display:flex;align-items:center;justify-content:center;gap:6px}
 .fbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -446,13 +457,13 @@ function fabMoves(){const f=fbs.mv&&S.fb.find(x=>x.id===fbs.mv),L=[...S.fm].filt
  return '<section class="card glass" id="fbmvs"><h2>'+icon('arrow-left-right')+'حركة المخزون'+(f?' — '+esc(f.name):'')+'<small><button class="mini" id="fbmvx">إغلاق</button></small></h2>'+(L.length?'<div class="list">'+L.map(m=>{const ff=S.fb.find(x=>x.id===m.f)||{name:'(محذوف)',unit:'m'},v=+m.q||0;return '<div class="li"><span class="no" style="color:'+(v<0?'var(--coral)':'var(--mint)')+'">'+(v>0?'+':'')+r2(v)+'</span><div class="main"><b>'+esc(ff.name)+' · '+(MK_[m.k]||m.k)+'</b><small>'+fd(m.t)+' '+ft(m.t)+(m.ref?' · '+esc(m.ref):'')+(m.note?' · '+esc(m.note):'')+' · '+(m.by==='mgr'?'المدير':'الموظف')+'</small></div><div class="end">'+UN[ff.unit||'m']+'</div></div>'}).join('')+'</div>':'<div class="empty">ما فيه حركة</div>')+'</section>'}
 function fabForm(f){const ed=!!f;f=f||{unit:'m',on:true,alert:10};const u=f.unit||'m';
  dlg('<h2>'+icon(ed?'pencil':'plus')+(ed?'تعديل قماش':'إضافة قماش')+'</h2><div class="f" id="ff"><div><label>وحدة الحساب</label><div class="seg" id="ffu">'+['m','y'].map(x=>'<button type="button" data-u="'+x+'" class="'+(u===x?'on':'')+'">'+UN[x]+'</button>').join('')+'</div><small style="color:var(--mute)">الياردة = 0.9144 متر</small></div>'+
- '<div class="fcv"><b>حاسبة المتر ↔ الياردة</b><div class="row2"><div><label>متر</label><input class="in" data-cv="m" inputmode="decimal" dir="ltr"></div><div><label>ياردة</label><input class="in" data-cv="y" inputmode="decimal" dir="ltr"></div><div><label>سعر المتر</label><input class="in" data-cv="pm" inputmode="decimal" dir="ltr"></div><div><label>سعر الياردة</label><input class="in" data-cv="py" inputmode="decimal" dir="ltr"></div></div></div>'+
+ '<div class="fcv"><b>🧮 حاسبة مساعدة — للتحويل بس، ما تنحفظ</b><div class="row2"><div><label>متر</label><input class="in" data-cv="m" inputmode="decimal" dir="ltr"></div><div><label>ياردة</label><input class="in" data-cv="y" inputmode="decimal" dir="ltr"></div><div><label>سعر المتر</label><input class="in" data-cv="pm" inputmode="decimal" dir="ltr"></div><div><label>سعر الياردة</label><input class="in" data-cv="py" inputmode="decimal" dir="ltr"></div></div></div>'+
  '<div class="row2"><div><label>الاسم *</label><input class="in" id="ffn" value="'+esc(f.name||'')+'"></div><div><label>الكود *</label><input class="in" id="ffc" dir="ltr" value="'+esc(f.code||'')+'"></div></div>'+
  '<div class="row2"><div><label>سعر الشراء * <span class="tag info" data-ul>لكل '+UN[u]+'</span></label><input class="in" id="ffb" inputmode="decimal" dir="ltr" value="'+esc(f.buy??'')+'"></div><div><label>سعر البيع * <span class="tag info" data-ul>لكل '+UN[u]+'</span></label><input class="in" id="ffs" inputmode="decimal" dir="ltr" value="'+esc(f.sell??'')+'"></div></div>'+
  '<div class="row2"><div><label>سعر تفصيل الثوب الواحد *</label><input class="in" id="fft" inputmode="decimal" dir="ltr" value="'+esc(f.tp??'')+'"></div><div><label>نبّهني لما يقل عن <span class="tag info" data-ul>'+UN[u]+'</span></label><input class="in" id="ffa" inputmode="decimal" dir="ltr" value="'+esc(f.alert??'')+'"></div></div>'+
- (ed?'':'<div><label>الكمية الافتتاحية * <span class="tag info" data-ul>'+UN[u]+'</span></label><input class="in" id="ffo" inputmode="decimal" dir="ltr"><small style="color:var(--mute)">تنحط مرة وحدة، وبعدها تزيد الكمية بزر «شحنة»</small></div>')+
- '<div><label>الحالة</label><div class="seg" id="ffst"><button type="button" data-v="1" class="'+(f.on!==false?'on':'')+'">مفعّل</button><button type="button" data-v="0" class="'+(f.on===false?'on':'')+'">موقّف</button></div></div><div id="ffm"></div><div class="row2"><button class="btn ghost" id="ec" type="button">رجوع</button><button class="btn" id="ffok" type="button">حفظ</button></div></div>');
- let un=u,on=f.on!==false;const segs=(id,cb)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b)});
+ '<div class="row2">'+(ed?'':'<div><label>الكمية الافتتاحية * <span class="tag info" data-ul>'+UN[u]+'</span></label><input class="in" id="ffo" inputmode="decimal" dir="ltr"></div>')+'<div><label>الحالة</label><div class="seg" id="ffst"><button type="button" data-v="1" class="'+(f.on!==false?'on':'')+'">مفعّل</button><button type="button" data-v="0" class="'+(f.on===false?'on':'')+'">موقّف</button></div></div></div>'+(ed?'':'<small style="color:var(--mute);margin-top:-6px">الكمية الافتتاحية تنحط مرة وحدة، وبعدها تزيد الكمية بزر «شحنة»</small>')+
+ '<div id="ffm"></div><div class="row2"><button class="btn ghost" id="ec" type="button">رجوع</button><button class="btn" id="ffok" type="button">حفظ</button></div></div>');
+ $('#dlg .dbox').classList.add('wide');let un=u,on=f.on!==false;const segs=(id,cb)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b)});
  segs('ffu',b=>{un=b.dataset.u;document.querySelectorAll('#ff [data-ul]').forEach(t=>t.textContent=t.textContent.includes('لكل')?'لكل '+UN[un]:UN[un])});segs('ffst',b=>on=b.dataset.v==='1');
  const cv=k=>document.querySelector('#ff [data-cv="'+k+'"]');document.querySelectorAll('#ff [data-cv]').forEach(i=>i.oninput=()=>{const v=parseFloat(i.value),k=i.dataset.cv,set=(kk,x)=>cv(kk).value=isNaN(v)?'':r2(x);if(k==='m')set('y',v/YD);if(k==='y')set('m',v*YD);if(k==='pm')set('py',v*YD);if(k==='py')set('pm',v/YD)});
  $('#ffok').onclick=()=>{const g=id=>($('#'+id)||{value:''}).value.trim(),n=g('ffn'),c=g('ffc'),num=id=>g(id)===''?NaN:+g(id),b=num('ffb'),sl=num('ffs'),tp=num('fft'),al=g('ffa')===''?0:+g('ffa'),op=ed?0:num('ffo');let m='';
