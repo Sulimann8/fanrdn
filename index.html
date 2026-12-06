@@ -153,6 +153,30 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 .atb tr.grp td{background:color-mix(in oklab,var(--ink),transparent 94%)}.atb tr.lv0 td{font-weight:700;font-size:15px}.atb td{white-space:nowrap}
 .jre{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:var(--glass2)}.jre .jh{display:flex;justify-content:space-between;gap:8px;font-size:14px}.jre .jh span{color:var(--mute);font-size:12.5px}.jre .jm{color:var(--mute);font-size:13px;margin:2px 0 6px}.jt td{padding:4px 6px!important;font-size:13px}
 .jrr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.ais .pl.sub{font-weight:700;border-bottom:2px solid var(--line)}.pl.sub{font-weight:700}
+#phead{display:none}
+@media print{
+ @page{size:A4 portrait;margin:11mm 10mm}
+ html:has(body.rprint){color-scheme:light!important}
+ body.rprint{--ink:#111;--mute:#555;--line:#cfcfcf;--bg:#fff;--glass2:#fff;--goldbg:#f6eedc;--mintbg:#e5f4ec;--coralbg:#fbe6e3;background:#fff!important;color:#111!important;min-height:0!important}
+ body.rprint .side,body.rprint .mob,body.rprint .top,body.rprint #offbar,body.rprint .sea,body.rprint #toast,body.rprint #npan,body.rprint .subt,body.rprint .aqk,body.rprint #view .btn,body.rprint #view .mini,body.rprint #view .fbar,body.rprint #view input.in,body.rprint #view select#lacc,body.rprint .tops,body.rprint #view .seg,body.rprint #view .sample{display:none!important}
+ body.rprint #view section.card:has(> .fbar){display:none!important}
+ body.rprint .app{display:block!important;padding:0!important}
+ body.rprint #view{display:block!important}
+ body.rprint #view>*{margin-bottom:5mm}
+ body.rprint .glass,body.rprint .card,body.rprint .kpi{background:#fff!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:1px solid #d6d6d6!important;color:#111!important}
+ body.rprint .card{padding:4mm 5mm!important;border-radius:3mm!important;break-inside:auto}
+ body.rprint .kpi{padding:3mm 4mm!important;break-inside:avoid}
+ body.rprint .grid{display:grid!important;gap:3mm!important}
+ body.rprint .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))!important}body.rprint .grid.g3,body.rprint .tk5{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.rprint .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.rprint .kpi b{font-size:15pt!important}body.rprint h2{font-size:12pt!important;margin:0 0 3mm!important}
+ body.rprint .scroll{overflow:visible!important}body.rprint table{width:100%!important;font-size:8.5pt!important;break-inside:auto}body.rprint tr{break-inside:avoid}body.rprint thead{display:table-header-group}
+ body.rprint .tbl th,body.rprint .tbl td{padding:1.5mm 2mm!important;white-space:normal!important}
+ body.rprint .pl{padding:1.6mm 1mm!important;font-size:10pt!important}
+ body.rprint *{animation:none!important;transition:none!important}
+ body.rprint #phead{display:flex!important;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:2px solid #c9962f;padding-bottom:3mm;margin-bottom:5mm}
+ #phead .pb{display:flex;align-items:center;gap:3mm}#phead img{width:15mm;height:15mm;object-fit:contain}#phead .pb b{display:block;font-size:13pt}#phead .pb small{color:#555;font-size:9pt}
+ #phead .pt{text-align:left}#phead .pt b{display:block;font-size:14pt}#phead .pt span{display:block;font-size:10pt;color:#333}#phead .pt small{display:block;font-size:8.5pt;color:#666}
+}
 .fbtool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.fbtool .in{flex:1 1 220px;width:auto}.fbtool .seg{flex:1 1 300px}.fbbtn{display:flex;gap:8px;flex-wrap:wrap}.fbbtn .btn{display:inline-flex;align-items:center;gap:6px}.fbbtn svg,.fbi svg,#stm svg,#vm svg{width:16px;height:16px}
 #stm button,#vm button{display:flex;align-items:center;justify-content:center;gap:6px}
 .fbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -191,7 +215,7 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
   <div class="foot">نسخة تجربة ببيانات وهمية لسنة 2026. أي شي تسجله هنا ما ينحفظ في الشيت.<br><button id="reset">إعادة بيانات التجربة</button></div>
 </aside>
 <main>
-  <header class="top glass"><div class="hlogo" id="hlogo">ف</div><div><h1 id="title">البيع</h1><p id="sub"></p></div><div class="when" id="when"></div><div class="tools"><div class="role" id="role"><button data-r="emp" class="on">الموظف</button><button data-r="mgr">المدير</button></div><button class="thm" id="thm" type="button"></button><button class="thm nbell" id="nbell" type="button" title="الإشعارات" aria-label="الإشعارات"><i data-lucide="bell"></i><span id="nbadge"></span></button></div></header>
+  <header class="top glass"><div class="hlogo" id="hlogo">ف</div><div><h1 id="title">البيع</h1><p id="sub"></p></div><div class="when" id="when"></div><div class="tools"><div class="role" id="role"><button data-r="emp" class="on">الموظف</button><button data-r="mgr">المدير</button></div><button class="thm" id="thm" type="button"></button><button class="thm" id="prn" type="button" title="طباعة التقرير A4" aria-label="طباعة التقرير A4"><i data-lucide="printer"></i></button><button class="thm nbell" id="nbell" type="button" title="الإشعارات" aria-label="الإشعارات"><i data-lucide="bell"></i><span id="nbadge"></span></button></div></header>
   <div id="view"></div>
 </main>
 </div>
@@ -978,6 +1002,12 @@ function accAdd(){const grp=accList().filter(x=>x.c.length<=2);dlg('<h2>'+icon('
 H.acct=()=>{document.querySelectorAll('#act [data-k]').forEach(b=>b.onclick=e=>{e.preventDefault();ac.tab=b.dataset.k;render()});document.querySelectorAll('#view [data-q]').forEach(b=>b.onclick=()=>jrForm(b.dataset.q));
  const la=$('#lacc');if(la)la.onchange=()=>{ac.acc=la.value;render()};document.querySelectorAll('#view [data-led]').forEach(b=>b.onclick=()=>{ac.acc=b.dataset.led;ac.tab='led';render()});
  const aa=$('#acadd');if(aa)aa.onclick=accAdd;document.querySelectorAll('#view [data-acd]').forEach(b=>b.onclick=()=>{const x=S.ac.find(y=>y.id===b.dataset.acd);if(!x)return;if(LIVE){fbw(db.collection('accounts').doc(x.id).delete()).then(()=>{toast('🗑️ انحذف');render()});return}S.ac=S.ac.filter(y=>y!==x);render()})};
+
+// ===== طباعة أي تقرير A4
+function printRep(){const v=$('#view');if(!v)return;const per=[...v.querySelectorAll('.fbar select')].map(s=>s.options[s.selectedIndex]).filter(o=>o&&!/^كل /.test(o.text)).map(o=>o.text).reverse().join(' ')||'',tab=(v.querySelector('.subt a.on:not([data-v])')||{}).textContent||'',lg=$('#hlogo'),img=lg&&lg.querySelector('img');
+ const old=$('#phead');if(old)old.remove();v.insertAdjacentHTML('afterbegin','<div id="phead"><div class="pb">'+(img?'<img src="'+img.src+'" alt="">':'')+'<div><b>فن ردن للخياطة الرجالية</b><small dir="ltr">+966553377309</small></div></div><div class="pt"><b>'+esc($('#title').textContent)+(tab?' — '+esc(tab):'')+'</b>'+(per?'<span>الفترة: '+esc(per)+'</span>':'')+'<small>طُبع: '+fd(stamp())+' '+ft(stamp())+(me&&me.n?' · '+esc(me.n):'')+'</small></div></div>');
+ document.body.classList.add('rprint');const off=()=>{document.body.classList.remove('rprint');const h=$('#phead');if(h)h.remove();removeEventListener('afterprint',off)};addEventListener('afterprint',off);setTimeout(()=>{window.print();setTimeout(off,1500)},60)}
+$('#prn').onclick=printRep;
 // ===== شكل الموقع
 const SKINBOX=()=>'<section class="card glass"><h2>'+icon('sparkles')+'شكل الموقع<small>لهذا الجهاز</small></h2><div class="seg" id="skn"><button type="button" data-s="glass" class="'+(skin==='glass'?'on':'')+'">زجاجي</button><button type="button" data-s="liquid" class="'+(skin==='liquid'?'on':'')+'">زجاج سائل</button></div>'+(skin==='liquid'?'<label for="gtr" style="margin-top:16px;display:flex;justify-content:space-between"><span>الشفافية</span><b id="gtv">'+gT+'%</b></label><input type="range" id="gtr" min="0" max="100" step="5" value="'+gT+'" style="width:100%;accent-color:var(--gold);margin-top:6px"><div class="sample" style="display:flex;justify-content:space-between"><span>مغبّش</span><span>شفاف</span></div>':'')+'<p class="sample" style="margin-top:10px">الزجاج السائل أجمل بس أثقل شوي على الجوالات القديمة.</p></section>';
 function skinH(){const r=$('#gtr');if(r){r.oninput=()=>{gT=+r.value;document.documentElement.style.setProperty('--t',gT/100);$('#gtv').textContent=gT+'%'};r.onchange=()=>{try{localStorage.setItem('fr-glass',gT)}catch(e){}}}const b=$('#skn');if(b)b.querySelectorAll('button').forEach(x=>x.onclick=()=>{skin=x.dataset.s;document.documentElement.dataset.skin=skin;try{localStorage.setItem('fr-skin',skin)}catch(e){}render()})}
