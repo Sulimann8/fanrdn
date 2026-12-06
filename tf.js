@@ -48,7 +48,7 @@ const MK=M.filter(m=>!m.g);
 const FABS=[['ياباني',200],['صيني',180],['قماش العميل',100]];
 const autoYd=lf=>lf?Math.round((lf*2+25)/91.44*4)/4:'';
 const R=n=>Number(n||0).toLocaleString('en')+' ر.س';
-const newItem=d=>({fab:'',price:'',q:1,yd:'',ydEd:false,d:Object.assign({},DEF,d||{})});
+const newItem=d=>({fid:'',fab:'',price:'',q:1,yd:'',ydEd:false,d:Object.assign({},DEF,d||{})});
 
 /* ============ الفاتورة (مشتركة) ============ */
 const IF={lf:[[960,110,960,1490],[960,1050]],sh:[[300,118,722,118],[770,92]],sl:[[742,110,942,684],[905,330]],ua:[[700,305,776,270],[790,215]],mh:[[755,500,830,432],[875,470]],rh:[[880,660,890,712],[935,640]],cw:[[856,654,876,714],[960,760]],cf:[[260,503,311,551],[220,470]],
@@ -94,14 +94,13 @@ function showInv(o){invEl();curO=o;const m=o.m||{},it=o.items||[],d0=(it[0]||{})
 /* ============ الواجهة ============ */
 function make(A){
 const root=document.createElement('div');root.className='tf';
-const fabChips=FABS.map(([f,p])=>'<button type="button" data-f="'+f+'" data-p="'+p+'">'+f+'</button>').join('');
 root.innerHTML='<div class="tf-wrap"><section class="tf-stage glass" aria-label="الثوب"><div class="tf-sh"><h3>ثوب <b class="tf-cname">العميل</b></h3><button class="tf-turn" type="button">↻ لفّ الثوب</button></div>'+
  '<div class="tf-persp"><div class="tf-card"><div class="tf-face tf-ff"><svg class="tf-svF" preserveAspectRatio="xMidYMid meet"></svg></div><div class="tf-face tf-fb"><svg class="tf-svB" preserveAspectRatio="xMidYMid meet"></svg></div></div><span class="tf-side">من قدام</span><div class="tf-pick"></div></div>'+
  '<div class="tf-hint">اضغط على أي مقاس، والثوب يقرّب على مكانه</div></section>'+
  '<section class="tf-form glass"><nav class="tf-steps"><button type="button" data-p="c" class="on"><b>1</b><span>العميل</span></button><button type="button" data-p="m"><b>2</b><span>المقاسات</span></button><button type="button" data-p="d"><b>3</b><span>الثياب</span></button><button type="button" data-p="s"><b>4</b><span>الحفظ</span></button></nav>'+
  '<div class="tf-pane on" data-p="c"><div class="f"><div class="row2"><div><label>رقم جوال العميل</label><input class="in" data-i="cp" inputmode="numeric" maxlength="10" placeholder="05xxxxxxxx" dir="ltr"></div><div><label>اسم العميل</label><input class="in" data-i="cn" placeholder="الاسم"></div></div><div data-i="cprev"></div><div><label>موعد التسليم</label><input class="in" data-i="cd" type="date" dir="ltr" style="text-align:right"></div></div><div class="tf-nav"><button type="button" class="btn" data-go="m">التالي: المقاسات ←</button></div></div>'+
  '<div class="tf-pane" data-p="m"><div class="tf-tabs" data-i="mtabs"></div><div data-i="meas"></div><div class="tf-nav"><button type="button" class="btn ghost" data-go="c">→ رجوع</button><button type="button" class="btn" data-go="d">التالي: الثياب ←</button></div></div>'+
- '<div class="tf-pane" data-p="d"><div class="tf-tabs" data-i="itabs"></div><div class="f"><div><label>نوع القماش</label><div class="seg" data-i="fab">'+fabChips+'</div></div><div class="row2"><div><label>العدد</label><div class="step"><button type="button" data-q="-1">−</button><span data-i="iq">1</span><button type="button" data-q="1">+</button></div></div><div><label>السعر للثوب</label><input class="in" data-i="ipr" inputmode="decimal" dir="ltr" placeholder="0"></div></div><div><label>القماش المتوقع للثوب (ياردة)</label><input class="in" data-i="iyd" inputmode="decimal" dir="ltr" placeholder="يتحسب من الطول"></div></div><div class="tf-lbl" style="margin-top:16px">التصميم</div><div class="tf-tabs" data-i="dtabs"></div><div data-i="design"></div><div class="tf-nav"><button type="button" class="btn ghost" data-go="m">→ رجوع</button><button type="button" class="btn" data-go="s">التالي: الحفظ ←</button></div></div>'+
+ '<div class="tf-pane" data-p="d"><div class="tf-tabs" data-i="itabs"></div><div class="f"><div><label>نوع القماش</label><div class="seg" data-i="fab"></div></div><div class="row2"><div><label>العدد</label><div class="step"><button type="button" data-q="-1">−</button><span data-i="iq">1</span><button type="button" data-q="1">+</button></div></div><div><label>السعر للثوب</label><input class="in" data-i="ipr" inputmode="decimal" dir="ltr" placeholder="0"></div></div><div><label>القماش المتوقع للثوب (ياردة)</label><input class="in" data-i="iyd" inputmode="decimal" dir="ltr" placeholder="يتحسب من الطول"></div></div><div class="tf-lbl" style="margin-top:16px">التصميم</div><div class="tf-tabs" data-i="dtabs"></div><div data-i="design"></div><div class="tf-nav"><button type="button" class="btn ghost" data-go="m">→ رجوع</button><button type="button" class="btn" data-go="s">التالي: الحفظ ←</button></div></div>'+
  '<div class="tf-pane" data-p="s"><div data-i="sum"></div><div class="f"><div class="row2"><div><label>المدفوع الحين (عربون)</label><input class="in" data-i="pd" inputmode="decimal" dir="ltr" placeholder="0"></div><div><label>الخياط (اختياري)</label><input class="in" data-i="tl" list="tf-tl" placeholder="اسم الخياط"><datalist id="tf-tl"></datalist></div></div><div><label>طريقة الدفع</label><div class="seg" data-i="pay">'+A.PAY.map((t,i)=>'<button type="button" data-v="'+i+'" class="'+(i?'':'on')+'">'+t+'</button>').join('')+'</div></div><div><label>ملاحظات</label><textarea class="in" data-i="nt" placeholder="أي ملاحظة للخياط"></textarea></div></div><div data-i="msg" style="margin-top:12px"></div><div class="tf-nav"><button type="button" class="btn ghost" data-go="d">→ رجوع</button><button type="button" class="btn" data-i="save">حفظ الطلب ✓</button></div></div>'+
  '</section></div>';
 const $=k=>root.querySelector('[data-i="'+k+'"]'),qa=s=>[...root.querySelectorAll(s)];
@@ -180,13 +179,16 @@ mt.onclick=e=>{const b=e.target.closest('button');if(!b)return;showMG(b.dataset.
 dt.onclick=e=>{const b=e.target.closest('button');if(b)showDG(b.dataset.g)};
 // الثياب (أكثر من ثوب)
 function itabs(){$('itabs').innerHTML=IT.map((x,i)=>'<button type="button" data-t="'+i+'" class="'+(i===ci?'on':'')+'">ثوب '+(i+1)+(x.q>1?' <small>×'+x.q+'</small>':'')+(x.fab?' <small>'+esc(x.fab)+'</small>':'')+'</button>').join('')+'<button type="button" class="add" data-t="+">＋ ثوب بتصميم ثاني</button>'+(IT.length>1?'<button type="button" class="add" data-t="-" style="color:var(--coral)">حذف ثوب '+(ci+1)+'</button>':'')}
-function drawItem(){const x=IT[ci];ST=x.d;drawOps();
- qa('[data-i="fab"] button').forEach(b=>b.classList.toggle('on',b.dataset.f===x.fab));$('iq').textContent=x.q;$('ipr').value=x.price;$('iyd').value=x.yd;
+let FL=[];function fabChips(){FL=A.fabrics?A.fabrics():[];const L=FL.length?FL.map(f=>({id:f.id,n:f.name,p:f.tp,s:(Math.round(f.q*100)/100)+(f.unit==='y'?' ياردة':' متر'),lo:f.qy<=0})):FABS.map(([n,p])=>({id:'',n,p}));L.push({id:'',n:'قماش العميل',p:100});
+ $('fab').innerHTML=L.map(f=>'<button type="button" data-fid="'+esc(f.id)+'" data-f="'+esc(f.n)+'" data-p="'+f.p+'"'+(f.lo?' style="opacity:.55"':'')+'>'+esc(f.n)+(f.s?'<small style="display:block;font-size:11px;font-weight:400;opacity:.75">باقي '+f.s+'</small>':'')+'</button>').join('')}
+function fabWarn(){const need={};IT.forEach(x=>{if(x.fid&&+x.yd>0)need[x.fid]=(need[x.fid]||0)+(+x.yd)*x.q});return FL.filter(f=>need[f.id]>f.qy+1e-9).map(f=>f.name)}
+function drawItem(){const x=IT[ci];ST=x.d;drawOps();fabChips();
+ qa('[data-i="fab"] button').forEach(b=>b.classList.toggle('on',b.dataset.f===x.fab&&b.dataset.fid===(x.fid||'')));$('iq').textContent=x.q;$('ipr').value=x.price;$('iyd').value=x.yd;
  ['collar','placket','pocket'].forEach(k=>variant(k,ST[k]));shownCol=ST.collar;shownCuff=null;if(armOn){shownCuff=ST.cuff;cuffVariant(ST.cuff)}itabs();counts()}
 $('itabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
- if(t==='+'){const c=IT[ci];IT.push(Object.assign(newItem(c.d),{fab:c.fab,price:c.price,yd:c.yd,ydEd:c.ydEd}));ci=IT.length-1;A.toast('انضاف ثوب '+(ci+1)+' — اختر تصميمه وقماشه')}
+ if(t==='+'){const c=IT[ci];IT.push(Object.assign(newItem(c.d),{fid:c.fid,fab:c.fab,price:c.price,yd:c.yd,ydEd:c.ydEd}));ci=IT.length-1;A.toast('انضاف ثوب '+(ci+1)+' — اختر تصميمه وقماشه')}
  else if(t==='-'){if(IT.length<2)return;IT.splice(ci,1);ci=Math.max(0,ci-1)}else ci=+t;drawItem()};
-$('fab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=IT[ci];x.fab=b.dataset.f;if(!x.prEd){x.price=b.dataset.p;$('ipr').value=x.price}qa('[data-i="fab"] button').forEach(y=>y.classList.toggle('on',y===b));itabs();counts()};
+$('fab').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=IT[ci];x.fab=b.dataset.f;x.fid=b.dataset.fid||'';if(!x.prEd){x.price=b.dataset.p;$('ipr').value=x.price}qa('[data-i="fab"] button').forEach(y=>y.classList.toggle('on',y===b));itabs();counts()};
 root.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const x=IT[ci];x.q=Math.max(1,x.q+(+b.dataset.q));$('iq').textContent=x.q;itabs()});
 $('ipr').addEventListener('input',e=>{const x=IT[ci];x.price=e.target.value.replace(/[^\d.]/g,'');x.prEd=!!x.price;counts()});
 $('iyd').addEventListener('input',e=>{const x=IT[ci];x.yd=e.target.value.replace(/[^\d.]/g,'');x.ydEd=!!x.yd});
@@ -200,7 +202,7 @@ $('cp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g
 const nameUpd=()=>root.querySelector('.tf-cname').textContent=$('cn').value||'العميل';
 $('cn').addEventListener('input',()=>{nameUpd();counts()});$('cd').addEventListener('input',counts);
 $('cprev').addEventListener('click',e=>{if(!e.target.closest('[data-fill]')||!prevO)return;fill(prevO);A.toast('✅ تعبّت المقاسات والتصميم من آخر طلب — عدّل اللي تغيّر');step('m')});
-function fill(o){MK.forEach(x=>setM(x.k,(o.m||{})[x.k]));const it=o.items||[];if(it.length){IT=it.map(x=>Object.assign(newItem(x.d),{fab:x.fab||'',price:String(x.price||''),q:+x.q||1,yd:String(x.yd||''),ydEd:!!x.yd,prEd:!!x.price}));ci=0}if(!$('cn').value.trim()&&o.n){$('cn').value=o.n;nameUpd()}if(o.tailor)$('tl').value=o.tailor;drawItem();scale()}
+function fill(o){MK.forEach(x=>setM(x.k,(o.m||{})[x.k]));const it=o.items||[];if(it.length){IT=it.map(x=>Object.assign(newItem(x.d),{fid:x.fid||'',fab:x.fab||'',price:String(x.price||''),q:+x.q||1,yd:String(x.yd||''),ydEd:!!x.yd,prEd:!!x.price}));ci=0}if(!$('cn').value.trim()&&o.n){$('cn').value=o.n;nameUpd()}if(o.tailor)$('tl').value=o.tailor;drawItem();scale()}
 // الملخص والحفظ
 const total=()=>IT.reduce((s,x)=>s+(+x.price||0)*x.q,0);
 function summary(){const v=id=>esc($(id).value);let h='<div class="tf-box"><h4>العميل</h4><div class="r"><div class="it'+(v('cn')?'':' no')+'"><span>الاسم</span><b>'+(v('cn')||'—')+'</b></div><div class="it'+(v('cp')?'':' no')+'"><span>الجوال</span><b dir="ltr">'+(v('cp')||'—')+'</b></div><div class="it'+(v('cd')?'':' no')+'"><span>التسليم</span><b>'+(v('cd')||'—')+'</b></div><div class="it"><span>عدد الثياب</span><b>'+IT.reduce((s,x)=>s+x.q,0)+'</b></div></div></div>';
@@ -208,7 +210,7 @@ function summary(){const v=id=>esc($(id).value);let h='<div class="tf-box"><h4>�
  IT.forEach((x,i)=>{h+='<div class="tf-box"><h4>ثوب '+(i+1)+' — '+(esc(x.fab)||'بدون قماش')+' × '+x.q+' — '+R((+x.price||0)*x.q)+'</h4><div class="tf-dsum">'+DS.map(([k,t])=>'<div>'+icon(k,x.d[k])+t+': '+dName(k,x.d[k])+'</div>').join('')+'</div></div>'});
  h+='<div class="tf-tot"><span>الإجمالي</span><span>'+R(total())+'</span></div>';$('sum').innerHTML=h;check()}
 function check(){const pd=+$('pd').value||0,t=total(),miss=[];if(!okP())miss.push('جوال العميل');if(!$('cn').value.trim())miss.push('الاسم');if(!$('cd').value)miss.push('موعد التسليم');if(!fv('lf'))miss.push('الطول الأمام');IT.forEach((x,i)=>{if(!x.fab)miss.push('قماش ثوب '+(i+1));if(!(+x.price>0))miss.push('سعر ثوب '+(i+1))});
- let m='';if(miss.length)m='<div class="result warn">ناقص: '+miss.join('، ')+'</div>';else if(pd>t)m='<div class="result bad">المدفوع أكثر من الإجمالي</div>';else{const e=qa('[data-i="meas"] input').filter(x=>!x.value).length;m='<div class="result ok">الباقي على العميل: '+R(t-pd)+(e?' · فيه '+e+' مقاس فاضي':'')+'</div>'}
+ let m='';if(miss.length)m='<div class="result warn">ناقص: '+miss.join('، ')+'</div>';else if(pd>t)m='<div class="result bad">المدفوع أكثر من الإجمالي</div>';else{const e=qa('[data-i="meas"] input').filter(x=>!x.value).length;m='<div class="result ok">الباقي على العميل: '+R(t-pd)+(e?' · فيه '+e+' مقاس فاضي':'')+'</div>';const fw=fabWarn();if(fw.length)m+='<div class="result warn" style="margin-top:8px">⚠️ القماش ما يكفي في المخزون: '+fw.map(esc).join('، ')+' — تقدر تحفظ عادي</div>'}
  $('msg').innerHTML=m;$('save').disabled=!!miss.length||pd>t;return !$('save').disabled}
 $('pd').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d.]/g,'');check()});
 $('pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;qa('[data-i="pay"] button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -222,7 +224,7 @@ root.querySelector('.tf-form').addEventListener('input',counts);
 function reset(){qa('.tf-form input,.tf-form textarea').forEach(i=>i.value='');MK.forEach(x=>setM(x.k,''));IT=[newItem()];ci=0;ST=IT[0].d;$('cprev').innerHTML='';nameUpd();qa('[data-i="pay"] button').forEach((x,i)=>x.classList.toggle('on',!i));showMG(0);step('c')}
 let saving=false;
 $('save').onclick=()=>{if(saving||!check())return;const pd=+$('pd').value||0,t=total(),m={};MK.forEach(x=>{const v=fv(x.k);if(v)m[x.k]=v});
- const o={p:$('cp').value,n:$('cn').value.trim(),due:$('cd').value,m,items:IT.map(x=>({fab:x.fab,price:+x.price||0,q:x.q,yd:+x.yd||0,d:Object.assign({},x.d)})),total:t,pd,pay:+(root.querySelector('[data-i="pay"] button.on')||{dataset:{v:0}}).dataset.v,tailor:$('tl').value.trim(),note:$('nt').value.trim()};
+ const o={p:$('cp').value,n:$('cn').value.trim(),due:$('cd').value,m,items:IT.map(x=>({fid:x.fid||'',fab:x.fab,price:+x.price||0,q:x.q,yd:+x.yd||0,d:Object.assign({},x.d)})),total:t,pd,pay:+(root.querySelector('[data-i="pay"] button.on')||{dataset:{v:0}}).dataset.v,tailor:$('tl').value.trim(),note:$('nt').value.trim()};
  saving=true;$('save').disabled=true;$('save').textContent='يحفظ…';
  A.save(o).then(saved=>{saving=false;$('save').textContent='حفظ الطلب ✓';reset();showInv(saved);A.toast('تم ✅ طلب التفصيل '+saved.no)}).catch(()=>{saving=false;$('save').textContent='حفظ الطلب ✓';check();A.toast('ما انحفظ — تأكد من الإنترنت','bad')})};
 // الربط
