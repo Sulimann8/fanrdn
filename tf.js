@@ -8,14 +8,16 @@ const COL=[['ms','قلاب مسكر'],['rs','قلاب رسمي'],['mn','رقبة
 const PLK=[['tz','مثلث سحاب'],['sz','مربع سحاب'],['th','مثلث مخفي'],['sh','مربع مخفي'],['tv','مثلث باين'],['sv','مربع باين']];
 const PKT=[['hd','مخفي'],['rd','دائري'],['ch','مشطوف'],['sq','مربع']];
 const CUF=[['fr','كبك فرنسي'],['cr','كبك رسمي'],['pl','سادة']];
-const DEF={collar:'bd',placket:'sh',pocket:'sq',cuff:'pl'};
+const DEF={collar:'bd',placket:'sh',pocket:'sq',cuff:'pl',pen:'n'};
+const PEN=[['n','بدون جيب قلم'],['y','مع جيب قلم']];
+const penIc=v=>'<svg viewBox="0 0 80 60" class="penic"><path d="M18 14h44v34a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#fff" stroke="#444" stroke-width="2.4"/><path d="M18 22h44" stroke="#444" stroke-width="1.6" stroke-dasharray="3 3"/>'+(v==='y'?'<rect x="26" y="2" width="8" height="30" rx="3" fill="#c9962f" stroke="#444" stroke-width="1.6"/><path d="M34 6h3v10" fill="none" stroke="#444" stroke-width="1.6"/><path d="M44 14v34" stroke="#444" stroke-width="1.6"/>':'')+'</svg>';
 const VR={collar:[395,0,234,160],placket:[455,112,110,460],pocket:[528,176,180,198]};
 const HAVE={collar_rs:1,collar_ms:1,collar_mn:1,placket_sv:1,placket_tv:1,placket_th:1,pocket_rd:1,pocket_ch:1,pocket_hd:1,cuff_fr:1,cuff_cr:1};
 const CR=[[215,460,180,180],[770,580,180,165]],ARMZ=[150,400,300,300];
 const SLV=[600,60,330,720],CUFB=[680,610,240,190],NECK=[370,0,280,190],PLB=[380,50,260,500],PKB=[500,150,240,240];
 const DS=[['collar','الرقبة',COL,NECK],['placket','الجبزور',PLK,PLB],['pocket','الجيب',PKT,PKB],['cuff','الكبك',CUF,CUFB]];
 const icon=(k,t)=>'<img src="'+B+'ic/'+k+'_'+t+'.png" alt="">';
-const dName=(k,v)=>((DS.find(x=>x[0]===k)||[])[2]||[]).find(x=>x[0]===v)?.[1]||'';
+const dName=(k,v)=>k==='pen'?(v==='y'?'مع جيب قلم':'بدون جيب قلم'):((DS.find(x=>x[0]===k)||[])[2]||[]).find(x=>x[0]===v)?.[1]||'';
 // المقاسات
 const M=[
  {g:'الطول'},
@@ -76,9 +78,9 @@ function showInv(o){invEl();curO=o;const m=o.m||{},it=o.items||[],d0=(it[0]||{})
  defs+='</defs>';
  const front='<svg viewBox="0 0 1024 1536">'+defs+'<image href="'+B+'front-arm.jpg" width="1024" height="1536"/>'+pp+Object.keys(IF).map(k=>lbl(k,IF)).join('')+'</svg>';
  const back='<svg viewBox="0 0 1024 1536"><image href="'+B+'back.jpg" width="1024" height="1536"/>'+Object.keys(IB).map(k=>lbl(k,IB)).join('')+'</svg>';
- const ds='<div class="ds">'+DS.map(([k,t])=>'<div><small>'+t+'</small>'+icon(k,d0[k])+dName(k,d0[k])+'</div>').join('')+'</div>';
+ const ds='<div class="ds">'+DS.map(([k,t])=>'<div><small>'+t+'</small>'+icon(k,d0[k])+dName(k,d0[k])+'</div>').join('')+'<div><small>جيب القلم</small>'+(d0.pen==='y'?'✅ مع جيب قلم':'— بدون')+'</div></div>';
  const all='<div class="it2">'+MK.map((x,i)=>'<div><span>'+(i+1)+'. '+x.n+':</span> <b>'+esc(m[x.k]||'—')+'</b></div>').join('')+'</div>';
- const its=it.length>1?'<table class="its"><tr><th>#</th><th>العدد</th><th>النوع</th><th>القماش</th><th>الرقبة</th><th>الجبزور</th><th>الجيب</th><th>الكبك</th><th>السعر</th></tr>'+it.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.q+'</td><td>'+esc(x.tt||'—')+'</td><td>'+esc(x.fab||'—')+'</td>'+['collar','placket','pocket','cuff'].map(k=>'<td>'+dName(k,x.d[k])+'</td>').join('')+'<td>'+R(x.price)+'</td></tr>').join('')+'</table>':'';
+ const its=it.length>1?'<table class="its"><tr><th>#</th><th>العدد</th><th>النوع</th><th>القماش</th><th>الرقبة</th><th>الجبزور</th><th>الجيب</th><th>جيب القلم</th><th>الكبك</th><th>السعر</th></tr>'+it.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.q+'</td><td>'+esc(x.tt||'—')+'</td><td>'+esc(x.fab||'—')+'</td>'+['collar','placket','pocket','pen','cuff'].map(k=>'<td>'+dName(k,x.d[k]||(k==='pen'?'n':''))+'</td>').join('')+'<td>'+R(x.price)+'</td></tr>').join('')+'</table>':'';
  const g=rows=>'<div class="g">'+rows.map(([a,b])=>'<div><span>'+a+'</span><b>'+esc(b)+'</b></div>').join('')+'</div>';
  const dsg=it.length>1?'حسب الجدول':null;
  IW.querySelector('.tf-inv').innerHTML='<div class="ih"><div class="br"><img src="'+B+'logo.png" alt=""><div><b>فن ردن للخياطة الرجالية</b><small dir="ltr">+966553377309</small></div></div><div class="no"><b>'+esc(o.no)+'</b><small>تاريخ الطلب: '+dt+'</small><small>تاريخ التسليم: '+dl+'</small></div></div>'+
@@ -87,9 +89,9 @@ function showInv(o){invEl();curO=o;const m=o.m||{},it=o.items||[],d0=(it[0]||{})
  '<div class="bx"><h5>تفاصيل الطلب</h5><div><span>المعمل</span><b>'+esc(tl)+'</b></div>'+(it.length===1&&it[0].tt?'<div><span>نوع التفصيل</span><b>'+esc(it[0].tt)+'</b></div>':'')+'<div><span>نوع القماش</span><b>'+esc(fabs)+'</b></div><div><span>القماش المتوقع</span><b>'+(ydT?ydT+' ياردة':'—')+'</b></div></div></div>'+
  its+'<div class="im"><h5>القياسات</h5><div class="ig">'+front+back+ds+'</div>'+all+'</div>'+
  '<div class="inote"><b>ملاحظات:</b>'+esc(o.note||'')+'</div>'+
- '<div class="slip"><h6>المعمل</h6>'+g([['رقم الطلب',o.no],['المعمل',tl],['تاريخ التسليم',dl],['العميل',o.n],['الكمية',q],['الرقبة',dsg||dName('collar',d0.collar)],['الجبزور',dsg||dName('placket',d0.placket)],['الكبك',dsg||dName('cuff',d0.cuff)]])+'</div>'+
+ '<div class="slip"><h6>المعمل</h6>'+g([['رقم الطلب',o.no],['المعمل',tl],['تاريخ التسليم',dl],['العميل',o.n],['الكمية',q],['الرقبة',dsg||dName('collar',d0.collar)],['الجبزور',dsg||dName('placket',d0.placket)],['الكبك',dsg||dName('cuff',d0.cuff)],['جيب القلم',dsg||dName('pen',d0.pen||'n')]])+'</div>'+
  '<div class="slip"><h6>القصّاص</h6>'+g([['رقم الطلب',o.no],['العميل',o.n],['تاريخ التسليم',dl],['الكمية',q],['نوع القماش',fabs],['القماش المتوقع',ydT?ydT+' ياردة':'—'],['الطول الأمام',m.lf||'—'],['الطول الخلف',m.lb||'—']])+'</div>';
- IW.querySelector('.tf-inv').classList.toggle('many',it.length>1);IW.querySelector('.tf-inv').style.setProperty('--ih',(it.length>1?Math.max(60,104-9*Math.min(it.length,5)):108)+'mm');IW.classList.add('on');IW.querySelector('.tf-invscroll').scrollTop=0;fit()}
+ IW.querySelector('.tf-inv').classList.toggle('many',it.length>1);IW.querySelector('.tf-inv').style.setProperty('--ih',(it.length>1?Math.max(60,98-9*Math.min(it.length,5)):100)+'mm');IW.classList.add('on');IW.querySelector('.tf-invscroll').scrollTop=0;fit()}
 
 /* ============ الواجهة ============ */
 function make(A){
@@ -130,7 +132,7 @@ M.forEach(m=>{if(m.g){gi++;html+=(html?'</div></div>':'')+'<div class="tf-grp'+(
  const tg=el('g',{class:'tg'}),r=el('rect',{}),tx=el('text',{});tx.textContent='—';tg.append(r,tx);g.append(tg);
  sv.querySelector('.marks').append(g);G[m.k]={m,g,tg,r,tx,tp,horiz:!!m.e||Math.abs(b[1]-a[1])<Math.abs(b[0]-a[0])}});
 $('meas').innerHTML=html+'</div></div>';
-$('design').innerHTML=DS.map(([k,t,L],i)=>'<div class="tf-grp'+(i?'':' on')+'" data-g="'+k+'"><div class="tf-opts">'+L.map(([v,nm])=>'<button type="button" class="tf-op" data-d="'+k+'" data-v="'+v+'">'+icon(k,v)+'<span>'+nm+'</span></button>').join('')+'</div></div>').join('');
+$('design').innerHTML=DS.map(([k,t,L],i)=>'<div class="tf-grp'+(i?'':' on')+'" data-g="'+k+'"><div class="tf-opts">'+L.map(([v,nm])=>'<button type="button" class="tf-op" data-d="'+k+'" data-v="'+v+'">'+icon(k,v)+'<span>'+nm+'</span></button>').join('')+'</div>'+(k==='pocket'?'<div class="tf-lbl" style="margin-top:14px">جيب القلم</div><div class="tf-opts">'+PEN.map(([v,nm])=>'<button type="button" class="tf-op" data-d="pen" data-v="'+v+'">'+penIc(v)+'<span>'+nm+'</span></button>').join('')+'</div>':'')+'</div>').join('');
 // الحركة
 let cur=FULL.slice(),anim=0,isBack=false;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -160,7 +162,7 @@ qa('.tf-fld').forEach(f=>{const o=G[f.dataset.k],inp=f.querySelector('input');
 // التصميم
 function drawOps(){qa('.tf-op').forEach(b=>b.classList.toggle('on',ST[b.dataset.d]===b.dataset.v))}
 function pickShow(k){const d=DS.find(x=>x[0]===k);pick.innerHTML=icon(k,ST[k])+'<span>'+d[1]+': '+dName(k,ST[k])+'</span>';pick.classList.add('on')}
-$('design').addEventListener('click',e=>{const b=e.target.closest('.tf-op');if(!b)return;const k=b.dataset.d,v=b.dataset.v;ST[k]=v;drawOps();
+$('design').addEventListener('click',e=>{const b=e.target.closest('.tf-op');if(!b)return;const k=b.dataset.d,v=b.dataset.v;ST[k]=v;drawOps();if(k==='pen'){pick.innerHTML=penIc(v)+'<span>'+dName('pen',v)+'</span>';pick.classList.add('on');hint.innerHTML='<b>جيب القلم:</b> '+dName('pen',v);itabs();return}
  for(const id in G)G[id].g.classList.remove('on');const d=DS.find(x=>x[0]===k);const flipped=face(false);
  arm(k==='cuff');const target=k==='cuff'?ARMZ:d[3];if(flipped){go(FULL,450);setTimeout(()=>go(target,800),520)}else go(target);
  variant(k,v);if(k==='collar')shownCol=v;if(k==='cuff')shownCuff=v;pickShow(k);hint.innerHTML='<b>'+d[1]+':</b> '+dName(k,v);clearTimeout(bt);itabs()});
@@ -210,7 +212,7 @@ function fill(o){MK.forEach(x=>setM(x.k,(o.m||{})[x.k]));const it=o.items||[];if
 const sub=()=>IT.reduce((s,x)=>s+unitOf(x)*x.q,0),units=()=>IT.flatMap(x=>Array(x.q).fill(unitOf(x))),DD=()=>A.disc?A.disc(units(),$('cpn').value):{sub:sub(),ds:0,total:sub()},total=()=>DD().total;
 function summary(){const v=id=>esc($(id).value);let h='<div class="tf-box"><h4>العميل</h4><div class="r"><div class="it'+(v('cn')?'':' no')+'"><span>الاسم</span><b>'+(v('cn')||'—')+'</b></div><div class="it'+(v('cp')?'':' no')+'"><span>الجوال</span><b dir="ltr">'+(v('cp')||'—')+'</b></div><div class="it'+(v('cd')?'':' no')+'"><span>التسليم</span><b>'+(v('cd')||'—')+'</b></div><div class="it"><span>عدد الثياب</span><b>'+IT.reduce((s,x)=>s+x.q,0)+'</b></div></div></div>';
  let open=false;M.forEach(m=>{if(m.g){if(open)h+='</div></div>';h+='<div class="tf-box"><h4>'+m.g+'</h4><div class="r">';open=true;return}const x=fv(m.k);h+='<div class="it'+(x?'':' no')+'"><span>'+m.n+'</span><b>'+(esc(x)||'—')+'</b></div>'});h+='</div></div>';
- IT.forEach((x,i)=>{h+='<div class="tf-box"><h4>ثوب '+(i+1)+(x.tt?' ('+esc(x.tt)+')':'')+' — '+(esc(x.fab)||'بدون قماش')+' × '+x.q+' — '+R(unitOf(x)*x.q)+'</h4><div class="tf-dsum">'+DS.map(([k,t])=>'<div>'+icon(k,x.d[k])+t+': '+dName(k,x.d[k])+'</div>').join('')+'</div></div>'});
+ IT.forEach((x,i)=>{h+='<div class="tf-box"><h4>ثوب '+(i+1)+(x.tt?' ('+esc(x.tt)+')':'')+' — '+(esc(x.fab)||'بدون قماش')+' × '+x.q+' — '+R(unitOf(x)*x.q)+'</h4><div class="tf-dsum">'+DS.map(([k,t])=>'<div>'+icon(k,x.d[k])+t+': '+dName(k,x.d[k])+'</div>').join('')+'<div>'+penIc(x.d.pen||'n')+dName('pen',x.d.pen||'n')+'</div></div></div>'});
  h+='<div data-i="dsum"></div>';$('sum').innerHTML=h;check()}
 function dsum(){const D=DD(),el=$('dsum');if(!el)return;el.innerHTML=(D.ds||D.cp?'<div class="tf-box"><div class="it"><span>المبلغ</span><b>'+R(D.sub)+'</b></div>'+(D.of?'<div class="it" style="color:var(--mint)"><span>🎁 '+esc(D.of.n)+'</span><b>−'+R(D.of.d)+'</b></div>':'')+(D.cp?(D.cp.err?'<div class="it" style="color:var(--coral)"><span>🏷️ '+esc(D.cp.err)+'</span></div>':'<div class="it" style="color:var(--mint)"><span>🏷️ كوبون '+esc(D.cp.code)+'</span><b>−'+R(D.cp.d)+'</b></div>'):'')+'</div>':'')+'<div class="tf-tot"><span>الإجمالي</span><span>'+R(D.total)+'</span></div>'}
 $('cpn').addEventListener('input',()=>{dsum();check()});

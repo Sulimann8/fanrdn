@@ -135,10 +135,11 @@
  body.tf-printing .tf-inv{box-shadow:none;border-radius:0;zoom:1!important;width:210mm;height:297mm;overflow:hidden;padding:8mm 10mm}
  body.tf-printing .tf-inv .ig svg{max-height:var(--ih,108mm);width:auto!important;margin:0 auto}
  body.tf-printing .tf-inv .ig{grid-template-columns:1.1fr .95fr .55fr;padding:4px}
- body.tf-printing .tf-inv .ds img{height:44px}
+ body.tf-printing .tf-inv .ds img{height:34px}body.tf-printing .tf-inv .ds{gap:4px}body.tf-printing .tf-inv .ds div{padding:3px;font-size:10.5px}
  body.tf-printing .tf-inv .slip{margin-top:9px;padding-top:7px}
  body.tf-printing .tf-inv .inote{margin-top:7px;min-height:34px}
  body.tf-printing .tf-inv.many .ds img{height:26px}body.tf-printing .tf-inv.many .ds{gap:3px}body.tf-printing .tf-inv.many .ds div{padding:2px;font-size:10px}body.tf-printing .tf-inv.many .slip{margin-top:6px;padding-top:6px}body.tf-printing .tf-inv.many .inote{min-height:26px;padding:5px 10px}body.tf-printing .tf-inv.many .its{margin-top:6px}
  body.tf-printing .tf-inv .it2{padding:6px 10px;font-size:11px}
 }
 #smode svg{width:18px;height:18px;vertical-align:-4px}#smode button{display:flex;align-items:center;justify-content:center;gap:6px}
+.tf-op .penic{width:100%;height:62px;display:block}.tf-pick .penic{width:34px;height:26px}.tf-dsum .penic{width:100%;height:46px;display:block}
