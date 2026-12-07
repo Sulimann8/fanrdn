@@ -304,7 +304,7 @@ function lockH(){const I=$('#pin'),tryIt=()=>{if(I.value===PIN){unlocked=true;re
 let sale={ty:0,sz:'',q:1,pay:0};
 V.sale=()=>{const recent=[...S.o].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,9);
  return '<div class="grid g2"><section class="card glass"><h2>'+icon('plus-circle')+'بيعة جديدة</h2><form class="f" id="sf" autocomplete="off">'+
- '<div class="row2"><div><label for="sp">رقم جوال العميل</label><input class="in" id="sp" inputmode="numeric" maxlength="10" placeholder="05xxxxxxxx" dir="ltr"></div><div><label for="sn">اسم العميل</label><input class="in" id="sn" placeholder="الاسم"></div></div><div id="swho"></div>'+
+ '<div class="row2"><div><label for="sn">اسم العميل</label><input class="in" id="sn" placeholder="الاسم"></div><div><label for="sp">رقم جوال العميل</label><input class="in" id="sp" inputmode="numeric" maxlength="10" placeholder="05xxxxxxxx" dir="ltr"></div></div><div id="swho"></div>'+
  '<div><label>النوع</label><div class="seg" id="sty">'+TY.map((t,i)=>'<button type="button" data-i="'+i+'" class="'+(sale.ty===i?'on':'')+'">'+t+'</button>').join('')+'</div></div>'+
  '<div><label>المقاس</label><div class="chips" id="ssz"></div></div>'+
  '<div class="row2"><div><label>الكمية</label><div class="step"><button type="button" id="qm">−</button><span id="qv">'+sale.q+'</span><button type="button" id="qp">+</button></div></div><div><label>طريقة الدفع</label><div class="seg" id="spay">'+PAY.map((t,i)=>'<button type="button" data-i="'+i+'" class="'+(sale.pay===i?'on':'')+'">'+t+'</button>').join('')+'</div></div></div>'+
