@@ -9,10 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
+@font-face{font-family:"SAR";src:url(https://cdn.jsdelivr.net/npm/@emran-alhaddad/saudi-riyal-font@1.1.0/fonts/regular/saudi_riyal.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/@emran-alhaddad/saudi-riyal-font@1.1.0/fonts/regular/saudi_riyal.woff) format("woff");unicode-range:U+20C1,U+E900;font-display:block}
+
 :root{color-scheme:light dark;--bg:light-dark(#dfeeea,#061a1e);--card:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.07));--edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.12));--ink:light-dark(#0b2529,#eaf6f3);--mute:light-dark(#4b6a6c,#9cbcb8);--line:light-dark(rgba(11,37,41,.12),rgba(255,255,255,.1));--gold:light-dark(#a8742a,#e6bd6c);--goldbg:light-dark(rgba(168,116,42,.14),rgba(230,189,108,.16));--mint:light-dark(#0f7d6c,#5fd3bd);--mintbg:light-dark(rgba(15,125,108,.12),rgba(95,211,189,.14));--coral:light-dark(#b8452f,#ff9c87)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center;padding:28px 16px 40px;-webkit-font-smoothing:antialiased}
+body{font-family:"SAR","IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center;padding:28px 16px 40px;-webkit-font-smoothing:antialiased}
 main{width:100%;max-width:460px}
 .shop{text-align:center;margin-bottom:18px}
 .shop b{display:block;font-size:22px;color:var(--gold);font-weight:700}
@@ -53,7 +55,7 @@ h1{font-size:20px;margin:0 0 4px;font-weight:600}
 var FB_CONFIG={apiKey:"AIzaSyD3ODUzTsK7dLIODhLotLp20lpzoTmcFDw",authDomain:"fanrdn01.firebaseapp.com",projectId:"fanrdn01",storageBucket:"fanrdn01.firebasestorage.app",messagingSenderId:"301175510565",appId:"1:301175510565:web:be47a409511803994851cc"};
 var app=document.getElementById('app');
 var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var num=function(v){v=Math.round((+v||0)*100)/100;return v.toLocaleString('en-US')+' ر.س'};
+var num=function(v){v=Math.round((+v||0)*100)/100;return v.toLocaleString('en-US')+' \u20C1'};
 var fdate=function(d){if(!/^\d{4}-\d{2}-\d{2}/.test(d||''))return d||'—';var p=d.slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]};
 var show=function(h){app.innerHTML=h};
 var bad=function(t){show('<div class="card msg">'+t+'</div>')};
@@ -61,9 +63,10 @@ var k=(new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9]/g,'
 if(k.length<10){bad('الرابط ناقص. اطلب من المحل يرسله لك مرة ثانية.');return}
 var STEPS=[['new','استلمنا طلبك','سجّلنا المقاسات والتفاصيل'],['work','قيد الخياطة','ثوبك عند الخيّاط الحين'],['ready','جاهز للاستلام','تقدر تمرّنا وتستلمه'],['done','تم التسليم','شكراً لك']];
 function draw(d){
- var i=STEPS.map(function(s){return s[0]}).indexOf(d.st);if(i<0)i=0;
+ if(d.st==='cancel'){document.title='طلبك من '+(d.shop||'المحل');show('<div class="shop"><b>'+esc(d.shop||'')+'</b><small>تتبّع طلب التفصيل</small></div><div class="card"><h1>هلا '+esc(d.n||'')+' 👋</h1><p class="sub">طلب رقم <b dir="ltr">'+esc(d.no)+'</b></p><div class="big" style="color:var(--coral)">هذا الطلب ملغي</div></div><p class="foot">لأي استفسار كلّم المحل</p>');return}
+ var rw=d.st==='rework',i=STEPS.map(function(s){return s[0]}).indexOf(rw?'work':d.st);if(i<0)i=0;
  var head=d.st==='ready'?'<div class="big ok">ثوبك جاهز 🎉 تقدر تستلمه</div>':d.st==='done'?'<div class="big ok">انسلّم طلبك ✓ نلبسها بالعافية</div>':'<div class="big">موعد التسليم: '+esc(fdate(d.due))+'</div>';
- var steps='<ul class="steps">'+STEPS.map(function(s,j){var c=j<i||d.st==='done'?'done':j===i?'now':'';return '<li class="'+c+'"><span class="dot">'+(c==='done'?'✓':(j+1))+'</span><div><b>'+s[1]+'</b><small>'+s[2]+'</small></div></li>'}).join('')+'</ul>';
+ var steps='<ul class="steps">'+STEPS.map(function(s,j){var c=j<i||d.st==='done'?'done':j===i?'now':'',t=rw&&j===1?['','رجع للخياط للتعديل','نضبطه لك ونبلغك أول ما يجهز']:s;return '<li class="'+c+'"><span class="dot">'+(c==='done'?'✓':(j+1))+'</span><div><b>'+t[1]+'</b><small>'+t[2]+'</small></div></li>'}).join('')+'</ul>';
  var money='<div class="rows">'+'<div><span>عدد الثياب</span><b>'+esc(d.q)+'</b></div>'+'<div><span>الإجمالي</span><b>'+num(d.total)+'</b></div>'+'<div><span>المدفوع</span><b>'+num(d.paid)+'</b></div>'+(+d.rest>0?'<div class="rest"><span>المتبقي</span><b>'+num(d.rest)+'</b></div>':'<div class="paid"><span>المتبقي</span><b>مدفوع كامل ✓</b></div>')+'</div>';
  var ph=String(d.ph||'').replace(/[^\d+]/g,''),wa=ph.replace(/\D/g,'').replace(/^0/,'966');
  var acts=ph?'<div class="acts"><a href="tel:'+esc(ph)+'">اتصال بالمحل</a><a href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener">واتساب</a></div>':'';
