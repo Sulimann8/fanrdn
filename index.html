@@ -431,8 +431,8 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="tf.css?v=1796873209">
-<script src="tf.js?v=1796873209"></script>
+<link rel="stylesheet" href="tf.css?v=1796873296">
+<script src="tf.js?v=1796873296"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script>
 {
@@ -1255,7 +1255,7 @@ const INV0={name:'فن ردن للخياطة الرجالية',short:'فن رد�
 let demoInv=null,invOv=null;
 const INVS=()=>{const d=invOv||(LIVE?FB.inv:demoInv)||{};return Object.assign({},INV0,d,{show:Object.assign({},INV0.show,d.show||{})})};
 const SHOPN=()=>INVS().short||INVS().name,SHOPL=()=>INVS().name;
-window.tfShop=()=>{const I=INVS();return{name:I.name,phone:I.phone,vat:I.show.vat?I.vat:'',addr:I.show.addr?I.addr:'',logo:curLogo()||(I.name===INV0.name?'tf/logo.png':''),letter:(I.short||I.name||'ف').trim().charAt(0)}};
+window.tfShop=()=>{const I=INVS();return{name:I.name,phone:I.phone,vat:I.show.vat?I.vat:'',addr:I.show.addr?I.addr:'',logo:I.show.logo?curLogo():'',letter:(I.short||I.name||'ف').trim().charAt(0)}};
 const INVF=[['logo','الشعار'],['vat','الرقم الضريبي والسجل'],['addr','العنوان والجوال'],['cname','اسم العميل'],['cphone','جوال العميل'],['tax','تفصيل الضريبة'],['pay','طريقة الدفع'],['qr','رمز QR (هيئة الزكاة)'],['due','موعد التسليم (تفصيل)'],['paid','المدفوع والباقي (تفصيل)']];
 const m2=x=>(Math.round((+x||0)*100)/100).toFixed(2);
 function applyShop(){const I=INVS(),a=$('#sbn'),b=$('#sbs');if(a)a.textContent=SHOPN();if(b)b.textContent=I.sub||'';document.title=SHOPL()+(I.sub?' ('+I.sub+')':'');try{localStorage.setItem('fr-shop',SHOPN())}catch(e){}}
@@ -1270,7 +1270,7 @@ function invDataT(o){const I=INVS(),v=invV(),c={n:o.n||'',p:o.p||''},lines=(o.it
  return{I,v,c,kind:'t',no:String(o.no||''),t:o.t,lines,g0,disc,dn:o.cp?'كوبون '+o.cp:'',g,net,tax:r2(g-net),pay:lp?PAY[lp.pay||0]||'':'',extra:ex}}
 function invHTML(d,size){const{I,v,c,lines,g0,disc,dn,g,net,tax}=d,S_=I.show,sm=size==='58',lg=window.tfShop().logo,row=(a,b,cl)=>'<tr'+(cl?' class="'+cl+'"':'')+'><td>'+a+'</td><td class="n">'+b+'</td></tr>',hr='<div class="ihr"></div>';
  const qr=v.on&&S_.qr&&I.vat?QR.svg(zatcaQR(I.name,I.vat,isoOf(d.t),m2(g),m2(tax)),sm?100:120):'';
- return '<div class="ivdoc s'+(sm?'58':'80')+'">'+(S_.logo?'<div class="ilg">'+(lg?'<img src="'+lg.replace(/"/g,'')+'" alt="">':esc(window.tfShop().letter))+'</div>':'')+'<div class="ic ib inm">'+esc(I.name)+'</div>'+(I.sub&&!sm?'<div class="ic is">'+esc(I.sub)+'</div>':'')+
+ return '<div class="ivdoc s'+(sm?'58':'80')+'">'+(S_.logo&&lg?'<div class="ilg"><img src="'+lg.replace(/"/g,'')+'" alt=""></div>':'')+'<div class="ic ib inm">'+esc(I.name)+'</div>'+(I.sub&&!sm?'<div class="ic is">'+esc(I.sub)+'</div>':'')+
   (S_.vat&&I.vat?'<div class="ic is">الرقم الضريبي: '+esc(I.vat)+'</div>':'')+(S_.vat&&I.cr&&!sm?'<div class="ic is">س.ت: '+esc(I.cr)+'</div>':'')+(S_.addr&&(I.addr||I.phone)&&!sm?'<div class="ic is">'+[I.addr,I.phone].filter(Boolean).map(esc).join(' · ')+'</div>':'')+
   hr+'<div class="ic ib">'+(v.on?'فاتورة ضريبية مبسطة':'فاتورة')+(d.kind==='t'?' — تفصيل':'')+'</div>'+hr+
   '<table>'+row('رقم الفاتورة','<b dir="ltr">'+esc(d.no)+'</b>')+row('التاريخ',fd(d.t)+' '+ft(d.t))+(S_.cname&&c.n?row('العميل',esc(c.n)):'')+(S_.cphone&&c.p?row('الجوال','<span dir="ltr">'+esc(c.p)+'</span>'):'')+'</table>'+hr+

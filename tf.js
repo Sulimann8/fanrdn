@@ -85,7 +85,7 @@ function fit(){IW.querySelector('.tf-inv').style.zoom=Math.min(1,(innerWidth-20)
 function showInv(o,a4,md){if(!a4&&window.tfThermal&&window.tfThermal(o))return;invEl();curO=o;curMode=md||o.mode||'draw';{const tb=IW.querySelector('[data-a="t"]');if(tb)tb.style.display=window.tfThermalOpen?'':'none';const wb=IW.querySelector('[data-a="w"]');if(wb)wb.style.display=CAN('w_inv')?'':'none'}
  const box=IW.querySelector('.tf-inv');box.classList.toggle('lst',curMode==='list');box.innerHTML=curMode==='list'?invList(o):invDraw(o);
  box.classList.toggle('many',(o.items||[]).length>1);box.style.setProperty('--ih',((o.items||[]).length>1?Math.max(58,92-9*Math.min(o.items.length,5)):92)+'mm');IW.classList.add('on');IW.querySelector('.tf-invscroll').scrollTop=0;fit()}
-const SHOP=()=>window.tfShop?window.tfShop():{name:'فن ردن للخياطة الرجالية',phone:'0553377309',logo:B+'logo.png',letter:'ف'};
+const SHOP=()=>window.tfShop?window.tfShop():{name:'فن ردن للخياطة الرجالية',phone:'0553377309',logo:'',letter:''};
 const phF=p=>String(p||'').replace(/^0(5\d{8})$/,'+966$1');
 const tfVatAmt=o=>window.tfVat&&tfVat().on?Math.round((o.total||0)*tfVat().rate/(100+tfVat().rate)*100)/100:0;
 const qrOf=o=>window.tfQR?window.tfQR(o):'';
@@ -112,7 +112,7 @@ function oldMarks(L){const boxes=[],segs=L.map(x=>x.l),len=x=>Math.hypot(x.l[2]-
   lk+='<path class="lk" d="M'+(cx+c.w/2)+','+cy+' L'+(cx+c.w/2+30)+','+cy+' L'+c.tx+','+c.ty+'"/><circle class="lkd" cx="'+c.tx+'" cy="'+c.ty+'" r="7"/>';lb+=lab(cx,cy,c.w,c.h,c.v)});
  return{svg:ln+lk+lb,left:call.length?MW:0}}
 function invHead(o){const SH=SHOP(),dt=String(o.t||'').slice(0,10).replace(/-/g,'/'),dl=o.due?o.due.replace(/-/g,'/'):'—';
- return '<div class="ih"><div class="br">'+(SH.logo?'<img src="'+String(SH.logo).replace(/"/g,'')+'" alt="">':'<span class="lgl">'+esc(SH.letter)+'</span>')+'<div><b>'+esc(SH.name)+'</b><small dir="ltr">'+esc(phF(SH.phone))+'</small>'+(SH.vat?'<small>الرقم الضريبي: '+esc(SH.vat)+'</small>':'')+(SH.addr?'<small>'+esc(SH.addr)+'</small>':'')+'</div></div><div class="no"><b>'+esc(o.no)+'</b><small>تاريخ الطلب: '+dt+'</small><small>تاريخ التسليم: '+dl+'</small></div></div>'}
+ return '<div class="ih"><div class="br">'+(SH.logo?'<img src="'+String(SH.logo).replace(/"/g,'')+'" alt="">':'')+'<div><b>'+esc(SH.name)+'</b><small dir="ltr">'+esc(phF(SH.phone))+'</small>'+(SH.vat?'<small>الرقم الضريبي: '+esc(SH.vat)+'</small>':'')+(SH.addr?'<small>'+esc(SH.addr)+'</small>':'')+'</div></div><div class="no"><b>'+esc(o.no)+'</b><small>تاريخ الطلب: '+dt+'</small><small>تاريخ التسليم: '+dl+'</small></div></div>'}
 function invDraw(o){const m=o.m||{},it=o.items||[],d0=Object.assign({},DEF,(it[0]||{}).d||{}),dt=String(o.t||'').slice(0,10).replace(/-/g,'/'),dl=o.due?o.due.replace(/-/g,'/'):'—',paid=paidOf(o),tot=o.total||0,q=qOf(o),tl=o.tailor||'لم يتم تحديد المعمل',VM=visMK(),K=2.4;
  const fabs=[...new Set(it.map(x=>x.fab).filter(Boolean))].join('، ')||'—',ydT=it.reduce((s,x)=>s+(+x.yd||0)*(+x.q||0),0),tn=[...new Set(it.map(x=>x.tn).filter(Boolean))].join('، '),cu=[...new Set(it.map(x=>x.cu).filter(Boolean))].join('، ');
  const uid='iv'+Math.random().toString(36).slice(2,6),OFF={collar:2,placket:1,pocket:3};let defs='<defs><filter id="'+uid+'f"><feGaussianBlur stdDeviation="7"/></filter>',pp='';
