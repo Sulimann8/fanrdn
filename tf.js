@@ -98,19 +98,14 @@ function marks(list,m,K){const boxes=[];let out='';
   out+='<g class="mk">'+(f.e?'<ellipse class="ln" cx="'+f.e[0]+'" cy="'+f.e[1]+'" rx="'+f.e[2]+'" ry="'+f.e[3]+'" stroke-width="'+2.8*K+'"/>':'<line class="ln" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke-width="'+2.8*K+'"/><circle class="dt" cx="'+a[0]+'" cy="'+a[1]+'" r="'+4*K+'"/><circle class="dt" cx="'+b[0]+'" cy="'+b[1]+'" r="'+4*K+'"/>')+
    '<g transform="translate('+cx+' '+cy+')"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="'+h/2+'"/><text font-size="'+14*K+'">'+esc(t)+'</text></g></g>'});return out}
 // الشكل القديم: خط وردي منقّط ومربع أبيض — والرقم جنب خطه بالضبط
-function oldMarks(L){const boxes=[],segs=L.map(x=>x.l),len=x=>Math.hypot(x.l[2]-x.l[0],x.l[3]-x.l[1]),MW=250,call=[];let ln='',lb='',lk='';
- const segHit=(l,cx,cy,w,h)=>{for(let t=0;t<=1;t+=1/40){const px=l[0]+(l[2]-l[0])*t,py=l[1]+(l[3]-l[1])*t;if(Math.abs(px-cx)<w/2+12&&Math.abs(py-cy)<h/2+12)return true}return false};
- const lab=(cx,cy,w,h,v)=>'<g class="lb"><rect x="'+(cx-w/2)+'" y="'+(cy-h/2)+'" width="'+w+'" height="'+h+'" rx="14"/><text x="'+cx+'" y="'+(cy+2)+'">'+esc(v)+'</text></g>';
+function oldMarks(L){const boxes=[],len=x=>Math.hypot(x.l[2]-x.l[0],x.l[3]-x.l[1]);let ln='',lb='';
  [...L].sort((a,b)=>len(a)-len(b)).forEach(x=>{const[x1,y1,x2,y2]=x.l,v=String(x.v||''),w=Math.max(92,v.length*22+40),h=52,horiz=Math.abs(y2-y1)<Math.abs(x2-x1),G=12;let best=null;
   ln+='<path class="dl" d="M'+x1+','+y1+' L'+x2+','+y2+'"/>';
-  // مكان فاضي جنب الخط: ما يغطي رقم ثاني ولا خط ثاني
-  const free=(cx,cy)=>cx-w/2>=2&&cx+w/2<=1022&&cy-h/2>=2&&cy+h/2<=1534&&!boxes.some(q=>Math.abs(q[0]-cx)<(q[2]+w)/2+22&&Math.abs(q[1]-cy)<(q[3]+h)/2+18)&&!segs.some(l=>l!==x.l&&segHit(l,cx,cy,w,h));
-  for(const t of[.5,.4,.6,.3,.7,.2,.8]){const px=x1+(x2-x1)*t,py=y1+(y2-y1)*t,C=horiz?[[px,py-h/2-G],[px,py+h/2+G]]:[[px+w/2+G,py],[px-w/2-G,py]];for(const[cx,cy]of C)if(free(cx,cy)){best=[cx,cy];break}if(best)break}
-  if(best){boxes.push([best[0],best[1],w,h]);lb+=lab(best[0],best[1],w,h,v)}else call.push({x,v,w,h,tx:(x1+x2)/2,ty:(y1+y2)/2})});
- // الزحمة: الرقم يطلع على يسار الثوب بخط رفيع يوصله بخطه
- let last=-1e9;call.sort((a,b)=>a.ty-b.ty).forEach(c=>{const cy=Math.max(c.ty,last+c.h/2+10),cx=-MW/2;last=cy+c.h/2;
-  lk+='<path class="lk" d="M'+(cx+c.w/2)+','+cy+' L'+(cx+c.w/2+30)+','+cy+' L'+c.tx+','+c.ty+'"/><circle class="lkd" cx="'+c.tx+'" cy="'+c.ty+'" r="7"/>';lb+=lab(cx,cy,c.w,c.h,c.v)});
- return{svg:ln+lk+lb,left:call.length?MW:0}}
+  const free=(cx,cy)=>cx-w/2>=2&&cx+w/2<=1022&&cy-h/2>=2&&cy+h/2<=1534&&!boxes.some(q=>Math.abs(q[0]-cx)<(q[2]+w)/2+6&&Math.abs(q[1]-cy)<(q[3]+h)/2+6);
+  for(const t of[.5,.4,.6,.3,.7,.2,.8,.12,.88]){const px=x1+(x2-x1)*t,py=y1+(y2-y1)*t,C=horiz?[[px,py-h/2-G],[px,py+h/2+G]]:[[px+w/2+G,py],[px-w/2-G,py]];for(const[cx,cy]of C)if(free(cx,cy)){best=[cx,cy];break}if(best)break}
+  if(!best)best=horiz?[(x1+x2)/2,(y1+y2)/2-h/2-G]:[(x1+x2)/2+w/2+G,(y1+y2)/2];boxes.push([best[0],best[1],w,h]);
+  lb+='<g class="lb"><rect x="'+(best[0]-w/2)+'" y="'+(best[1]-h/2)+'" width="'+w+'" height="'+h+'" rx="14"/><text x="'+best[0]+'" y="'+(best[1]+2)+'">'+esc(v)+'</text></g>'});
+ return ln+lb}
 function invHead(o){const SH=SHOP(),dt=String(o.t||'').slice(0,10).replace(/-/g,'/'),dl=o.due?o.due.replace(/-/g,'/'):'—';
  return '<div class="ih"><div class="br">'+(SH.logo?'<img src="'+String(SH.logo).replace(/"/g,'')+'" alt="">':'')+'<div><b>'+esc(SH.name)+'</b><small dir="ltr">'+esc(phF(SH.phone))+'</small>'+(SH.vat?'<small>الرقم الضريبي: '+esc(SH.vat)+'</small>':'')+(SH.addr?'<small>'+esc(SH.addr)+'</small>':'')+'</div></div><div class="no"><b>'+esc(o.no)+'</b><small>تاريخ الطلب: '+dt+'</small><small>تاريخ التسليم: '+dl+'</small></div></div>'}
 function invDraw(o){const m=o.m||{},it=o.items||[],d0=Object.assign({},DEF,(it[0]||{}).d||{}),dt=String(o.t||'').slice(0,10).replace(/-/g,'/'),dl=o.due?o.due.replace(/-/g,'/'):'—',paid=paidOf(o),tot=o.total||0,q=qOf(o),tl=o.tailor||'لم يتم تحديد المعمل',VM=visMK(),K=2.4;
@@ -121,8 +116,8 @@ function invDraw(o){const m=o.m||{},it=o.items||[],d0=Object.assign({},DEF,(it[0
  if(HAVE['cuff_'+d0.cuff])CR.forEach(([x,y,w,h],i)=>{defs+=mk(uid+'c'+i,x,y,w,h,0);pp+='<image href="'+B+'v/cuff_'+d0.cuff+'_'+i+'.jpg" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" mask="url(#'+uid+'c'+i+')"/>'});
  defs+='</defs>';
  const lnOf=(f,MAP)=>MAP[f.k]?MAP[f.k][0]:(f.cu&&f.l?f.l:null),FR=VM.filter(f=>!f.b).map(f=>({k:f.k,l:lnOf(f,IF),v:m[f.k]||''})).filter(x=>x.l),BK=VM.filter(f=>f.b).map(f=>({k:f.k,l:lnOf(f,IB),v:m[f.k]||''})).filter(x=>x.l);
- const OF=oldMarks(FR),OB=oldMarks(BK),front='<svg viewBox="'+(-OF.left)+' 0 '+(1024+OF.left)+' 1536">'+defs+'<image href="'+B+'front-arm.jpg" width="1024" height="1536"/>'+pp+OF.svg+'</svg>';
- const back='<svg viewBox="'+(-OB.left)+' 0 '+(1024+OB.left)+' 1536"><image href="'+B+'back.jpg" width="1024" height="1536"/>'+OB.svg+'</svg>';
+ const front='<svg viewBox="0 0 1024 1536">'+defs+'<image href="'+B+'front-arm.jpg" width="1024" height="1536"/>'+pp+oldMarks(FR)+'</svg>';
+ const back='<svg viewBox="0 0 1024 1536"><image href="'+B+'back.jpg" width="1024" height="1536"/>'+oldMarks(BK)+'</svg>';
  const ds='<div class="ds">'+DS.map(([k,t])=>'<div><small>'+t+'</small>'+icon(k,d0[k])+dName(k,d0[k])+'</div>').join('')+'<div><small>جيب القلم</small>'+(d0.pen==='y'?'✅ مع جيب قلم':'— بدون')+'</div></div>';
  const all='<div class="it2">'+VM.map((x,i)=>'<div><span>'+(i+1)+'. '+esc(x.n)+':</span> <b>'+esc(m[x.k]||'—')+'</b></div>').join('')+'</div>';
  const its=it.length>1?'<table class="its"><tr><th>#</th><th>العدد</th><th>النوع</th><th>القماش</th><th>الخياط</th><th>القصّاص</th><th>الرقبة</th><th>الجبزور</th><th>الجيب</th><th>جيب القلم</th><th>الكبك</th><th>السعر</th></tr>'+it.map((x,i)=>{const d=Object.assign({},DEF,x.d||{});return '<tr><td>'+(i+1)+'</td><td>'+x.q+'</td><td>'+esc(x.tt||'—')+'</td><td>'+esc(x.fab||'—')+'</td><td>'+esc(x.tn||'—')+'</td><td>'+esc(x.cu||'—')+'</td>'+['collar','placket','pocket','pen','cuff'].map(k=>'<td>'+dName(k,d[k])+'</td>').join('')+'<td>'+R(x.price)+'</td></tr>'}).join('')+'</table>':'';
