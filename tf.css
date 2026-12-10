@@ -143,3 +143,5 @@
 }
 #smode svg{width:18px;height:18px;vertical-align:-4px}#smode button{display:flex;align-items:center;justify-content:center;gap:6px}
 .tf-op .penic{width:100%;height:62px;display:block}.tf-pick .penic{width:34px;height:26px}.tf-dsum .penic{width:100%;height:46px;display:block}
+.tf-inv .ih .br .lgl{width:64px;height:64px;border-radius:14px;background:#8a6630;color:#fff;font-size:34px;font-weight:700;display:grid;place-items:center;flex:none}
+.tf-inv .ih .br small{display:block}
