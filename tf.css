@@ -206,3 +206,4 @@
 @media print{body.tf-printing .tf-inv .ds{display:grid;grid-template-columns:1fr 1fr;align-content:start}body.tf-printing .tf-inv .ds .arm{grid-column:1/-1}body.tf-printing .tf-inv .ig{grid-template-columns:1.1fr .95fr .75fr}}
 .noic{display:inline-block;color:#aaa;font-size:22px;line-height:1;margin:6px auto}.tf-inv .ds .noic,.tf-inv.lst .ld .noic{display:block;text-align:center}
 .tf-inv.lst .lf{gap:18px}.tf-inv.lst .lf>div{display:flex;flex-direction:column;align-items:center;gap:2px}.tf-inv.lst .lbc{flex-direction:column}
+.tf-inv .lk{stroke:#e08a80;stroke-width:2;fill:none;opacity:.85}.tf-inv .lkd{fill:#e08a80}
