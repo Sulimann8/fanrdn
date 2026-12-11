@@ -467,8 +467,8 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="tf.css?v=1796953760">
-<script src="tf.js?v=1796953760"></script>
+<link rel="stylesheet" href="tf.css?v=1796954251">
+<script src="tf.js?v=1796954251"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script>
 {
@@ -824,7 +824,7 @@ function tfTrack(o){if(!CAN('w_track'))return;let tk=o.tk;if(!tk){const A='abcde
 // ===== لوحة التفصيل
 const TSO=['new','work','ready','done'],TEV={rate:'طلب تقييم من العميل',due:'تغيير موعد التسليم',new:'تسجيل الطلب',work:'تحويل للمعمل',ready:'صار جاهز',pay:'دفعة',paid:'اكتمل المبلغ',done:'تم التسليم',back:'رجوع خطوة',wa:'رسالة «جاهز» للعميل',trk:'انرسل رابط التتبع',rework:'رجع للمعمل',cancel:'إلغاء الطلب',edit:'تعديل الطلب'};
 let tb={st:'all',q:'',q2:'',q3:'',lab:'',form:0,edit:null};
-function shops(){const C0=(typeof CLS==='function'?CLS().labs:null)||[];if(C0.length)return C0.slice();let L=[];try{L=JSON.parse(localStorage.getItem('fr-shops')||'[]')}catch(e){}return [...new Set([...L,...S.tf.map(x=>x.tailor).filter(Boolean)])]}
+function shops(){return (typeof CLS==='function'?CLS().labs:[]).slice()}
 function shopSave(t){try{const L=JSON.parse(localStorage.getItem('fr-shops')||'[]');if(!L.includes(t)){L.push(t);localStorage.setItem('fr-shops',JSON.stringify(L))}}catch(e){}}
 const tfLast=(o,ev)=>((o.log||[]).filter(x=>x.ev===ev).pop()||{}).t||'';
 function tfDueC(o){if(!o.due||o.st==='done'||o.st==='cancel')return '';const t=new Date(TODAY+'T00:00'),d=new Date(o.due+'T00:00'),n=Math.round((d-t)/864e5);return n<0?'late':n<=1?'soon':''}
