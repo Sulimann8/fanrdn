@@ -27,6 +27,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 "IBM Plex Sa
 button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .mob::-webkit-scrollbar{display:none}
+
+/* الأصناف الأخرى: أزرار صغيرة مدوّرة، والنموذج جنب آخر الاستلامات على الشاشة الكبيرة */
+@media(min-width:900px){
+#view .acats,#arp,#arsup,#apf .chips:not(.avg){display:flex!important;flex-wrap:wrap;gap:8px}
+#view .acats .chip,#arp .chip,#arsup .chip,#apf .chips .chip{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px;min-height:38px!important;padding:6px 16px!important;border-radius:999px;width:auto}
+#view .acats .chip b,#arp .chip b,#arsup .chip b{font-size:14px}
+#view .avg{display:flex!important;flex-wrap:wrap;gap:6px}
+#view .avg .chip{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px;min-height:0!important;padding:5px 12px!important;border-radius:999px}
+#view .avg .chip b{font-size:14px}
+#arf .seg button,#apf .seg button{min-height:38px}
+}
+.acsplit{display:grid;gap:18px;align-items:start}
+.acsplit>div{display:grid;gap:18px;min-width:0}
+@media(min-width:1100px){.acsplit{grid-template-columns:minmax(0,680px) minmax(0,1fr)}.acsplit>div:last-child{position:sticky;top:12px}.acsplit .arcl{max-height:70vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -435,10 +449,10 @@ const ACCV=()=>{const A=ACAT(),ST=aStock(),P=A.P,cats=A.cats.concat(P.map(p=>p.c
  h+=(PL.length?'<div class="list accl">'+PL.map(p=>{const V=aVars(p),C=p.colors&&p.colors.length?p.colors:[''];return '<div class="li'+(p.on===false?' off':'')+'"><div class="ah"><b>'+esc(p.n)+(p.on===false?' <span class="tag warn">موقف</span>':'')+'</b><span>'+SAR(p.price)+' <button type="button" class="mini" data-ape="'+p.id+'">تعديل</button></span></div>'+
    C.map(cl=>{const Vc=V.filter(v=>v.cl===cl);return (cl?'<small class="acl">'+esc(cl)+'</small>':'')+'<div class="avg">'+Vc.map(v=>{const q=(ST[v.k]||{q:0}).q;return '<button type="button" class="chip'+(q<=0?' out':q<=2?' low':'')+'" data-arv="'+esc(v.k)+'"><b>'+(v.sz?esc(v.sz):'العدد')+'</b><small>باقي '+q+'</small></button>'}).join('')+'</div>'}).join('')+'</div>'}).join('')+'</div>':'<div class="empty">ما فيه منتجات في «'+esc(acCat)+'» للحين.</div>')+
   '<div class="row2" style="margin-top:12px"><button type="button" class="btn ghost" id="apadd">'+icon('plus')+'إضافة منتج</button><button type="button" class="btn ghost" id="aradd"'+(P.some(p=>p.on!==false)?'':' disabled')+'>'+icon('truck')+'استلام مخزون</button></div></section>';
- if(acE)h+=ACPF(A,cats);
- if(acR)h+=ACRF(A);
+ const fo=(acE?ACPF(A,cats):'')+(acR?ACRF(A):''),h0=h.length;
  const R=ARC().slice().reverse().slice(0,30);
  h+='<section class="card glass"><h2>'+icon('history')+'آخر استلامات الإكسسوارات<small>'+ARC().length+'</small></h2>'+(R.length?'<div class="list arcl">'+R.map(r=>{const p=aProd(r.pid);return '<div class="li"><div class="main"><b>'+esc(aName(p,r.cl,r.sz))+' × '+r.q+'</b><small>'+fd(r.t)+' · '+r.cost+' للحبة · '+SAR(r.q*r.cost)+' · '+SPAY[r.pay??0]+(r.sup?' · '+esc(r.sup):'')+(r.note?' · '+esc(r.note):'')+'</small></div><div class="end"><button type="button" class="mini del" data-ard="'+esc(r.id)+'">حذف</button></div></div>'}).join('')+'</div>':'<div class="empty">ما فيه استلامات للحين</div>')+'</section>';
+ if(fo)h=h.slice(0,h0)+'<div class="acsplit"><div>'+fo+'</div><div>'+h.slice(h0)+'</div></div>';
  return h};
 function ACPF(A,cats){const f=acE,tags=(id,L,ph)=>'<div class="atags" id="'+id+'">'+L.map((x,i)=>'<span class="chip on"><b>'+esc(x)+'</b><button type="button" class="dx" data-ti="'+i+'" aria-label="شيل">✕</button></span>').join('')+'<span class="atadd"><input class="in" placeholder="'+ph+'" dir="auto"><button type="button" class="btn ghost">＋</button></span></div>';
  return '<section class="card glass" id="apf"><h2>'+icon(f.id?'pencil':'plus-circle')+(f.id?'تعديل منتج':'إضافة منتج')+'</h2><div class="f">'+
