@@ -61,6 +61,7 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:900px){.eprof{grid-template-columns:1fr}.ek4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .edw{display:block;margin-top:3px;color:var(--amber)!important;font-weight:600}.edw.bad{color:var(--coral)!important}
 .edoc>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.edoc span:first-child{color:var(--mute)}.edoc small{color:var(--mute);font-weight:400}.edoc .tag{margin-inline-start:6px}
+.glogo{margin:0 auto 6px;max-width:280px;padding:10px 14px;border-radius:20px;background:light-dark(transparent,#fffaf2)}.glogo img{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -1779,7 +1780,7 @@ async function fbSale(p,n,x){const d=new Date(),y=d.getFullYear(),m=d.getMonth()
  const b=db.batch();b.set(db.collection('customers').doc(p),{n},{merge:true});b.set(db.collection('orders').doc(String(no)+(off?'-'+Math.random().toString(36).slice(2,7):'')),own({no,t:stamp(),p,ty:x.ty,sz:x.sz,q:x.q,pay:x.pay,ds:x.ds||0,of:x.of||'',cp:x.cp||''}));await fbw(b.commit());return no}
 function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function gate(show,msg){let g=$('#gate');if(!show){if(g)g.remove();return}
- if(!g){document.body.insertAdjacentHTML('beforeend','<div id="gate"><form class="card glass lock" id="gf"><div class="lk">'+icon('lock')+'</div><h2>'+esc((()=>{try{return localStorage.getItem('fr-shop')||'فن ردن'}catch(e){return 'فن ردن'}})())+'</h2><p>سجّل دخولك</p><input class="in" id="gu" placeholder="الاسم" autocomplete="username" aria-label="الاسم"><input class="in" id="gp" type="password" inputmode="numeric" placeholder="الرمز" autocomplete="current-password" dir="ltr" aria-label="الرمز"><div id="gmsg"></div><button class="btn" id="gb" style="width:100%">دخول</button></form></div>');g=$('#gate');if(window.lucide)lucide.createIcons();
+ if(!g){document.body.insertAdjacentHTML('beforeend','<div id="gate"><form class="card glass lock" id="gf"><div class="glogo"><img src="login-logo.png" alt="'+esc((()=>{try{return localStorage.getItem('fr-shop')||'فن ردن'}catch(e){return 'فن ردن'}})())+'" onerror="this.parentNode.outerHTML=\'<div class=lk>🔒</div>\'"></div><p>سجّل دخولك</p><input class="in" id="gu" placeholder="الاسم" autocomplete="username" aria-label="الاسم"><input class="in" id="gp" type="password" inputmode="numeric" placeholder="الرمز" autocomplete="current-password" dir="ltr" aria-label="الرمز"><div id="gmsg"></div><button class="btn" id="gb" style="width:100%">دخول</button></form></div>');g=$('#gate');if(window.lucide)lucide.createIcons();
   $('#gf').onsubmit=e=>{e.preventDefault();const u=$('#gu').value.trim(),pw=$('#gp').value,em=USERS[u]||(u.includes('@')?u:'');if(!em||!pw||!auth){$('#gmsg').innerHTML=BAD+'الاسم أو الرمز غلط</div>';return}$('#gb').disabled=true;$('#gmsg').innerHTML='';
    auth.signInWithEmailAndPassword(em,pw).catch(err=>{const net=err&&err.code==='auth/network-request-failed';$('#gmsg').innerHTML=BAD+(net?'ما فيه اتصال — تأكد من الإنترنت':'الاسم أو الرمز غلط')+'</div>';$('#gb').disabled=false;$('#gp').value=''})}}
  $('#gmsg').innerHTML=msg||''}
