@@ -48,6 +48,9 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:1199px){.tb2t,.tb2l{display:none}.tb2m{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 12px}}
 @media(max-width:760px){.tb2m{display:block}.tb2s{grid-template-columns:1fr}.tb2c{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tb2c::-webkit-scrollbar{display:none}.tbs{flex:none}}
 @media print{.tb2h,.tb2s,.tbops,.tb2l,.tb2m{display:none!important}.tb2t{display:block!important}}
+.ttb2 thead th{background:#3a4a4c!important;color:#fff!important;font-weight:600;border:0!important}.ttb2 thead th:first-child{border-radius:0 12px 0 0}.ttb2 thead th:last-child{border-radius:12px 0 0 0}.ttb2 thead th small{color:rgba(255,255,255,.72)!important;opacity:1}
+.ttb2 tbody td{background:var(--glass2);border-bottom:1px solid var(--line)}.ttb2 tbody tr:hover td{background:var(--goldbg)}.ttb2 .tno{color:var(--gold)}
+.ttb2 .cnt{display:inline-block;min-width:22px;text-align:center;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px;font-weight:700;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -853,6 +856,7 @@ V.tboard=()=>{
   if(nx&&CAN(nx[3]))b.push('<button type="button" class="tbo go'+(lock?' lock':'')+'" data-tn="'+id+'" title="'+(lock?'استلام الباقي والتسليم':nx[1])+'">'+icon(lock?'lock':nx[2])+(mob?'<span>'+(lock?'الباقي وسلّمه':nx[1])+'</span>':'')+'</button>');
   if(rest&&CAN('t_paym'))b.push('<button type="button" class="tbo pay" data-tp="'+id+'" title="دفعة" aria-label="دفعة">'+icon('hand-coins')+'</button>');
   if(CAN('t_print'))b.push('<button type="button" class="tbo inv" data-ti="'+id+'" title="الفاتورة" aria-label="الفاتورة">'+icon('printer')+'</button>');
+  if(!mob)b.push('<button type="button" class="tbo eye xo" data-tv="'+id+'" title="معاينة" aria-label="معاينة">'+icon('eye')+'</button>');
   b.push('<button type="button" class="tbo more" data-tk="'+id+'" title="خيارات أكثر" aria-label="خيارات أكثر">'+icon('more-vertical')+'</button>');return '<div class="tbops">'+b.join('')+'</div>'};
  const mz=o=>o.m&&Object.keys(o.m).length?'<span class="tbmz">✓ تم أخذ المقاسات</span>':'',dd=o=>o.due?esc(o.due.replace(/-/g,'/')):'—',live=o=>!['done','cancel'].includes(o.st||'new');
  const row=o=>{const st=o.st||'new',paid=tfPaid(o),rest=tfRest(o),tt=+o.total||0,sb=+o.sub||tt+(+o.ds||0),c=tfDueC(o);return '<tr class="'+c+(st==='cancel'?' cx':'')+'"><td><b class="tno">'+esc(String(o.no).replace('INV-',''))+'</b><small>'+fd(o.t)+' · '+ft(o.t)+'</small>'+(mgr&&o.un?'<small style="color:var(--gold)">👤 '+esc(o.un)+'</small>':'')+mz(o)+'</td><td><b>'+esc(o.n)+'</b><small dir="ltr" style="text-align:end">'+esc(PH(o.p))+'</small></td><td>'+dd(o)+(live(o)&&o.due?'<br>'+tfDue(o):'')+'</td><td class="num">'+tfQ(o)+'</td><td class="num xo">'+N(r2(sb))+'</td><td class="num xo">'+N(r2(+o.ds||0))+'</td><td class="num xo">'+N(r2(tt-tt/(1+vr)))+'</td><td class="num"><b>'+N(r2(tt))+'</b></td><td class="num" style="color:var(--mint)">'+N(r2(paid))+'</td><td class="num">'+(rest?'<b style="color:var(--coral)">'+N(r2(rest))+'</b>':'—')+'</td><td class="num"><span class="cnt">'+tfMoves(o)+'</span></td><td><span class="tag '+TST[st][1]+'">'+TST[st][0]+'</span>'+(st==='done'?'<small>'+fd(tfLast(o,'done'))+'</small>':'')+'</td><td class="tlab">'+(o.tailor?esc(o.tailor):'<span style="color:var(--mute)">لم يتم</span>')+'</td><td>'+ops(o)+'</td></tr>'};
