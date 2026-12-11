@@ -212,3 +212,5 @@
 .tf-inv .ig{grid-template-columns:1.5fr .9fr .45fr}
 
 .tf-edb{background:rgba(106,75,176,.12);color:light-dark(#4a3290,#cdbcff);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;line-height:1.6}
+
+.tf-mlb{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--goldbg,rgba(168,116,42,.12));font-size:14px}.tf-mlb small{color:var(--mute)}
