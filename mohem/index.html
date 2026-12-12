@@ -356,6 +356,9 @@ table.rt .tag,table.rt .sz{all:unset}
 .ivt input{width:18px;height:18px;accent-color:var(--gold)}
 @page ivp{margin:0}
 @media print{body.iv-printing{background:#fff!important;min-height:0!important}body.iv-printing>*:not(#ivwrap){display:none!important}body.iv-printing #ivwrap{position:static;display:block!important;background:none;backdrop-filter:none}body.iv-printing .ivbar{display:none}body.iv-printing .ivscroll{padding:0;overflow:visible}body.iv-printing .ivdoc{page:ivp;box-shadow:none;margin:0;padding:2mm}html:has(body.iv-printing){color-scheme:light}}
+
+/* الإعدادات على الشاشة الكبيرة: عمودين وكل مربع يركب تحت اللي قبله بدون فراغ */
+@media(min-width:900px){.stg.on{display:block;column-count:2;column-gap:16px}.stg.on>*{break-inside:avoid;display:block;margin:0 0 16px;width:100%}.stg.on>.stw,.stg.on>:only-child{column-span:all}}
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
