@@ -359,6 +359,9 @@ table.rt .tag,table.rt .sz{all:unset}
 
 /* الإعدادات على الشاشة الكبيرة: عمودين وكل مربع يركب تحت اللي قبله بدون فراغ */
 @media(min-width:900px){.stg.on{display:block;column-count:2;column-gap:16px}.stg.on>*{break-inside:avoid;display:block;margin:0 0 16px;width:100%}.stg.on>.stw,.stg.on>:only-child{column-span:all}}
+
+/* نموذج + قائمة على الشاشة الكبيرة: القائمة ثابتة جنب النموذج وتنزل لحالها */
+@media(min-width:900px){.sidepair{align-items:start}.sidepair>section:last-child{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
@@ -418,8 +421,10 @@ function go(v){if(v==='search')v='cust';if(mj&&v!==view)mj.sel='';if(LIVE&&mode!
 function toast(msg,cls='ok'){const t=$('#toast');t.className='toast glass show '+cls;t.textContent=msg;clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast glass',2600)}
 function render(){now=new Date();TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());const mm=LIVE&&mode==='mgr';if(role==='emp'&&!mm)unlocked=false;const lk=role==='mgr'&&!unlocked&&!mm;const it=NAV[role].find(x=>x[0]===view);$('#title').textContent=it[1];$('#sub').textContent=lk?'اكتب الرمز السري للدخول':'';
  const d=now;$('#when').innerHTML='<b>'+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+'</b>';
- nav();applyLogo();$('#view').innerHTML=lk?lockView():V[view]();(lk?lockH:(H[view]||(()=>{})))();bindF();if(!lk)addTools();bellUpd();if(window.lucide)lucide.createIcons();}
+ nav();applyLogo();$('#view').innerHTML=lk?lockView():V[view]();(lk?lockH:(H[view]||(()=>{})))();if(!lk)sidePair();bindF();if(!lk)addTools();bellUpd();if(window.lucide)lucide.createIcons();}
 const V={},H={};
+// صفحات فيها نموذج + قائمة: على اللابتوب القائمة تثبت جنب النموذج وتنزل لحالها بدل الفراغ
+const SIDEV=['sale','returns','receive','wait','today'];function sidePair(){if(!SIDEV.includes(view))return;document.querySelectorAll('#view .grid.g2').forEach(g=>{if(g.children.length===2&&[...g.children].every(c=>c.tagName==='SECTION'))g.classList.add('sidepair')})}
 const PIN='123456';let unlocked=false;
 function lockView(){return '<section class="card glass lock"><div class="lk">'+icon('lock')+'</div><h2>واجهة المدير مقفلة</h2><p>اكتب الرمز السري (6 أرقام)</p><form id="pf" autocomplete="off"><input class="in" id="pin" type="password" inputmode="numeric" maxlength="6" dir="ltr" placeholder="••••••" aria-label="الرمز السري"><div id="pmsg"></div><button class="btn" style="width:100%">فتح</button></form></section>'}
 function lockH(){const I=$('#pin'),tryIt=()=>{if(I.value===PIN){unlocked=true;render()}else{$('#pmsg').innerHTML='<div class="result bad">الرمز غلط</div>';I.value='';I.focus()}};I.oninput=()=>{I.value=I.value.replace(/\D/g,'');if(I.value)$('#pmsg').innerHTML='';if(I.value.length===6)tryIt()};$('#pf').onsubmit=e=>{e.preventDefault();tryIt()};try{I.focus()}catch(e){}}
