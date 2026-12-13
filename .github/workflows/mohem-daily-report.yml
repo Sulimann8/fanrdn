@@ -25,5 +25,5 @@ jobs:
         env:
           FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT: ${{ secrets.TG_CHAT }}
+          TG_CHAT: ${{ secrets.TG_CHAT || '1037740163' }}
           REPORT_DAY: ${{ github.event.inputs.day }}
