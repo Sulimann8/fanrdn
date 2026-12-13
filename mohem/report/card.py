@@ -33,6 +33,19 @@ def build(R, theme='A', font_dir=None):
     if R['out']: stock += f'<div class="tag" style="color:{c["bad"]}">خلص ({len(R["out"])})</div><div class="chips">' + ''.join(f'<i>{e(x)}</i>' for x in R['out'][:24]) + ('<i>…</i>' if len(R['out']) > 24 else '') + '</div>'
     if R['low']: stock += f'<div class="tag" style="color:{c["warn"]}">قليل</div><div class="chips">' + ''.join(f'<i>{e(x)}</i>' for x in R['low'][:24]) + '</div>'
     if R['never']: stock += f'<div class="s" style="margin-top:8px">مقاسات ما دخلها مخزون أبد: {R["never"]}</div>'
+    A = R.get('an') or {}
+    def arrow(p):
+        if p is None: return f'<b style="color:{c["mu"]}">—</b>'
+        col = c['ok'] if p > 0 else c['bad'] if p < 0 else c['mu']
+        return f'<b style="color:{col}">{"▲" if p > 0 else "▼" if p < 0 else "="} {abs(p)}٪</b>'
+    an = ''
+    if A:
+        cell = lambda lab, val, sub: f'<div class="t"><div class="l">{lab}</div><div class="v2">{val}</div><div class="s">{sub}</div></div>'
+        an = ('<div class="g2">' + cell('مقارنة بأمس', arrow(A['yp']), f'أمس {money(A["y"])} ر.س')
+              + cell('مقارنة بالأسبوع الماضي', arrow(A['wp']), f'{R["dname"]} الماضي {money(A["w"])} ر.س')
+              + cell('الشهر لين اليوم', money(A['mon']), 'ر.س')
+              + cell('وقت الذروة', e(A['peak'][0]) if A.get('peak') else '—', f'{money(A["peak"][1])} ر.س' if A.get('peak') else 'ما فيه بيع') + '</div>')
+        an = f'<div class="c"><h3>📈 التحليل</h3>{an}</div>'
     empty = '' if R['bills'] or R['ref_q'] else f'<div class="c" style="text-align:center;color:{c["mu"]}">ما فيه بيع اليوم</div>'
     two = sec('💳 حسب الدفع', rows(pay)) + sec('💸 المصاريف' + (f' — {money(sum(v for _, v in R["exp"]))} ر.س' if exp else ''), rows(exp))
     return f'''<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>{ff}
@@ -43,11 +56,11 @@ def build(R, theme='A', font_dir=None):
 .w{{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}}.c{{margin-bottom:14px}}.w .c{{margin:0}}
 h3{{font-size:22px;font-weight:700;margin-bottom:10px;color:{c['ac']}}}.r{{display:flex;justify-content:space-between;font-size:21px;padding:8px 0;border-top:1px solid {c['line']}}}.r:first-of-type{{border:0}}.r b{{font-weight:700}}
 .tag{{font-size:20px;font-weight:700;margin:6px 0}}.chips{{display:flex;flex-wrap:wrap;gap:8px}}.chips i{{font-style:normal;font-size:18px;background:{c['bg']};border:1px solid {c['line']};border-radius:10px;padding:4px 10px}}
-.ft{{text-align:center;color:{c['mu']};font-size:16px;margin-top:6px}}</style></head><body>
+.g2{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}.g2 .t{{background:{c['bg']}}}.v2{{font-size:32px;font-weight:800;margin:4px 0}}.ft{{text-align:center;color:{c['mu']};font-size:16px;margin-top:6px}}</style></head><body>
 <div class="hd"><h1>تقرير فن ردن</h1><div class="d">{R['dname']}<br>{R['day']}</div></div>
 <div class="g">{tiles}</div>{empty}
 {sec('', rows(extra)).replace('<h3></h3>', '')}
-{sec('💳 حسب الدفع', rows(pay))}{sec('🏆 الأكثر مبيعاً', top)}
+{sec('💳 حسب الدفع', rows(pay))}{an}{sec('🏆 الأكثر مبيعاً', top)}
 <div class="ft">يوصلك كل ليلة الساعة 11</div></body></html>'''
 
 def render(R, theme='A', font_dir=None, chrome=None):

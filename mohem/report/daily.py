@@ -117,7 +117,31 @@ def main():
     for x in a_t:
         p = prods.get(x.get('pid')) or {}; k = ' '.join(v for v in [p.get('n') or 'منتج', x.get('cl') or '', x.get('sz') or ''] if v); top[k] = top.get(k, 0) + x['q']
 
+    # التحليل
+    def net_of(dd):
+        g = sum(o['q'] * pr(o) for o in O if str(o.get('t') or '')[:10] == dd) + sum(x['q'] * float(x['pr']) for x in AS if str(x.get('t') or '')[:10] == dd)
+        for r in RT:
+            if str(r.get('t') or '')[:10] == dd and r.get('op') != 'x': g -= r['q'] * pr(byno.get(r.get('o')) or {})
+        for r in AR:
+            if str(r.get('t') or '')[:10] == dd and r.get('op') != 'x': g -= r['q'] * float((asid.get(r.get('sid')) or {}).get('pr') or 0)
+        return g
     d = datetime.strptime(day, '%Y-%m-%d')
+    ds = lambda k: (d - timedelta(days=k)).strftime('%Y-%m-%d')
+    n_y, n_w = net_of(ds(1)), net_of(ds(7))
+    mon = sum(net_of(ds(k)) for k in range(d.day))
+    pct = lambda a, b: None if abs(b) < 0.005 else round((a - b) / abs(b) * 100)
+    hrs = {}
+    for o in o_t: h = int(str(o['t'])[11:13] or 0); hrs[h] = hrs.get(h, 0) + o['q'] * pr(o)
+    for x in a_t: h = int(str(x['t'])[11:13] or 0); hrs[h] = hrs.get(h, 0) + x['q'] * float(x['pr'])
+    def hname(h):
+        f = lambda x: f"{(x % 12) or 12} {'ص' if x % 24 < 12 else 'م'}"
+        return 'الساعة ' + f(h)
+    peak = max(hrs.items(), key=lambda kv: kv[1]) if hrs else None
+    AN = dict(y=n_y, yp=pct(net, n_y), w=n_w, wp=pct(net, n_w), mon=mon, avg=mon / d.day, mdays=d.day,
+              peak=(hname(peak[0]), peak[1]) if peak else None)
+    def cmp_txt(v, p):
+        if p is None: return f'{money(v)} (ما فيه بيع ذاك اليوم)' if abs(v) < 0.005 else money(v)
+        return f"{money(v)} · {'⬆️' if p > 0 else '⬇️' if p < 0 else '='} {abs(p)}٪"
     days = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
     L = [f'📊 تقرير فن ردن — {days[d.weekday()]} {day}', '']
     L += [f'🧾 الفواتير: {len(bills)}', f"👕 القطع: {sum(o['q'] for o in o_t)} ثوب" + (f" + {sum(x['q'] for x in a_t)} أصناف أخرى" if a_t else ''),
@@ -128,12 +152,15 @@ def main():
     L += [f'✅ الصافي: {money(net)}', '', '💳 حسب الدفع:'] + [f'• {PAY[i]}: {money(pay[i])}' for i in range(3) if abs(pay[i]) > 0.004 or i == 0]
     if top:
         L += ['', '🏆 الأكثر مبيعاً اليوم:'] + [f'• {k}: {v}' for k, v in sorted(top.items(), key=lambda kv: -kv[1])[:5]]
+    L += ['', '📈 التحليل:', f'• أمس: {cmp_txt(n_y, AN["yp"])}', f'• الأسبوع الماضي ({days[d.weekday()]}): {cmp_txt(n_w, AN["wp"])}',
+          f'• الشهر لين اليوم: {money(mon)}']
+    if peak: L.append(f'• وقت الذروة: {AN["peak"][0]} ({money(peak[1])})')
     if not bills and not ref_q: L.insert(2, 'ما فيه بيع اليوم.')
     msg = '\n'.join(L)
     R = dict(day=day, dname=days[d.weekday()], bills=len(bills), qt=sum(o['q'] for o in o_t), qa=sum(x['q'] for x in a_t),
              gross=gross_t + gross_a, ga=gross_a, ref=ref, ref_q=ref_q, xc=xc, bad=bad, net=net, pay=pay, exp=[(EXT.get(k, k), v) for k, v in exp.items()],
              staff=[(n, len(m[0]), m[1], m[2]) for n, m in sorted(st.items(), key=lambda kv: -kv[1][2])],
-             top=sorted(top.items(), key=lambda kv: -kv[1])[:5], out=out, low=low, never=never)
+             top=sorted(top.items(), key=lambda kv: -kv[1])[:5], out=out, low=low, never=never, an=AN)
     print(msg)
     if os.environ.get('PREVIEW'):
         return R
