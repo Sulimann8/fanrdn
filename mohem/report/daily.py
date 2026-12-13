@@ -92,11 +92,15 @@ def main():
         xo = sum(r['q'] for r in RT if r.get('op') == 'x' and r.get('nt') == ty and r.get('ns') == z)
         back = sum(r['q'] for r in RT if r.get('cond') == 'ok' and (byno.get(r.get('o')) or {}).get('ty') == ty and (byno.get(r.get('o')) or {}).get('sz') == z)
         return rec - sold - xo + back + adj(ty, z)
-    out, low = [], []
+    out, low, never = [], [], 0
+    def had(ty, z):
+        return any(r.get('ty') == ty and r.get('sz') == z for r in RC) or adj(ty, z) != 0
     for ty in (0, 1):
         for z in sizes.get('s%d' % ty) or []:
             l = left(ty, z)
-            if l <= 0: out.append(f'{TY[ty]} {z}')
+            if l <= 0:
+                if had(ty, z): out.append(f'{TY[ty]} {z}')
+                else: never += 1
             elif l <= 3: low.append(f'{TY[ty]} {z} ({l})')
 
     # الموظفين
@@ -128,13 +132,20 @@ def main():
         L += ['', '👤 الموظفين:'] + [f'• {n}: {len(m[0])} فاتورة · {m[1]} قطعة · {money(m[2])}' for n, m in sorted(st.items(), key=lambda kv: -kv[1][2])]
     if top:
         L += ['', '🏆 الأكثر مبيعاً اليوم:'] + [f'• {k}: {v}' for k, v in sorted(top.items(), key=lambda kv: -kv[1])[:5]]
-    if out or low:
-        L += ['']
-        if out: L.append(f'🔴 خلص ({len(out)}): ' + '، '.join(out[:15]) + (' …' if len(out) > 15 else ''))
-        if low: L.append(f'🟠 قليل: ' + '، '.join(low[:15]) + (' …' if len(low) > 15 else ''))
     if not bills and not ref_q: L.insert(2, 'ما فيه بيع اليوم.')
     msg = '\n'.join(L)
+    R = dict(day=day, dname=days[d.weekday()], bills=len(bills), qt=sum(o['q'] for o in o_t), qa=sum(x['q'] for x in a_t),
+             gross=gross_t + gross_a, ga=gross_a, ref=ref, ref_q=ref_q, xc=xc, bad=bad, net=net, pay=pay, exp=[(EXT.get(k, k), v) for k, v in exp.items()],
+             staff=[(n, len(m[0]), m[1], m[2]) for n, m in sorted(st.items(), key=lambda kv: -kv[1][2])],
+             top=sorted(top.items(), key=lambda kv: -kv[1])[:5], out=out, low=low, never=never)
     print(msg)
+    if os.environ.get('PREVIEW'):
+        return R
+    img = None
+    try:
+        import card; img = card.render(R)
+    except Exception as e:
+        print('صورة ما زبطت:', e)
 
     tok = os.environ.get('TG_TOKEN', '').strip()
     if not tok: print('TG_TOKEN ناقص'); return 1
@@ -146,10 +157,23 @@ def main():
         if not ids: print('ما لقيت محادثة — افتح البوت واضغط Start'); return 1
         chat = str(ids[-1])
         print('CHAT_ID', chat)
-    body = urllib.parse.urlencode({'chat_id': chat, 'text': msg}).encode()
-    r = json.load(urllib.request.urlopen(api + 'sendMessage', data=body, timeout=30))
+    r = {}
+    if img:
+        try: r = send_photo(api, chat, img, f'📊 تقرير فن ردن — {R["dname"]} {day}')
+        except Exception as e: print('إرسال الصورة ما زبط:', e)
+    if not r.get('ok'):
+        body = urllib.parse.urlencode({'chat_id': chat, 'text': msg}).encode()
+        r = json.load(urllib.request.urlopen(api + 'sendMessage', data=body, timeout=30))
     print('sent' if r.get('ok') else r)
     return 0 if r.get('ok') else 1
+
+def send_photo(api, chat, png, cap):
+    b = 'mohemREPORTboundary'
+    parts = [f'--{b}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{chat}\r\n'.encode(),
+             f'--{b}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n{cap}\r\n'.encode(),
+             f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="report.png"\r\nContent-Type: image/png\r\n\r\n'.encode(), png, f'\r\n--{b}--\r\n'.encode()]
+    req = urllib.request.Request(api + 'sendPhoto', data=b''.join(parts), headers={'Content-Type': 'multipart/form-data; boundary=' + b})
+    return json.load(urllib.request.urlopen(req, timeout=60))
 
 if __name__ == '__main__':
     sys.exit(main())

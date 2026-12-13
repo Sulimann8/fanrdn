@@ -20,7 +20,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q google-cloud-firestore
+      - run: pip install -q google-cloud-firestore pillow
+      - run: |
+          mkdir -p mohem/report/fonts
+          for f in Regular Bold ExtraBold; do curl -sSfL -o mohem/report/fonts/Tajawal-$f.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-$f.ttf; done
       - run: python mohem/report/daily.py
         env:
           FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
