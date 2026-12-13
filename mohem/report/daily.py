@@ -145,6 +145,7 @@ def main():
         ids = [x['message']['chat']['id'] for x in u.get('result', []) if x.get('message', {}).get('chat', {}).get('type') == 'private']
         if not ids: print('ما لقيت محادثة — افتح البوت واضغط Start'); return 1
         chat = str(ids[-1])
+        print('CHAT_ID', chat)
     body = urllib.parse.urlencode({'chat_id': chat, 'text': msg}).encode()
     r = json.load(urllib.request.urlopen(api + 'sendMessage', data=body, timeout=30))
     print('sent' if r.get('ok') else r)
