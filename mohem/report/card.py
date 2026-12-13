@@ -47,8 +47,7 @@ h3{{font-size:22px;font-weight:700;margin-bottom:10px;color:{c['ac']}}}.r{{displ
 <div class="hd"><h1>تقرير فن ردن</h1><div class="d">{R['dname']}<br>{R['day']}</div></div>
 <div class="g">{tiles}</div>{empty}
 {sec('', rows(extra)).replace('<h3></h3>', '')}
-<div class="w">{two}</div>
-{sec('👤 الموظفين', staff)}{sec('🏆 الأكثر مبيعاً', top)}
+{sec('💳 حسب الدفع', rows(pay))}{sec('🏆 الأكثر مبيعاً', top)}
 <div class="ft">يوصلك كل ليلة الساعة 11</div></body></html>'''
 
 def render(R, theme='A', font_dir=None, chrome=None):

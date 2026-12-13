@@ -126,10 +126,6 @@ def main():
     if xc: L.append(f'🔁 التبديل: {xc} قطعة')
     if bad: L.append(f'🗑️ التالف: {bad} قطعة')
     L += [f'✅ الصافي: {money(net)}', '', '💳 حسب الدفع:'] + [f'• {PAY[i]}: {money(pay[i])}' for i in range(3) if abs(pay[i]) > 0.004 or i == 0]
-    if exp:
-        L += ['', f'💸 المصاريف: {money(sum(exp.values()))}'] + [f'• {EXT.get(k, k)}: {money(v)}' for k, v in exp.items()]
-    if st:
-        L += ['', '👤 الموظفين:'] + [f'• {n}: {len(m[0])} فاتورة · {m[1]} قطعة · {money(m[2])}' for n, m in sorted(st.items(), key=lambda kv: -kv[1][2])]
     if top:
         L += ['', '🏆 الأكثر مبيعاً اليوم:'] + [f'• {k}: {v}' for k, v in sorted(top.items(), key=lambda kv: -kv[1])[:5]]
     if not bills and not ref_q: L.insert(2, 'ما فيه بيع اليوم.')
