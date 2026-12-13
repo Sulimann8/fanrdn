@@ -362,6 +362,9 @@ table.rt .tag,table.rt .sz{all:unset}
 
 /* نموذج + قائمة على الشاشة الكبيرة: القائمة ثابتة جنب النموذج وتنزل لحالها */
 @media(min-width:900px){.sidepair{align-items:start}.sidepair>section:last-child{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+
+.bellR{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}.bellR .bellI{flex:1;min-width:0;border-bottom:0}
+.bellD{flex:0 0 34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--glass2);color:var(--mute);font-size:15px;cursor:pointer}.bellD:hover{color:var(--coral);border-color:var(--coral)}
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
@@ -1050,8 +1053,14 @@ function bellItems(){const mgr=role==='mgr',A=[];if(mgr){S.rc.forEach(r=>{if(r.s
 const szBack={};function szRevive(){const C={};[S.rc.map(r=>[r.ty,r.sz]),S.o.map(o=>[o.ty,o.sz]),S.rt.filter(x=>x.op==='x').map(x=>[x.nt,x.ns])].flat().forEach(([t,z])=>{if((t===0||t===1)&&z&&!(S.sz[t]||[]).includes(z))C[t+'|'+z]=[t,z]});
  const add=[[],[]];Object.values(C).forEach(([t,z])=>{const k=t+'|'+z;if(szBack[k]&&Date.now()-szBack[k]<6000)return;if(stock(t,z).left>0){szBack[k]=Date.now();add[t].push(z)}});
  [0,1].forEach(t=>{if(!add[t].length)return;const L=S.sz[t].concat(add[t]);toast('↩️ رجع المقاس '+add[t].join('، ')+' ('+TY[t]+') لأنه رجعت له قطع');audit('s','رجوع مقاس محذوف',TY[t]+' '+add[t].join('، ')+' — رجعت له قطع');if(LIVE)fbw(db.collection('settings').doc('sizes').set({['s'+t]:L},{merge:true})).catch(()=>{});else S.sz[t]=L})}
-function bellUpd(){if(ready)try{szRevive()}catch(e){}try{aMigAll()}catch(e){}let b=$('#bell');if(!b){const t=$('.top .tools');if(!t)return;t.insertAdjacentHTML('afterbegin','<button class="thm bell" id="bell" type="button" aria-label="التنبيهات"><span class="bi">🔔</span><span class="bn"></span></button>');b=$('#bell');b.onclick=bellOpen}const n=ready?bellItems().length:0,bn=b.querySelector('.bn');bn.textContent=n;bn.style.display=n?'':'none'}
-function bellOpen(){const A=bellItems();dlg('<h2 class="bellh">🔔 التنبيهات<button type="button" class="dx" id="ec" aria-label="إغلاق">✕</button></h2>'+(A.length?'<div class="bellL">'+A.map((a,i)=>'<button type="button" class="bellI" data-bi="'+i+'"><span class="bic">'+a.ic+'</span><span class="bt"><b>'+a.t+'</b><small>'+a.s+'</small></span><span class="tag warn">'+a.b+' ←</span></button>').join('')+'</div>':'<div class="empty">ما فيه تنبيهات ✅</div>'));
+function bellUpd(){if(ready)try{szRevive()}catch(e){}try{aMigAll()}catch(e){}let b=$('#bell');if(!b){const t=$('.top .tools');if(!t)return;t.insertAdjacentHTML('afterbegin','<button class="thm bell" id="bell" type="button" aria-label="التنبيهات"><span class="bi">🔔</span><span class="bn"></span></button>');b=$('#bell');b.onclick=bellOpen}const n=ready?bellShown().length:0,bn=b.querySelector('.bn');bn.textContent=n;bn.style.display=n?'':'none'}
+// حذف التنبيه: يختفي من هالجهاز، ويرجع لحاله لو تغيّر (مثلاً نفد مقاس جديد)
+const bellKey=a=>a.t+'|'+a.s,bellXk=()=>'mh_bellx_'+role,bellX=()=>{try{return JSON.parse(localStorage.getItem(bellXk())||'[]')}catch(e){return[]}},bellXset=L=>{try{localStorage.setItem(bellXk(),JSON.stringify(L.slice(-300)))}catch(e){}};
+const bellShown=()=>{const X=bellX();return bellItems().filter(a=>!X.includes(bellKey(a)))};
+function bellOpen(){const all=bellItems(),X=bellX(),A=all.filter(a=>!X.includes(bellKey(a))),hid=all.length-A.length;dlg('<h2 class="bellh">🔔 التنبيهات<button type="button" class="dx" id="ec" aria-label="إغلاق">✕</button></h2>'+(A.length?'<div class="bellL">'+A.map((a,i)=>'<div class="bellR"><button type="button" class="bellI" data-bi="'+i+'"><span class="bic">'+a.ic+'</span><span class="bt"><b>'+a.t+'</b><small>'+a.s+'</small></span><span class="tag warn">'+a.b+' ←</span></button><button type="button" class="bellD" data-bd="'+i+'" aria-label="حذف التنبيه">✕</button></div>').join('')+'</div><button type="button" class="btn ghost" id="bellAll" style="width:100%;margin-top:10px">حذف كل التنبيهات</button>':'<div class="empty">ما فيه تنبيهات ✅</div>')+(hid?'<button type="button" class="mini" id="bellBack" style="margin-top:10px">رجّع التنبيهات المحذوفة ('+hid+')</button>':''));
+ document.querySelectorAll('#dlg [data-bd]').forEach(x=>x.onclick=e=>{e.stopPropagation();bellXset(bellX().concat([bellKey(A[+x.dataset.bd])]));bellUpd();bellOpen()});
+ const ba=$('#bellAll');if(ba)ba.onclick=()=>{bellXset(bellX().concat(A.map(bellKey)));bellUpd();bellOpen()};
+ const bb=$('#bellBack');if(bb)bb.onclick=()=>{bellXset([]);bellUpd();bellOpen()};
  document.querySelectorAll('#dlg [data-bi]').forEach(x=>x.onclick=()=>{const a=A[+x.dataset.bi];closeDlg();if(a.go==='jard'){go('mjard');return}if(a.go==='sup'){ac.tab='sup';go('rep');setTimeout(()=>{const s=$('#supsec');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},80)}else if(a.go==='astk'){if(role==='mgr'){vTab='ac';go('value')}else{go('stock');setTimeout(()=>{const s=$('#astk');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},80)}}else if(a.go==='stk'){if(role==='mgr'){alOpen=true;go('value');setTimeout(()=>{const s=$('#alsec');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},80)}else go('stock')}else go(role==='mgr'?'mwait':'wait')})}
 const _vTop=V.top;V.top=()=>_vTop()+aTopSec();
 const _vStock=V.stock;V.stock=()=>_vStock()+aStockSec();
