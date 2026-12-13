@@ -1,0 +1,29 @@
+# تقرير موقع مهم اليومي على تيليجرام — كل ليلة 11 بتوقيت الرياض (8 مساءً UTC)
+# يقرأ الأرقام بس. للإيقاف: Actions ← mohem daily report ← Disable workflow
+name: mohem daily report
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'يوم معيّن (YYYY-MM-DD) — اتركه فاضي لليوم'
+        required: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: mohem/report
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q google-cloud-firestore
+      - run: python mohem/report/daily.py
+        env:
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          REPORT_DAY: ${{ github.event.inputs.day }}
