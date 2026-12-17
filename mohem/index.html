@@ -186,6 +186,7 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:14px;color:var(--mute)}
 .mob{display:none}
+.subtabs{display:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 0 -2px}.subtabs::-webkit-scrollbar{display:none}.subtabs .chip{flex:0 0 auto;color:inherit;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;min-height:0}.subtabs .chip b{font-size:14px;font-weight:600}.subtabs .chip svg{width:16px;height:16px}
 :root[data-skin=liquid]{--glass:light-dark(rgba(250,252,251,calc(.94 - var(--t,.6)*.94)),rgba(16,32,36,calc(.94 - var(--t,.6)*.94)));--glass2:light-dark(rgba(255,255,255,calc(.8 - var(--t,.6)*.62)),rgba(255,255,255,calc(.14 - var(--t,.6)*.08)));--edge:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.2));--hl:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.32))}
 [data-skin=liquid] .glass{background:linear-gradient(155deg,light-dark(rgba(255,255,255,calc(.5 - var(--t,.6)*.38)),rgba(255,255,255,calc(.1 - var(--t,.6)*.05))) 0%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 72%,light-dark(rgba(255,255,255,.22),rgba(255,255,255,.05)) 100%),var(--glass);backdrop-filter:blur(calc(30px - var(--t,.6)*30px)) saturate(175%);-webkit-backdrop-filter:blur(calc(30px - var(--t,.6)*30px)) saturate(175%);border-radius:30px;box-shadow:inset 0 1px 0 var(--hl),inset 0 -1px 0 light-dark(rgba(0,0,0,.05),rgba(0,0,0,.35)),0 14px 40px light-dark(rgba(11,37,41,.13),rgba(0,0,0,.45))}
 [data-skin=liquid] .sea i{opacity:.78;filter:blur(60px) saturate(140%)}
@@ -239,6 +240,7 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
  .app{grid-template-columns:minmax(0,1fr);padding:12px 12px 96px;gap:12px}
  #view,.grid{gap:12px}
  .side{display:none}
+ .subtabs{display:flex}
  .mob{scrollbar-width:none;display:flex;position:fixed;bottom:10px;left:10px;right:10px;z-index:5;padding:6px;gap:4px;overflow-x:auto;border-radius:20px}
  .mob a{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;font-size:11.5px;color:var(--mute);text-decoration:none;min-height:52px;justify-content:center;white-space:nowrap}
  .mob a.on{background:var(--goldbg);color:var(--gold);font-weight:700}
@@ -425,8 +427,11 @@ function go(v){if(v==='search')v='cust';if(mj&&v!==view)mj.sel='';if(v==='dash'&
 function toast(msg,cls='ok'){const t=$('#toast');t.className='toast glass show '+cls;t.textContent=msg;clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast glass',2600)}
 function render(){now=new Date();TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());const mm=LIVE&&mode==='mgr';if(role==='emp'&&!mm)unlocked=false;const lk=role==='mgr'&&!unlocked&&!mm;const it=NAV[role].find(x=>x[0]===view);$('#title').textContent=it[1];$('#sub').textContent=lk?'اكتب الرمز السري للدخول':'';
  const d=now;$('#when').innerHTML='<b>'+DAYS[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+'</b>';
- nav();applyLogo();$('#view').innerHTML=lk?lockView():V[view]();(lk?lockH:(H[view]||(()=>{})))();if(!lk)sidePair();bindF();if(!lk)addTools();bellUpd();if(window.lucide)lucide.createIcons();}
+ nav();applyLogo();$('#view').innerHTML=lk?lockView():subTabs()+V[view]();(lk?lockH:(H[view]||(()=>{})))();if(!lk)sidePair();bindF();if(!lk)addTools();{const st=$('#view .subtabs');if(st)$('#view').prepend(st)}bellUpd();if(window.lucide)lucide.createIcons();}
 const V={},H={};
+// تبويبات الصفحات الفرعية (التحليلات/التقارير) — تطلع في الجوال بس لأن القائمة الجانبية مخفية
+function subTabs(){const it=NAV[role],g=(it.find(x=>x[0]===view)||[])[3];if(!g)return '';const L=it.filter(x=>x[3]===g);if(L.length<2)return '';
+ return '<div class="subtabs" role="tablist">'+L.map(([k,l,ic])=>'<a href="#'+k+'" data-v="'+k+'" role="tab" class="chip'+(k===view?' on':'')+'"'+(k===view?' aria-selected="true"':'')+'>'+icon(ic)+'<b>'+l+'</b></a>').join('')+'</div>'}
 // صفحات فيها نموذج + قائمة: على اللابتوب القائمة تثبت جنب النموذج وتنزل لحالها بدل الفراغ
 const SIDEV=['sale','returns','receive','wait','today'];function sidePair(){if(!SIDEV.includes(view))return;document.querySelectorAll('#view .grid.g2').forEach(g=>{if(g.children.length===2&&[...g.children].every(c=>c.tagName==='SECTION'))g.classList.add('sidepair')})}
 const PIN='123456';let unlocked=false;
