@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاسبة فن ردن</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0e1624">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1624;--card:#172235;--card2:#1e2b42;--ink:#f3ecdc;--mute:#9aa4b5;--line:#2a3850;--gold:#c9a45c;--gold2:#e3c788;--neg:#ff6b78;--pos:#6fd39a;--warn:#f0b75a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700}.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.neg{color:var(--neg)!important}.pos{color:var(--pos)}.mute{color:var(--mute)}.gold{color:var(--gold)}
+.num{font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line);background:linear-gradient(var(--bg),var(--bg))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 10px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border:1.5px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:700;font-size:20px}
+.brand h1{font-size:24px}.brand p{margin:0;font-size:13px;color:var(--mute)}
+.years{display:flex;gap:6px;flex-wrap:wrap}
+.years button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:500;color:var(--mute)}
+.years button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:#0b111c;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{background:none;border:0;color:var(--mute);padding:8px 2px;min-height:62px;font-size:13px;display:grid;justify-items:center;gap:3px}
+nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected=true]{color:var(--gold)}
+.gear{background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;color:var(--mute);font-size:20px}
+.gear[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><div class="logo">ف</div><h1>محاسبة فن ردن</h1></div>
+      <button class="gear" data-t="set" id="gear" aria-label="الإعدادات">⚙</button>
+    </div>
+    <div class="years" id="years" style="padding-bottom:14px"></div>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="home" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+  <button role="tab" data-t="rec" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>تسجيل</button>
+  <button role="tab" data-t="exp" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>المصروفات</button>
+  <button role="tab" data-t="cmp" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg>مقارنة</button>
+</nav>
+<style>
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px}
+#gate form{width:min(360px,100%);display:grid;gap:12px;text-align:center}
+#gate .logo{margin:0 auto 6px;width:64px;height:64px;font-size:28px}
+#gmsg{min-height:22px;font-size:14px;color:var(--neg)}
+</style>
+<div id="gate"><form id="gf"><div class="logo">ف</div><h2 style="font-size:24px">محاسبة فن ردن</h2><p class="mute" style="margin:0">سجّل دخولك</p>
+<input id="gu" placeholder="الاسم" autocomplete="username" aria-label="الاسم"><input id="gp" type="password" inputmode="numeric" placeholder="الرمز" autocomplete="current-password" aria-label="الرمز">
+<button class="btn" id="gb" type="submit">دخول</button><div id="gmsg"></div></form></div>
+<div id="status" class="wrap"></div>
+
+<style>
+section{padding:20px 0 48px}
+.hero{border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:18px;padding:20px;display:grid;gap:4px}
+.hero small{color:var(--gold);font-size:14px}
+.hero b{font-size:clamp(34px,8vw,52px);line-height:1.05;font-weight:700}
+.hero .sub{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--card);border-radius:14px;padding:12px 14px}
+.tile span{font-size:13px;color:var(--mute);display:block}
+.tile b{font-size:22px;font-weight:700;display:block;margin-top:2px}
+.tile i{font-style:normal;font-size:12px;color:var(--mute)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+.card h3{font-size:17px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 small{font-size:13px;color:var(--mute);font-weight:400}
+.alert{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.alert:last-child{border:0}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;margin:12px 0 0;text-align:center}
+.eq div{background:var(--card);border-radius:12px;padding:10px 4px}.eq span{display:block;font-size:12px;color:var(--mute)}.eq b{font-size:clamp(15px,4vw,20px)}.eq i{font-style:normal;color:var(--mute);font-size:20px}
+.arow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:start;min-height:44px}
+.arow:last-of-type{border:0}.arow b{color:var(--warn)}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.kpi div{background:var(--card);border-radius:12px;padding:10px 12px}.kpi span{display:block;font-size:13px;color:var(--gold)}.kpi b{display:block;font-size:20px}.kpi i{font-style:normal;font-size:12px;color:var(--mute)}
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) 84px;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.pbar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}.pbar div{height:100%;background:var(--gold);border-radius:4px}.pbar div.r{background:var(--neg)}.alert:before{content:"";width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--warn)}
+.alert.bad:before{background:var(--neg)}.alert.good:before{background:var(--pos)}
+.mrow{display:grid;grid-template-columns:56px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:6px 0}
+.bars{display:grid;gap:3px}
+.bar{height:10px;border-radius:5px;background:var(--gold);min-width:2px}
+.bar.r{background:var(--neg)}.bar.m{background:#4a5873}.bar.p{background:var(--pos)}
+.track{height:10px;border-radius:5px;background:var(--card2);overflow:hidden}.track .bar{height:100%;border-radius:5px}
+.v{text-align:left;font-weight:500;font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+.crow{display:grid;grid-template-columns:130px minmax(0,1fr) 110px;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.crow .v small{color:var(--mute);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:500}
+tfoot td{font-weight:700;color:var(--gold);border-top:1px solid var(--gold);border-bottom:0}
+.btn{background:var(--gold);color:#101826;border:0;border-radius:10px;padding:10px 18px;min-height:46px;font-weight:700}
+.btn.ghost{background:none;color:var(--gold);border:1px solid var(--gold)}
+</style>
+<section id="p-home" class="wrap"></section>
+
+<style>
+.months{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.months button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;color:var(--mute)}
+.months button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input,select{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-size:16px;color:var(--ink);width:100%}
+input:focus,select:focus{border-color:var(--gold);outline:0}
+.addexp{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+@media(max-width:640px){.addexp{grid-template-columns:1fr 1fr}.addexp .wide{grid-column:1/-1}}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) auto 40px 40px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.exp small{display:block;color:var(--mute);font-size:12px}
+.ico{background:none;border:0;width:40px;height:40px;color:var(--mute);font-size:17px;border-radius:8px}
+.ico:hover{color:var(--gold);background:var(--card2)}.ico.del:hover{color:var(--neg)}
+.saved{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mute)}
+</style>
+<section id="p-rec" class="wrap" hidden></section>
+<section id="p-exp" class="wrap" hidden></section>
+<section id="p-cmp" class="wrap" hidden></section>
+<section id="p-set" class="wrap" hidden></section>
+
+
+<script type="application/json" id="seed">{"months":{"2026-01":{"cash":8815,"expenses":[],"month":1,"network":3663.7,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-02":{"cash":6959,"expenses":[],"month":2,"network":10730.41,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-03":{"cash":13009,"expenses":[],"month":3,"network":22277.9,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-04":{"cash":6157,"expenses":[],"month":4,"network":4300.1,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-05":{"cash":2075,"expenses":[{"amount":15000,"cat":"مصروفات تشغيل المحل","note":"المعمل الجديد"}],"month":5,"network":6992.67,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-06":{"cash":539,"expenses":[],"month":6,"network":4976.99,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-07":{"cash":1580,"expenses":[{"amount":227,"cat":"مصروفات تشغيل المحل","note":"أخرى"},{"amount":1600,"cat":"صيانه المحل","note":"دهان المحل"}],"month":7,"network":15219.43,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-08":{"cash":1948,"expenses":[{"amount":618,"cat":"حشوات","note":"أغراض خياطه"},{"amount":365,"cat":"عموله قص","note":"قصاص"},{"amount":666,"cat":"كوي زرار إلخ","note":"زرار وكوي"},{"amount":550,"cat":"صيانه المحل","note":"مكيف يمين"},{"amount":80,"cat":"صيانه المحل","note":"غسيل قزاز"},{"amount":550,"cat":"اقمشه","note":"اقمشه الكويت"},{"amount":442,"cat":"مصروفات تشغيل المحل","note":"أخرى صلاح"},{"amount":2410,"cat":"اقمشه","note":"اقمشه"},{"amount":1800,"cat":"مصروفات تشغيل المحل","note":"برنامج"}],"month":8,"network":12481.17,"ready":0,"salaries":6800,"tailor":0,"year":2026},"2026-09":{"cash":1880,"expenses":[{"amount":190,"cat":"عموله قص","note":"قص حسن"},{"amount":90,"cat":"إنترنت","note":"انترنيت"},{"amount":770,"cat":"كوي زرار إلخ","note":"سامي كوي"},{"amount":92,"cat":"حشوات","note":"حشوات"},{"amount":150,"cat":"بنزين","note":"بنزين"},{"amount":100,"cat":"مصروفات تشغيل المحل","note":"نظافه"},{"amount":504,"cat":"حشوات","note":"حشوات"}],"month":9,"network":6730.83,"ready":0,"salaries":7269,"tailor":0,"year":2026},"2026-10":{"cash":1743,"expenses":[{"amount":284,"cat":"عموله قص","note":"حسين قص"},{"amount":285,"cat":"كوي زرار إلخ","note":"سامي كوي"},{"amount":230,"cat":"مصروفات تشغيل المحل","note":"دفتر اليوميه وبطاقه موظف"},{"amount":420,"cat":"اقمشه","note":"طاقه جنتلي واحد"},{"amount":272,"cat":"مصروفات تشغيل المحل","note":"اخرى"}],"month":10,"network":7509,"ready":0,"salaries":5104,"tailor":0,"year":2026},"2026-11":{"cash":2862,"expenses":[{"amount":763,"cat":"كوي زرار إلخ","note":"سامي كوي"},{"amount":360,"cat":"إنترنت","note":"انترنيت للمعمل"},{"amount":348,"cat":"عموله قص","note":"حسين قص"},{"amount":2520,"cat":"اقمشه","note":"اقمشه شتوي"},{"amount":259,"cat":"حشوات","note":"حشوات"},{"amount":1560,"cat":"اقمشه","note":"اقمشه شتوي"},{"amount":1350,"cat":"اقمشه","note":"اقمشه شتويه"},{"amount":427,"cat":"مصروفات تشغيل المحل","note":"اخرى"}],"month":11,"network":22857,"ready":0,"salaries":10300,"tailor":0,"year":2026},"2026-12":{"cash":0,"expenses":[{"amount":1530,"cat":"اقمشه","note":"اقمشه شتويه"},{"amount":1850,"cat":"اقمشه","note":"اقمشه شتويه"},{"amount":680,"cat":"كوي زرار إلخ","note":"سامي"},{"amount":399,"cat":"حشوات","note":"حشوات"},{"amount":1040,"cat":"موردين","note":"ثياب جاهز من الرس"},{"amount":529,"cat":"عموله قص","note":"حسين قصات"},{"amount":2520,"cat":"اقمشه","note":"اقمشة شتويه"}],"month":12,"network":0,"ready":0,"salaries":6800,"tailor":0,"year":2026}},"years":{"2026":{"days":26,"perDay":4,"rent":40000,"target":0,"workers":2},"2027":{"rent":40000}}}</script>
+<script>
+{
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const CATS=['اقمشه','عموله قص','كوي زرار إلخ','حشوات','كهرب','إجار','مصروفات حكوميه','إنترنت','بنزين','صيانه المحل','موردين','مصروفات تشغيل المحل'];
+const DEF={rent:0,target:0,workers:2,perDay:4,days:26};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>{const n=+x;return isFinite(n)?n:0};
+const raw=(x,d=0)=>Math.abs(num(x)).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(x,d=0)=>num(x)<0?`<span class="neg">(${raw(x,d)})</span>`:raw(x,d);
+const pct=x=>x===null?'<span class="mute">-</span>':(x<0?`<span class="neg">-${(Math.abs(x)*100).toFixed(0)}%</span>`:`<span class="pos">+${(x*100).toFixed(0)}%</span>`);
+const W=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
+
+let db=null,months={},years={},Y=new Date().getFullYear(),M=new Date().getMonth(),tab='home',loaded=false,editIdx=-1,q='',qc='';
+if(Y<2026)Y=2026;
+
+const id=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}`;
+const get=(y,m)=>months[id(y,m)]||{year:y,month:m+1,cash:0,network:0,salaries:0,tailor:0,ready:0,expenses:[]};
+const cfg=y=>({...DEF,...(years[y]||{})});
+const rent=y=>num(cfg(y).rent)/12;
+function calc(y,m){const d=get(y,m),inc=num(d.cash)+num(d.network),own=(d.expenses||[]).reduce((a,e)=>a+num(e.amount),0),ex=own+rent(y),sal=num(d.salaries),th=num(d.tailor)+num(d.ready);return{d,inc,ex,sal,net:inc-ex-sal,th,has:inc>0}}
+function yc(y){const r=MN.map((_,m)=>calc(y,m)),s=k=>r.reduce((a,x)=>a+num(x[k]),0);return{rows:r,inc:s('inc'),ex:s('ex'),sal:s('sal'),net:s('net'),th:s('th'),tailor:r.reduce((a,x)=>a+num(x.d.tailor),0),ready:r.reduce((a,x)=>a+num(x.d.ready),0),done:r.filter(x=>x.has).length}}
+function allYears(){const s=new Set([2026,2027,...Object.keys(years).map(Number)]);Object.values(months).forEach(d=>s.add(num(d.year)));return[...s].filter(Boolean).sort()}
+function cats(y){const c={};MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=>{const k=CATS.includes(e.cat)?e.cat:'بدون تصنيف';c[k]=(c[k]||0)+num(e.amount)}));if(rent(y))c['إجار']=(c['إجار']||0)+rent(y)*12;return Object.entries(c).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])}
+
+function alerts(y){
+  const out=[];MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=>{if(!CATS.includes(e.cat))out.push({m,note:e.note,amount:num(e.amount)})}));return out;
+}
+function drawYears(){$('years').innerHTML=allYears().map(y=>`<button data-y="${y}" aria-pressed="${y===Y}">${y}</button>`).join('')+`<button data-add="1" aria-label="إضافة سنة">+ سنة</button>`}
+$('years').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const n=Math.max(...allYears())+1;const p=cfg(n-1);years[n]={rent:p.rent,target:p.target,workers:p.workers,perDay:p.perDay,days:p.days};Y=n;if(db)db.doc('years/'+n).set(years[n]).catch(()=>{});render();return}Y=+b.dataset.y;editIdx=-1;render()});
+for(const el of[document.querySelector('nav.tabs'),$('gear')])el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo({top:0})});
+
+function render(){
+  drawYears();
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));$('gear').setAttribute('aria-pressed',tab==='set');
+  for(const t of['home','rec','exp','cmp','set'])$('p-'+t).hidden=tab!==t;
+  ({home:rHome,rec:rRec,exp:rExp,cmp:rCmp,set:rSet})[tab]();
+}
+
+function rHome(){
+  const c=yc(Y),p=yc(Y-1);
+  const same=c.rows.reduce((a,r,i)=>r.has?a+p.rows[i].inc:a,0);
+  const chg=same&&c.inc?(c.inc-same)/same:null;
+  const fc=c.done&&c.done<12?c.net+(c.net/c.done)*(12-c.done):null;
+  const mx=Math.max(1,...c.rows.map(r=>Math.abs(r.net)));
+  const al=alerts(Y),alT=al.reduce((a,x)=>a+x.amount,0);
+  const hs=c.rows.map((r,i)=>[i,r]).filter(x=>x[1].has).sort((a,b)=>b[1].net-a[1].net),best=hs[0],worst=hs.length>1?hs.at(-1):null;
+  const hx=c.rows.map((r,i)=>[i,r.ex]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
+  const cashT=c.rows.reduce((a,r)=>a+num(r.d.cash),0),cashP=c.inc?Math.round(cashT/c.inc*100):null;
+  const be=c.done?c.rows.filter(r=>r.has).reduce((a,r)=>a+r.ex+r.sal,0)/c.done:0;
+  $('p-home').innerHTML=`
+  <div class="hero">
+    <small>صافي الربح ${Y}</small>
+    <b class="num ${c.net<0?'neg':''}">${c.net<0?'('+raw(c.net)+')':raw(c.net)}</b>
+    ${chg!==null?`<span class="sub">${pct(chg)} عن ${Y-1}</span>`:''}
+  </div>
+  <div class="eq">
+    <div><span>الدخل</span><b class="num">${raw(c.inc)}</b></div><i>−</i>
+    <div><span>المصروفات</span><b class="num">${raw(c.ex)}</b></div><i>−</i>
+    <div><span>الرواتب</span><b class="num">${raw(c.sal)}</b></div>
+  </div>
+  <div class="kpi">
+    <div><span>هامش الربح</span><b class="num ${c.net<0?'neg':''}">${c.inc?Math.round(c.net/c.inc*100)+'%':'-'}</b><i>الربح من كل 100 ريال دخل</i></div>
+    <div><span>تحتاج كل شهر</span><b class="num">${c.done?raw(be):'-'}</b><i>دخل عشان ما تخسر</i></div>
+    <div><span>الرواتب من الدخل</span><b class="num">${c.inc?Math.round(c.sal/c.inc*100)+'%':'-'}</b><i>المصروفات ${c.inc?Math.round(c.ex/c.inc*100)+'%':'-'}</i></div>
+    <div><span>متوسط دخل الشهر</span><b class="num">${c.done?raw(c.inc/c.done):'-'}</b><i>${cashP!==null?'كاش '+cashP+'% · شبكة '+(100-cashP)+'%':''}</i></div>
+    <div><span>أفضل شهر</span><b>${best?MN[best[0]]:'-'}</b><i>${best?'ربح '+raw(best[1].net):''}</i></div>
+    <div><span>أضعف شهر</span><b>${worst?MN[worst[0]]:'-'}</b><i>${worst?(worst[1].net<0?'خسارة '+raw(worst[1].net):'ربح '+raw(worst[1].net)):''}</i></div>
+    <div style="grid-column:1/-1"><span>أعلى شهر صرف</span><b>${hx?MN[hx[0]]+' · <span class="num">'+raw(hx[1])+'</span> ريال':'-'}</b><i>${hx&&c.ex?'المصروفات بدون الرواتب · '+Math.round(hx[1]/c.ex*100)+'% من مصروفات السنة':''}</i></div>
+  </div>
+  ${al.length?`<div class="card"><h3>انتبه: مصروفات بدون نوع <small>${raw(alT)} ريال</small></h3>${al.map(x=>`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>${esc(x.note)||'بدون بيان'}</span><span class="num">${raw(x.amount)}</span></button>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:13px">اضغط عليه عشان تحدد نوعه</p></div>`:''}
+  <div class="card"><h3>ربح كل شهر</h3>
+    ${c.rows.map((r,i)=>`<div class="prow"><span>${MN[i]}</span><div class="pbar"><div class="${r.net<0?'r':''}" style="width:${r.has||r.ex?W(Math.abs(r.net),mx):0}%"></div></div><span class="v num">${r.has||r.ex?fmt(r.net):'<span class="mute">-</span>'}</span></div>`).join('')}
+  </div>
+  <button class="btn ghost" id="copy" style="margin-top:16px;width:100%">نسخ الملخص للواتساب</button><p id="copied" class="mute" style="text-align:center;font-size:14px;margin:6px 0 0"></p>`;
+}
+$('p-home').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){M=+g.dataset.goto;tab='rec';render();scrollTo({top:0})}});
+document.addEventListener('click',e=>{
+  if(e.target.id!=='copy')return;
+  const c=yc(Y);const txt=[`ملخص فن ردن ${Y}`,`الدخل: ${raw(c.inc)} ريال`,`المصروفات: ${raw(c.ex)} ريال`,`الرواتب: ${raw(c.sal)} ريال`,`صافي الربح: ${c.net<0?'-':''}${raw(c.net)} ريال`,`ثياب تفصيل: ${raw(c.tailor)} · جاهز: ${raw(c.ready)}`,'',...c.rows.map((r,i)=>r.has||r.ex?`${MN[i]}: دخل ${raw(r.inc)} · ربح ${r.net<0?'-':''}${raw(r.net)}`:null).filter(Boolean)].join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{$('copied').textContent='انسخ، الصقه في الواتساب'},()=>{$('copied').textContent='ما قدرت أنسخ'});
+});
+
+function rRec(){
+  const r=calc(Y,M),d=r.d,pv=M?calc(Y,M-1):calc(Y-1,11);
+  const ed=editIdx>=0?(d.expenses||[])[editIdx]:null;
+  $('p-rec').innerHTML=`
+  <div class="months">${MN.map((n,i)=>`<button data-m="${i}" aria-pressed="${i===M}">${n}</button>`).join('')}</div>
+  <div class="hero" style="margin-top:14px"><small>${MN[M]} ${Y} · صافي الربح</small><b class="num ${r.net<0?'neg':''}">${r.net<0?'('+raw(r.net,2)+')':raw(r.net,2)}</b>
+  ${pv.has&&r.has?`<span class="sub">الدخل ${pct((r.inc-pv.inc)/pv.inc)} عن ${M?MN[M-1]:"ديسمبر "+(Y-1)}</span>`:''}</div>
+  <div class="eq"><div><span>الدخل</span><b class="num">${raw(r.inc)}</b></div><i>−</i><div><span>المصروفات</span><b class="num">${raw(r.ex)}</b></div><i>−</i><div><span>الرواتب</span><b class="num">${raw(r.sal)}</b></div></div>
+  <div class="card"><h3>الدخل والرواتب والثياب <small>يحفظ لحاله</small></h3>
+  <div class="form">
+    <label>الكاش<input type="number" inputmode="decimal" id="f-cash" value="${num(d.cash)||''}" placeholder="0"></label>
+    <label>الشبكة<input type="number" inputmode="decimal" id="f-network" value="${num(d.network)||''}" placeholder="0"></label>
+    <label>الرواتب<input type="number" inputmode="decimal" id="f-salaries" value="${num(d.salaries)||''}" placeholder="0"></label>
+    <label>ثياب تفصيل<input type="number" inputmode="numeric" id="f-tailor" value="${num(d.tailor)||''}" placeholder="0"></label>
+    <label>ثياب جاهز<input type="number" inputmode="numeric" id="f-ready" value="${num(d.ready)||''}" placeholder="0"></label>
+  </div><div class="saved" id="saved"></div></div>
+  <div class="card"><h3>${ed?'تعديل مصروف':'إضافة مصروف'}</h3>
+  <form class="addexp" id="addexp">
+    <label>المبلغ<input class="keep" type="number" inputmode="decimal" id="e-amt" required step="any" value="${ed?num(ed.amount):''}"></label>
+    <label class="wide">البيان<input class="keep" id="e-note" placeholder="اقمشه شتوي" value="${ed?esc(ed.note):''}"></label>
+    <label class="wide">النوع<select class="keep" id="e-cat">${CATS.map(c=>`<option ${ed&&ed.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+    <button class="btn" type="submit">${ed?'حفظ':'إضافة'}</button>
+  </form>${ed?'<button class="btn ghost" id="cancelEdit" style="margin-top:8px">إلغاء التعديل</button>':''}</div>
+  <div class="card"><h3>مصروفات ${MN[M]} <small>${raw(r.ex,2)} ريال</small></h3>
+  ${rent(Y)?`<div class="exp"><div>إيجار المحل<small>إجار · تلقائي من الإعدادات</small></div><b class="num">${raw(rent(Y),2)}</b><span></span><span></span></div>`:''}
+  ${(d.expenses||[]).map((e,i)=>`<div class="exp"><div>${esc(e.note)||'<span class="mute">بدون بيان</span>'}<small>${CATS.includes(e.cat)?esc(e.cat):'<span class="neg">بدون نوع</span>'}</small></div><b class="num">${raw(e.amount,2)}</b><button class="ico" data-ed="${i}" aria-label="تعديل">✎</button><button class="ico del" data-del="${i}" aria-label="حذف">✕</button></div>`).join('')}
+  ${!(d.expenses||[]).length&&!rent(Y)?'<p class="mute">ما فيه مصروفات في هالشهر.</p>':''}</div>`;
+}
+$('p-rec').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(b){M=+b.dataset.m;editIdx=-1;render();return}
+  const x=e.target.closest('[data-del]');if(x){const d=structuredClone(get(Y,M));d.expenses.splice(+x.dataset.del,1);editIdx=-1;save(Y,M,d);return}
+  const ed=e.target.closest('[data-ed]');if(ed){editIdx=+ed.dataset.ed;render();$('e-amt').focus();return}
+  if(e.target.id==='cancelEdit'){editIdx=-1;render()}
+});
+$('p-rec').addEventListener('change',e=>{const f=e.target.id;if(!f.startsWith('f-'))return;const d=structuredClone(get(Y,M));d[f.slice(2)]=num(e.target.value);save(Y,M,d)});
+$('p-rec').addEventListener('submit',e=>{
+  e.preventDefault();const a=num($('e-amt').value);if(!a)return;
+  const d=structuredClone(get(Y,M));d.expenses=d.expenses||[];const it={amount:a,note:$('e-note').value.trim(),cat:$('e-cat').value};
+  if(editIdx>=0&&d.expenses[editIdx])d.expenses[editIdx]=it;else d.expenses.push(it);editIdx=-1;save(Y,M,d);
+});
+function ok(){const s=$('saved');if(s)s.textContent='انحفظ ✓'}
+function fail(){const s=$('saved');if(s)s.innerHTML='<span class="neg">ما انحفظ، جرّب مرة ثانية</span>'}
+function save(y,m,d){d.year=y;d.month=m+1;months[id(y,m)]=d;render();if(!db){fail();return}db.doc('months/'+id(y,m)).set(d).then(ok,fail)}
+
+function rExp(){
+  const list=[];MN.forEach((_,m)=>(get(Y,m).expenses||[]).forEach((e,i)=>list.push({...e,m,i})));
+  if(rent(Y))MN.forEach((_,m)=>list.push({amount:rent(Y),note:'إيجار المحل (تلقائي)',cat:'إجار',m,i:-1}));
+  const f=list.filter(e=>(!qc||(qc==='بدون نوع'?!CATS.includes(e.cat):e.cat===qc))&&(!q||String(e.note||'').includes(q)||String(e.cat||'').includes(q)));
+  const tot=f.reduce((a,e)=>a+num(e.amount),0),cl=cats(Y),ct=cl.reduce((a,x)=>a+x[1],0);
+  $('p-exp').innerHTML=`
+  <div class="card" style="margin-top:0"><h3>المصروفات حسب النوع ${Y} <small>${raw(ct)} ريال</small></h3>
+  ${cl.map(([k,v])=>`<div class="crow"><span>${esc(k)}</span><div class="track"><div class="bar r" style="width:${W(v,cl[0][1])}%"></div></div><span class="v num">${raw(v)} <small>${Math.round(v/ct*100)}%</small></span></div>`).join('')||'<p class="mute">ما فيه مصروفات.</p>'}</div>
+  <div class="card"><h3>بحث في المصروفات</h3>
+  <div class="form"><label>كلمة<input class="keep" id="q" value="${esc(q)}" placeholder="سامي، اقمشه، مكيف"></label>
+  <label>النوع<select class="keep" id="qc"><option value="">كل الأنواع</option>${[...CATS,'بدون نوع'].map(c=>`<option ${qc===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+  <p class="gold" style="margin:12px 0 4px;font-weight:700">${f.length} مصروف · ${raw(tot,2)} ريال</p>
+  <div class="scroll"><table><thead><tr><th>الشهر</th><th>البيان</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody>
+  ${f.sort((a,b)=>a.m-b.m).map(e=>`<tr><td>${MN[e.m]}</td><td>${esc(e.note)||'-'}</td><td>${CATS.includes(e.cat)?esc(e.cat):'<span class="neg">بدون نوع</span>'}</td><td class="num">${raw(e.amount,2)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+let qt;$('p-exp').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.trim();clearTimeout(qt);qt=setTimeout(()=>{rExp();const i=$('q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)}});
+$('p-exp').addEventListener('change',e=>{if(e.target.id==='qc'){qc=e.target.value;rExp()}});
+
+function rCmp(){
+  const P=Y-1,a=yc(P),b=yc(Y),max=Math.max(1,...a.rows.map(r=>r.inc),...b.rows.map(r=>r.inc));
+  const ch=(x,y)=>x&&y?(y-x)/x:null;
+  $('p-cmp').innerHTML=`
+  <div class="grid" style="margin-top:0">
+    <div class="tile"><span>الدخل ${P}</span><b class="num">${fmt(a.inc)}</b></div>
+    <div class="tile"><span>الدخل ${Y}</span><b class="num">${fmt(b.inc)}</b></div>
+    <div class="tile"><span>صافي الربح ${P}</span><b class="num">${fmt(a.net)}</b></div>
+    <div class="tile"><span>صافي الربح ${Y}</span><b class="num">${fmt(b.net)}</b></div>
+  </div>
+  <div class="card"><h3>الدخل كل شهر</h3>
+  <div class="legend"><span><i style="background:#4a5873"></i>${P}</span><span><i style="background:var(--gold)"></i>${Y}</span></div>
+  ${MN.map((n,i)=>`<div class="mrow"><span>${n}</span><div class="bars"><div class="bar m" style="width:${W(a.rows[i].inc,max)}%"></div><div class="bar" style="width:${W(b.rows[i].inc,max)}%"></div></div><span class="v">${pct(ch(a.rows[i].inc,b.rows[i].inc))}</span></div>`).join('')}</div>
+  <div class="card"><h3>صافي الربح</h3><div class="scroll"><table><thead><tr><th>الشهر</th><th>${P}</th><th>${Y}</th><th>الفرق</th></tr></thead>
+  <tbody>${MN.map((n,i)=>{const x=a.rows[i],y=b.rows[i];return `<tr><td>${n}</td><td class="num">${fmt(x.net)}</td><td class="num">${y.has?fmt(y.net):'<span class="mute">-</span>'}</td><td class="num">${y.has?fmt(y.net-x.net):'<span class="mute">-</span>'}</td></tr>`}).join('')}</tbody>
+  <tfoot><tr><td>المجموع</td><td>${fmt(a.net)}</td><td>${fmt(b.net)}</td><td>${b.done?fmt(b.net-a.net):'-'}</td></tr></tfoot></table></div></div>`;
+}
+
+function rSet(){
+  const f=cfg(Y);
+  $('p-set').innerHTML=`<div class="card" style="margin-top:0"><h3>إعدادات ${Y}</h3>
+  <div class="form">
+    <label>الإيجار السنوي<input type="number" inputmode="decimal" id="s-rent" value="${num(f.rent)||''}" placeholder="0"></label>
+    <label>هدف الدخل الشهري<input type="number" inputmode="decimal" id="s-target" value="${num(f.target)||''}" placeholder="مثلاً 20000"></label>
+  </div><div class="saved" id="saved"></div>
+  <p class="mute" style="font-size:14px">الإيجار ينقسم على 12 وينحط مصروف «إجار» في كل شهر لحاله.</p></div>
+  <button class="btn ghost" id="logout" style="margin-top:16px;width:100%">تسجيل خروج</button>`;
+}
+$('p-set').addEventListener('change',e=>{const k=e.target.id;if(!k.startsWith('s-'))return;const n={...cfg(Y),[k.slice(2)]:num(e.target.value)};years[Y]=n;if(db)db.doc('years/'+Y).set(n).then(ok,fail);else fail()});
+
+const FB_CONFIG={apiKey:"AIzaSyD3ODUzTsK7dLIODhLotLp20lpzoTmcFDw",authDomain:"fanrdn01.firebaseapp.com",projectId:"fanrdn01",storageBucket:"fanrdn01.firebasestorage.app",messagingSenderId:"301175510565",appId:"1:301175510565:web:be47a409511803994851cc"};
+const USERS={'ردن':'rdn@fanrdn.app'};
+const SEED=JSON.parse(document.getElementById('seed').textContent);
+const busy=()=>document.activeElement?.matches?.('input,select')&&!$('gate');
+let auth=null,subs=[];
+function loadJS(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
+function gate(show,msg){const g=$('gate');g.style.display=show?'grid':'none';if(msg!==undefined)$('gmsg').textContent=msg}
+$('gf').addEventListener('submit',e=>{e.preventDefault();const u=$('gu').value.trim(),pw=$('gp').value,em=USERS[u]||(u.includes('@')?u:'');
+  if(!em||!pw||!auth){$('gmsg').textContent='الاسم أو الرمز غلط';return}$('gb').disabled=true;$('gmsg').textContent='';
+  auth.signInWithEmailAndPassword(em,pw).catch(err=>{$('gmsg').textContent=err&&err.code==='auth/network-request-failed'?'ما فيه اتصال، تأكد من الإنترنت':'الاسم أو الرمز غلط';$('gb').disabled=false;$('gp').value=''})});
+document.addEventListener('click',e=>{if(e.target.id==='logout'&&auth)auth.signOut()});
+async function seedIfEmpty(){
+  const s=await db.collection('months').limit(1).get({source:'server'});
+  if(!s.empty)return;
+  const b=db.batch();
+  for(const[k,v]of Object.entries(SEED.months))b.set(db.doc('months/'+k),v);
+  for(const[k,v]of Object.entries(SEED.years))b.set(db.doc('years/'+k),v);
+  await b.commit();
+}
+render();
+(async()=>{
+  try{for(const f of['app','auth','firestore'])await loadJS('https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-'+f+'-compat.js');
+    firebase.initializeApp(FB_CONFIG,'acc');const app=firebase.app('acc');auth=app.auth();const f=app.firestore();
+    const c=f.collection.bind(f),d=f.doc.bind(f);db={collection:n=>c('acc_'+n),doc:p=>d('acc_'+p),batch:()=>f.batch()};
+    try{await f.enablePersistence({synchronizeTabs:true})}catch(e){}
+  }catch(e){gate(true,'ما قدرت أتصل، تأكد من الإنترنت وحدّث الصفحة');return}
+  auth.onAuthStateChanged(async u=>{
+    subs.forEach(x=>x());subs=[];
+    if(!u){months={};years={};gate(true,'');$('gb').disabled=false;render();return}
+    gate(false);$('status').innerHTML='<p class="mute">جاري تحميل بياناتك…</p>';
+    try{await seedIfEmpty()}catch(e){$('status').innerHTML='<p class="neg">ما قدرت أحفظ في قاعدة البيانات. لازم تتعدّل صلاحيات Firebase.</p>'}
+    subs.push(db.collection('months').onSnapshot(s=>{if($('status').textContent.startsWith('جاري'))$('status').innerHTML='';const n={};s.docs.forEach(x=>{n[x.id]=x.data()});months=n;if(!busy())render()},()=>{$('status').innerHTML='<p class="neg">ما قدرت أقرأ البيانات. لازم تتعدّل صلاحيات Firebase.</p>'}));
+    subs.push(db.collection('years').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});years=n;if(!busy())render()},()=>{}));
+  });
+})();
+}
+</script>
+</body>
+</html>
