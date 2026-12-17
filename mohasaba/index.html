@@ -105,6 +105,21 @@ th{font-size:12px;color:var(--mute);font-weight:500}
 tfoot td{font-weight:700;color:var(--gold);border-top:1px solid var(--gold);border-bottom:0}
 .btn{background:var(--gold);color:#101826;border:0;border-radius:10px;padding:10px 18px;min-height:46px;font-weight:700}
 .btn.ghost{background:none;color:var(--gold);border:1px solid var(--gold)}
+.desk{display:none}.kpi .span{grid-column:1/-1}
+@media(min-width:900px){
+body{padding-bottom:0;padding-inline-start:210px}
+nav.tabs{top:0;bottom:0;inset-inline-start:0;inset-inline-end:auto;width:210px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;padding:96px 0 0;border-top:0;border-inline-end:1px solid var(--line)}
+nav.tabs button{grid-template-columns:24px 1fr;justify-items:start;align-items:center;min-height:52px;padding:0 22px;font-size:15px;gap:12px;border-inline-start:3px solid transparent}
+nav.tabs button[aria-selected=true]{border-inline-start-color:var(--gold);background:var(--card)}
+.wrap{max-width:1180px;padding:0 28px}
+.htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;align-items:stretch}
+.htop .eq{margin:0;height:100%}.htop .eq div{height:100%;display:grid;align-content:center}
+.kpi{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}.kpi .span{grid-column:span 2}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.cols .main{order:-1}.desk{display:block}
+.cols .side .card:first-child,.cols>.card{margin-top:14px}
+#copy{max-width:320px}
+}
 </style>
 <section id="p-home" class="wrap"></section>
 
@@ -183,7 +198,7 @@ function rHome(){
   const cashT=c.rows.reduce((a,r)=>a+num(r.d.cash),0),cashP=c.inc?Math.round(cashT/c.inc*100):null;
   const be=c.done?c.rows.filter(r=>r.has).reduce((a,r)=>a+r.ex+r.sal,0)/c.done:0;
   $('p-home').innerHTML=`
-  <div class="hero">
+  <div class="htop"><div class="hero">
     <small>صافي الربح ${Y}</small>
     <b class="num ${c.net<0?'neg':''}">${c.net<0?'('+raw(c.net)+')':raw(c.net)}</b>
     ${chg!==null?`<span class="sub">${pct(chg)} عن ${Y-1}</span>`:''}
@@ -192,7 +207,7 @@ function rHome(){
     <div><span>الدخل</span><b class="num">${raw(c.inc)}</b></div><i>−</i>
     <div><span>المصروفات</span><b class="num">${raw(c.ex)}</b></div><i>−</i>
     <div><span>الرواتب</span><b class="num">${raw(c.sal)}</b></div>
-  </div>
+  </div></div>
   <div class="kpi">
     <div><span>هامش الربح</span><b class="num ${c.net<0?'neg':''}">${c.inc?Math.round(c.net/c.inc*100)+'%':'-'}</b><i>الربح من كل 100 ريال دخل</i></div>
     <div><span>تحتاج كل شهر</span><b class="num">${c.done?raw(be):'-'}</b><i>دخل عشان ما تخسر</i></div>
@@ -200,12 +215,12 @@ function rHome(){
     <div><span>متوسط دخل الشهر</span><b class="num">${c.done?raw(c.inc/c.done):'-'}</b><i>${cashP!==null?'كاش '+cashP+'% · شبكة '+(100-cashP)+'%':''}</i></div>
     <div><span>أفضل شهر</span><b>${best?MN[best[0]]:'-'}</b><i>${best?'ربح '+raw(best[1].net):''}</i></div>
     <div><span>أضعف شهر</span><b>${worst?MN[worst[0]]:'-'}</b><i>${worst?(worst[1].net<0?'خسارة '+raw(worst[1].net):'ربح '+raw(worst[1].net)):''}</i></div>
-    <div style="grid-column:1/-1"><span>أعلى شهر صرف</span><b>${hx?MN[hx[0]]+' · <span class="num">'+raw(hx[1])+'</span> ريال':'-'}</b><i>${hx&&c.ex?'المصروفات بدون الرواتب · '+Math.round(hx[1]/c.ex*100)+'% من مصروفات السنة':''}</i></div>
+    <div class="span"><span>أعلى شهر صرف</span><b>${hx?MN[hx[0]]+' · <span class="num">'+raw(hx[1])+'</span> ريال':'-'}</b><i>${hx&&c.ex?'المصروفات بدون الرواتب · '+Math.round(hx[1]/c.ex*100)+'% من مصروفات السنة':''}</i></div>
   </div>
-  ${al.length?`<div class="card"><h3>انتبه: مصروفات بدون نوع <small>${raw(alT)} ريال</small></h3>${al.map(x=>`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>${esc(x.note)||'بدون بيان'}</span><span class="num">${raw(x.amount)}</span></button>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:13px">اضغط عليه عشان تحدد نوعه</p></div>`:''}
-  <div class="card"><h3>ربح كل شهر</h3>
+  <div class="cols"><div class="side">${al.length?`<div class="card"><h3>انتبه: مصروفات بدون نوع <small>${raw(alT)} ريال</small></h3>${al.map(x=>`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>${esc(x.note)||'بدون بيان'}</span><span class="num">${raw(x.amount)}</span></button>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:13px">اضغط عليه عشان تحدد نوعه</p></div>`:'<div class="card desk"><h3>انتبه</h3><p class="mute" style="margin:0">كل المصروفات لها نوع ✓</p></div>'}</div>
+  <div class="card main"><h3>ربح كل شهر</h3>
     ${c.rows.map((r,i)=>`<div class="prow"><span>${MN[i]}</span><div class="pbar"><div class="${r.net<0?'r':''}" style="width:${r.has||r.ex?W(Math.abs(r.net),mx):0}%"></div></div><span class="v num">${r.has||r.ex?fmt(r.net):'<span class="mute">-</span>'}</span></div>`).join('')}
-  </div>
+  </div></div>
   <button class="btn ghost" id="copy" style="margin-top:16px;width:100%">نسخ الملخص للواتساب</button><p id="copied" class="mute" style="text-align:center;font-size:14px;margin:6px 0 0"></p>`;
 }
 $('p-home').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){M=+g.dataset.goto;tab='rec';render();scrollTo({top:0})}});
@@ -223,7 +238,7 @@ function rRec(){
   <div class="hero" style="margin-top:14px"><small>${MN[M]} ${Y} · صافي الربح</small><b class="num ${r.net<0?'neg':''}">${r.net<0?'('+raw(r.net,2)+')':raw(r.net,2)}</b>
   ${pv.has&&r.has?`<span class="sub">الدخل ${pct((r.inc-pv.inc)/pv.inc)} عن ${M?MN[M-1]:"ديسمبر "+(Y-1)}</span>`:''}</div>
   <div class="eq"><div><span>الدخل</span><b class="num">${raw(r.inc)}</b></div><i>−</i><div><span>المصروفات</span><b class="num">${raw(r.ex)}</b></div><i>−</i><div><span>الرواتب</span><b class="num">${raw(r.sal)}</b></div></div>
-  <div class="card"><h3>الدخل والرواتب والثياب <small>يحفظ لحاله</small></h3>
+  <div class="cols"><div class="side"><div class="card"><h3>الدخل والرواتب والثياب <small>يحفظ لحاله</small></h3>
   <div class="form">
     <label>الكاش<input type="number" inputmode="decimal" id="f-cash" value="${num(d.cash)||''}" placeholder="0"></label>
     <label>الشبكة<input type="number" inputmode="decimal" id="f-network" value="${num(d.network)||''}" placeholder="0"></label>
@@ -238,10 +253,10 @@ function rRec(){
     <label class="wide">النوع<select class="keep" id="e-cat">${CATS.map(c=>`<option ${ed&&ed.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
     <button class="btn" type="submit">${ed?'حفظ':'إضافة'}</button>
   </form>${ed?'<button class="btn ghost" id="cancelEdit" style="margin-top:8px">إلغاء التعديل</button>':''}</div>
-  <div class="card"><h3>مصروفات ${MN[M]} <small>${raw(r.ex,2)} ريال</small></h3>
+  </div><div class="card main"><h3>مصروفات ${MN[M]} <small>${raw(r.ex,2)} ريال</small></h3>
   ${rent(Y)?`<div class="exp"><div>إيجار المحل<small>إجار · تلقائي من الإعدادات</small></div><b class="num">${raw(rent(Y),2)}</b><span></span><span></span></div>`:''}
   ${(d.expenses||[]).map((e,i)=>`<div class="exp"><div>${esc(e.note)||'<span class="mute">بدون بيان</span>'}<small>${CATS.includes(e.cat)?esc(e.cat):'<span class="neg">بدون نوع</span>'}</small></div><b class="num">${raw(e.amount,2)}</b><button class="ico" data-ed="${i}" aria-label="تعديل">✎</button><button class="ico del" data-del="${i}" aria-label="حذف">✕</button></div>`).join('')}
-  ${!(d.expenses||[]).length&&!rent(Y)?'<p class="mute">ما فيه مصروفات في هالشهر.</p>':''}</div>`;
+  ${!(d.expenses||[]).length&&!rent(Y)?'<p class="mute">ما فيه مصروفات في هالشهر.</p>':''}</div></div>`;
 }
 $('p-rec').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(b){M=+b.dataset.m;editIdx=-1;render();return}
@@ -265,15 +280,15 @@ function rExp(){
   const f=list.filter(e=>(!qc||(qc==='بدون نوع'?!CATS.includes(e.cat):e.cat===qc))&&(!q||String(e.note||'').includes(q)||String(e.cat||'').includes(q)));
   const tot=f.reduce((a,e)=>a+num(e.amount),0),cl=cats(Y),ct=cl.reduce((a,x)=>a+x[1],0);
   $('p-exp').innerHTML=`
-  <div class="card" style="margin-top:0"><h3>المصروفات حسب النوع ${Y} <small>${raw(ct)} ريال</small></h3>
+  <div class="cols"><div class="card side" style="margin-top:0"><h3>المصروفات حسب النوع ${Y} <small>${raw(ct)} ريال</small></h3>
   ${cl.map(([k,v])=>`<div class="crow"><span>${esc(k)}</span><div class="track"><div class="bar r" style="width:${W(v,cl[0][1])}%"></div></div><span class="v num">${raw(v)} <small>${Math.round(v/ct*100)}%</small></span></div>`).join('')||'<p class="mute">ما فيه مصروفات.</p>'}</div>
-  <div class="card"><h3>بحث في المصروفات</h3>
+  <div class="card main" style="margin-top:0"><h3>بحث في المصروفات</h3>
   <div class="form"><label>كلمة<input class="keep" id="q" value="${esc(q)}" placeholder="سامي، اقمشه، مكيف"></label>
   <label>النوع<select class="keep" id="qc"><option value="">كل الأنواع</option>${[...CATS,'بدون نوع'].map(c=>`<option ${qc===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
   <p class="gold" style="margin:12px 0 4px;font-weight:700">${f.length} مصروف · ${raw(tot,2)} ريال</p>
   <div class="scroll"><table><thead><tr><th>الشهر</th><th>البيان</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody>
   ${f.sort((a,b)=>a.m-b.m).map(e=>`<tr><td>${MN[e.m]}</td><td>${esc(e.note)||'-'}</td><td>${CATS.includes(e.cat)?esc(e.cat):'<span class="neg">بدون نوع</span>'}</td><td class="num">${raw(e.amount,2)}</td></tr>`).join('')}
-  </tbody></table></div></div>`;
+  </tbody></table></div></div></div>`;
 }
 let qt;$('p-exp').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.trim();clearTimeout(qt);qt=setTimeout(()=>{rExp();const i=$('q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)}});
 $('p-exp').addEventListener('change',e=>{if(e.target.id==='qc'){qc=e.target.value;rExp()}});
