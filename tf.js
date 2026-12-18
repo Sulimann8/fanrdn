@@ -85,7 +85,7 @@ function fit(){IW.querySelector('.tf-inv').style.zoom=Math.min(1,(innerWidth-20)
 function showInv(o,a4,md){if(!a4&&window.tfThermal&&window.tfThermal(o))return;invEl();curO=o;curMode=md||o.mode||'draw';{const tb=IW.querySelector('[data-a="t"]');if(tb)tb.style.display=window.tfThermalOpen?'':'none';const wb=IW.querySelector('[data-a="w"]');if(wb)wb.style.display=CAN('w_inv')?'':'none'}
  const box=IW.querySelector('.tf-inv');box.classList.toggle('lst',curMode==='list');box.innerHTML=curMode==='list'?invList(o):invDraw(o);
  box.classList.toggle('many',(o.items||[]).length>1);box.style.setProperty('--ih',((o.items||[]).length>1?Math.max(58,92-9*Math.min(o.items.length,5)):92)+'mm');IW.classList.add('on');IW.querySelector('.tf-invscroll').scrollTop=0;fit()}
-const SHOP=()=>window.tfShop?window.tfShop():{name:'فن ردن للخياطة الرجالية',phone:'0553377309',logo:'',letter:''};
+const SHOP=()=>window.tfShop?window.tfShop(curO):{name:'فن ردن للخياطة الرجالية',phone:'0553377309',logo:'',letter:''};
 const phF=p=>String(p||'').replace(/^0(5\d{8})$/,'+966$1');
 const tfVatAmt=o=>window.tfVat&&tfVat().on?Math.round((o.total||0)*tfVat().rate/(100+tfVat().rate)*100)/100:0;
 const qrOf=o=>window.tfQR?window.tfQR(o):'';
