@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="i18n.js?v=1797606190"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a1e">
@@ -319,6 +320,7 @@ table.rk td:first-child{width:34%;color:#333}table.rk td.n{width:26%;font-size:1
 .ivcards{display:none}@media(max-width:760px){.ivtbl{display:none}.ivcards{display:grid;gap:10px}}
 .ivc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--glass2)}.ivh{display:flex;justify-content:space-between;align-items:center}.ivn{margin:4px 0;font-weight:700}.ivn small{color:var(--mute);font-weight:400}.ivr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12.5px;color:var(--mute)}.ivr b{display:block;color:var(--ink);font-size:15px}.iva{display:flex;gap:6px;margin-top:8px}
 .tag.dmg{background:#23272a;color:#fff}
+.lngb{position:absolute;top:12px;inset-inline-end:12px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);border-radius:10px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.lock{position:relative}.lngt{font-weight:800;font-size:14px;letter-spacing:.5px}
 .brsw{border:2px solid var(--gold);background:var(--glass2);color:var(--gold);border-radius:14px;padding:7px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:42px}.brsw:disabled{opacity:1;cursor:default;border-style:dashed}.brsw span{vertical-align:middle}
 .pmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start;margin-top:14px}.pmc{background:var(--glass2);border:1px solid var(--line);border-radius:16px;overflow:hidden}.pmh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--mintbg);border-bottom:1px solid var(--line)}.pmh>svg{width:17px;height:17px;color:var(--mint)}.pmh b{font-size:15px;color:var(--mint)}.pmn{margin-inline-start:auto;background:#3a4a4c;color:#fff;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700}.pmgc{width:24px;height:24px;border-radius:7px;border:2px solid var(--mint);background:transparent;color:#fff;font-weight:800;font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}.pmgc.all,.pmgc.some{background:var(--mint)}.pmb{display:flex;flex-wrap:wrap;gap:7px;padding:11px 12px}.pch{border:1px solid var(--line);background:var(--glass);color:var(--mute);border-radius:99px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:34px}.pch.on{background:var(--mint);border-color:var(--mint);color:#fff}.pmq{max-width:240px;min-height:38px;font-size:14px;margin-inline-start:auto}@media(max-width:820px){.pmg{grid-template-columns:1fr}.pmq{max-width:none;margin:0;width:100%}}.pmg .card{margin:0}.pmbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pmr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.pmr:last-child{border-bottom:0}.pmsw{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:99px;background:light-dark(rgba(11,37,41,.18),rgba(255,255,255,.18));position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}.pmsw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:right .2s}.pmsw:checked{background:var(--mint)}.pmsw:checked::after{right:23px}
 .tck{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.tck input{width:18px;height:18px}
@@ -504,9 +506,9 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="tf.css?v=1797564245">
-<script src="tf.js?v=1797564245"></script>
-<script src="guide.js?v=1797564245"></script>
+<link rel="stylesheet" href="tf.css?v=1797606190">
+<script src="tf.js?v=1797606190"></script>
+<script src="guide.js?v=1797606190"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script>
 {
@@ -1121,7 +1123,7 @@ const DEFPIN={emp:'111111',mgr:'123456'};
 async function hashPin(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fanrdn:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function pinOk(who,p){const h=(FB.pins||{})[who];return h?(await hashPin(p))===h:p===DEFPIN[who]}
 function rgate(show){let g=$('#rgate');if(!show){if(g)g.remove();return}if(g)g.remove();
- document.body.insertAdjacentHTML('beforeend','<div id="rgate" class="gatebox"><div class="card glass lock"><div class="lk">'+icon('users')+'</div><h2>مين يستخدم الحين؟</h2><div id="rstep"><div class="row2"><button class="btn" data-w="emp">موظف</button><button class="btn" data-w="mgr">مدير</button></div></div></div></div>');if(window.lucide)lucide.createIcons();
+ document.body.insertAdjacentHTML('beforeend','<div id="rgate" class="gatebox"><div class="card glass lock">'+'<button type="button" class="lngb" data-noi18n onclick="frSetLang(window.FR_LANG===\'en\'?\'ar\':\'en\')">'+(window.FR_LANG==='en'?'عربي':'English')+'</button>'+'<div class="lk">'+icon('users')+'</div><h2>مين يستخدم الحين؟</h2><div id="rstep"><div class="row2"><button class="btn" data-w="emp">موظف</button><button class="btn" data-w="mgr">مدير</button></div></div></div></div>');if(window.lucide)lucide.createIcons();
  const pinStep=(who,stf)=>{
   $('#rstep').innerHTML='<p>'+(stf?'👤 <b>'+esc(stf.n)+'</b> — اكتب رقمك السري':'رمز '+(who==='mgr'?'المدير':'الموظف'))+'</p><form id="rf" autocomplete="off"><input class="in" id="rp2" type="password" inputmode="numeric" dir="ltr" placeholder="••••••" aria-label="الرمز"><div id="rmsg"></div><div class="row2"><button class="btn" id="rgo">دخول</button><button class="btn ghost" type="button" id="rback">رجوع</button></div></form>';
   const I=$('#rp2');try{I.focus()}catch(e){}$('#rback').onclick=()=>rgate(true);
@@ -1839,7 +1841,7 @@ H.log=()=>{$('#lgm').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(lg.
 // ===== دليل البرنامج
 let gSel='',gQ='',gOpen='';
 const gVis=it=>{if(!LIVE||mode==='mgr')return true;if(it.v==='M')return false;if(!it.v)return true;const P=NVL('emp').map(x=>x[0]);return it.v.some(k=>P.includes(k))};
-const gGroups=()=>(window.GUIDE||[]).map(g=>({g:g.g,ic:g.ic,items:g.items.filter(gVis)})).filter(g=>g.items.length);
+const gGroups=()=>((window.FR_LANG==='en'&&window.GUIDE_EN)||window.GUIDE||[]).map(g=>({g:g.g,ic:g.ic,items:g.items.filter(gVis)})).filter(g=>g.items.length);
 const gAll=()=>gGroups().flatMap(g=>g.items.map(it=>Object.assign({grp:g.g,gic:g.ic},it)));
 const gNorm=t=>String(t||'').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
 const gTxt=it=>gNorm([it.t,it.s,...(it.how||[]),...(it.warn||[]),...(it.faq||[]).flat()].join(' '));
@@ -1888,7 +1890,7 @@ async function fbSale(p,n,x){const d=new Date(),y=d.getFullYear(),m=d.getMonth()
  const b=db.batch();b.set(db.collection('customers').doc(p),{n},{merge:true});b.set(db.collection('orders').doc(String(no)+(off?'-'+Math.random().toString(36).slice(2,7):'')),own({no,t:stamp(),p,ty:x.ty,sz:x.sz,q:x.q,pr:+x.pr>0?+x.pr:RP(x.ty),pay:x.pay,ds:x.ds||0,of:x.of||'',cp:x.cp||''}));await fbw(b.commit());return no}
 function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function gate(show,msg){let g=$('#gate');if(!show){if(g)g.remove();return}
- if(!g){document.body.insertAdjacentHTML('beforeend','<div id="gate"><form class="card glass lock" id="gf"><div class="glogo"><img src="login-logo.png" alt="'+esc((()=>{try{return localStorage.getItem('fr-shop')||'فن ردن'}catch(e){return 'فن ردن'}})())+'" onerror="this.parentNode.outerHTML=\'<div class=lk>🔒</div>\'"></div><p>سجّل دخولك</p><input class="in" id="gu" placeholder="الاسم" autocomplete="username" aria-label="الاسم"><input class="in" id="gp" type="password" inputmode="numeric" placeholder="الرمز" autocomplete="current-password" dir="ltr" aria-label="الرمز"><div id="gmsg"></div><button class="btn" id="gb" style="width:100%">دخول</button></form></div>');g=$('#gate');if(window.lucide)lucide.createIcons();
+ if(!g){document.body.insertAdjacentHTML('beforeend','<div id="gate"><form class="card glass lock" id="gf">'+'<button type="button" class="lngb" data-noi18n onclick="frSetLang(window.FR_LANG===\'en\'?\'ar\':\'en\')">'+(window.FR_LANG==='en'?'عربي':'English')+'</button>'+'<div class="glogo"><img src="login-logo.png" alt="'+esc((()=>{try{return localStorage.getItem('fr-shop')||'فن ردن'}catch(e){return 'فن ردن'}})())+'" onerror="this.parentNode.outerHTML=\'<div class=lk>🔒</div>\'"></div><p>سجّل دخولك</p><input class="in" id="gu" placeholder="الاسم" autocomplete="username" aria-label="الاسم"><input class="in" id="gp" type="password" inputmode="numeric" placeholder="الرمز" autocomplete="current-password" dir="ltr" aria-label="الرمز"><div id="gmsg"></div><button class="btn" id="gb" style="width:100%">دخول</button></form></div>');g=$('#gate');if(window.lucide)lucide.createIcons();
   $('#gf').onsubmit=e=>{e.preventDefault();const u=$('#gu').value.trim(),pw=$('#gp').value,em=USERS[u]||(u.includes('@')?u:'');if(!em||!pw||!auth){$('#gmsg').innerHTML=BAD+'الاسم أو الرمز غلط</div>';return}$('#gb').disabled=true;$('#gmsg').innerHTML='';
    auth.signInWithEmailAndPassword(em,pw).catch(err=>{const net=err&&err.code==='auth/network-request-failed';$('#gmsg').innerHTML=BAD+(net?'ما فيه اتصال — تأكد من الإنترنت':'الاسم أو الرمز غلط')+'</div>';$('#gb').disabled=false;$('#gp').value=''})}}
  $('#gmsg').innerHTML=msg||''}
@@ -1907,7 +1909,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(a
 $('#reset').onclick=()=>{load();sale={ty:0,sz:'',q:1,pay:0};rs={p:'',no:0,q:'',op:'r',cond:'ok',why:'',nt:0,ns:''};toast('رجعت بيانات التجربة');render()};
 let start=(location.hash||'').slice(1);if(start==='search')start='cust';if(start&&(NAV.emp.some(x=>x[0]===start)||NAV.mgr.some(x=>x[0]===start))){role=NAV.emp.some(x=>x[0]===start)?'emp':'mgr';view=start}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==view&&(NAV.emp.some(x=>x[0]===h)||NAV.mgr.some(x=>x[0]===h)))go(h)});
-if(LIVE){role='emp';view='sale';document.body.insertAdjacentHTML('beforeend','<div id="offbar">📴 بدون نت — اللي تسجله ينحفظ في الجهاز ويترسل لما يرجع النت</div>');const ob=()=>{$('#offbar').style.display=navigator.onLine?'none':'block'};addEventListener('online',ob);addEventListener('offline',ob);ob();if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});const f=$('#reset').parentElement;f.remove();$('.tools').insertAdjacentHTML('beforeend','<button class="thm" id="sw" type="button" title="تبديل موظف/مدير" aria-label="تبديل موظف/مدير">'+icon('users')+'</button><button class="thm" id="lo" type="button" title="تسجيل خروج" aria-label="تسجيل خروج">'+icon('log-out')+'</button>');$('#lo').onclick=()=>{if(auth)auth.signOut()};$('#sw').onclick=()=>{mode=null;me=null;forgetMode();role='emp';view='sale';render();rgate(true)};gate(true);boot()}
+if(LIVE){role='emp';view='sale';document.body.insertAdjacentHTML('beforeend','<div id="offbar">📴 بدون نت — اللي تسجله ينحفظ في الجهاز ويترسل لما يرجع النت</div>');const ob=()=>{$('#offbar').style.display=navigator.onLine?'none':'block'};addEventListener('online',ob);addEventListener('offline',ob);ob();if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});const f=$('#reset').parentElement;f.remove();$('.tools').insertAdjacentHTML('beforeend','<button class="thm lngt" id="lng" type="button" data-noi18n title="'+(window.FR_LANG==='en'?'عربي':'English')+'" onclick="frSetLang(window.FR_LANG===\'en\'?\'ar\':\'en\')">'+(window.FR_LANG==='en'?'ع':'EN')+'</button><button class="thm" id="sw" type="button" title="تبديل موظف/مدير" aria-label="تبديل موظف/مدير">'+icon('users')+'</button><button class="thm" id="lo" type="button" title="تسجيل خروج" aria-label="تسجيل خروج">'+icon('log-out')+'</button>');$('#lo').onclick=()=>{if(auth)auth.signOut()};$('#sw').onclick=()=>{mode=null;me=null;forgetMode();role='emp';view='sale';render();rgate(true)};gate(true);boot()}
 render();
 }
 </script>
