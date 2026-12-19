@@ -96,7 +96,7 @@
 .tf-inv .ih .br b{display:block;font-size:19px}
 .tf-inv .ih .br small{color:#667;font-size:12px}
 .tf-inv .ih .no{text-align:left}
-.tf-inv .ih .no b{display:block;font-size:18px;direction:ltr;text-align:left}
+.tf-inv .ih .no b{display:block;font-size:18px;direction:ltr;text-align:left}.ih .no .ivt{display:inline-block;border:1.5px solid #222;border-radius:6px;padding:2px 10px;font-weight:800;font-size:14px;margin-bottom:6px}
 .tf-inv .ih .no small{display:block;color:#556;font-size:12.5px;margin-top:2px}
 .tf-inv .ib{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .tf-inv .bx{border:1px solid #dcd7cc;border-radius:12px;overflow:hidden}

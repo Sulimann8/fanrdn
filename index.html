@@ -511,9 +511,9 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="tf.css?v=1797648450">
-<script src="tf.js?v=1797648450"></script>
-<script src="guide.js?v=1797648450"></script>
+<link rel="stylesheet" href="tf.css?v=1797697102">
+<script src="tf.js?v=1797697102"></script>
+<script src="guide.js?v=1797697102"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script>
 {
@@ -1662,7 +1662,7 @@ let demoInv=null,invOv=null;
 const INVS=()=>{const d=invOv||(LIVE?FB.inv:demoInv)||{};return Object.assign({},INV0,d,{show:Object.assign({},INV0.show,d.show||{})})};
 const SHOPN=()=>INVS().short||INVS().name,SHOPL=()=>INVS().name;
 const INVB=o=>{const I=INVS();if(!o||!multiBr())return I;const b=BRS().find(x=>x.id===brOf(o));if(!b)return I;return Object.assign({},I,{phone:b.ph||I.phone,addr:b.addr||I.addr,sub:(I.sub?I.sub+' · ':'')+b.n})};
-window.tfShop=o=>{const I=INVB(o);return{name:I.name,phone:I.phone,vat:I.show.vat?I.vat:'',addr:I.show.addr?I.addr:'',logo:I.show.logo?curLogo():'',letter:(I.short||I.name||'ف').trim().charAt(0)}};
+window.tfShop=o=>{const I=INVB(o);return{name:I.name,phone:I.phone,vat:I.show.vat?I.vat:'',cr:I.show.vat?I.cr||'':'',addr:I.show.addr?I.addr:'',logo:I.show.logo?curLogo():'',letter:(I.short||I.name||'ف').trim().charAt(0)}};
 const INVF=[['logo','الشعار'],['vat','الرقم الضريبي والسجل'],['addr','العنوان والجوال'],['cname','اسم العميل'],['cphone','جوال العميل'],['tax','تفصيل الضريبة'],['pay','طريقة الدفع'],['qr','رمز QR (هيئة الزكاة)'],['due','موعد التسليم (تفصيل)'],['paid','المدفوع والباقي (تفصيل)']];
 const m2=x=>(Math.round((+x||0)*100)/100).toFixed(2);
 function applyShop(){const I=INVS(),a=$('#sbn'),b=$('#sbs');if(a)a.textContent=SHOPN();if(b)b.textContent=I.sub||'';document.title=SHOPL()+(I.sub?' ('+I.sub+')':'');try{localStorage.setItem('fr-shop',SHOPN())}catch(e){}}
