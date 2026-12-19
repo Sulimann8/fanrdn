@@ -60,6 +60,13 @@ async function handle(req, res) {
     const n = Math.min(100, Math.max(1, +url.searchParams.get('n') || 30));
     return send(res, 200, { log: store.log(me.shop).slice(0, n) }, origin);
   }
+  if (req.method === 'POST' && p === '/api/cancel') {
+    let b; try { b = await readBody(req); } catch (e) { return send(res, 400, { error: 'طلب غير صحيح' }, origin); }
+    const ref = String(b.ref || ''), L = store.sched(me.shop), n = L.length;
+    const keep = L.filter(j => j.ref !== ref); L.length = 0; L.push(...keep);
+    if (keep.length !== n) store.saveSched(me.shop);
+    return send(res, 200, { ok: true, removed: n - keep.length }, origin);
+  }
   if (req.method === 'POST' && p === '/api/logout') {
     await s.logout();
     return send(res, 200, { ok: true }, origin);
@@ -79,6 +86,15 @@ async function handle(req, res) {
     if (s.queue.length >= 50) return send(res, 429, { ok: false, code: 'busy', error: 'فيه رسائل كثير بالدور، جرّب بعد شوي' }, origin);
     const last = s.lastSent[to + '|' + text];
     if (!ref && last && Date.now() - last < 120e3) return send(res, 200, { ok: true, dup: true }, origin); // نفس الرسالة لنفس الرقم قبل دقيقتين
+    const at = +b.at || 0;
+    if (at > Date.now() + 5e3) { // مجدولة
+      if (!ref) return send(res, 400, { ok: false, code: 'ref', error: 'المجدولة تحتاج مرجع' }, origin);
+      if (at > Date.now() + 31 * 864e5) return send(res, 400, { ok: false, code: 'at', error: 'الوقت بعيد' }, origin);
+      const L = store.sched(me.shop), i = L.findIndex(j => j.ref === ref), job = { to, text, ref, kind, at, by: me.user.uid };
+      if (i >= 0) L[i] = job; else { if (L.length >= 1000) return send(res, 429, { ok: false, code: 'busy', error: 'المجدولة كثير' }, origin); L.push(job); }
+      store.saveSched(me.shop);
+      return send(res, 200, { ok: true, scheduled: true, at }, origin);
+    }
     if (ref && s.queue.some(j => j.ref === ref)) return send(res, 200, { ok: true, queued: true }, origin);
     const job = s.enqueue({ to, text, ref, kind, by: me.user.uid });
     const r = await Promise.race([job, new Promise(ok => setTimeout(() => ok({ ok: true, queued: true }), 25e3))]);

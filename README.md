@@ -7,6 +7,7 @@
 - كل محل له جلسة واتساب لحاله في `data/<المحل>/auth`.
 - العدّاد الشهري واليومي، ومنع التكرار (نفس الطلب ما ينرسل مرتين)، وسجل آخر 300 رسالة.
 - بين كل رسالة والثانية 3–7 ثواني عشوائي.
+- رسائل مجدولة (تذكير الاستلام، طلب التقييم) تنحفظ في `data/<المحل>/sched.json` وتنرسل في وقتها. لو السيرفر كان طافي وفات وقتها أكثر من 3 أيام ما تنرسل.
 
 ## التركيب (مرة وحدة)
 على سيرفر Ubuntu جديد، كمستخدم root:
@@ -37,7 +38,8 @@ journalctl -u wa-engine -n 100          # آخر الأخطاء
 ## الواجهة (API)
 كل الطلبات فيها `Authorization: Bearer <Firebase ID token>`.
 - `GET /api/state[?start=1]` الحالة: enabled, status (off|starting|qr|open|closed), qr, phone, used, limit, left
-- `POST /api/send {to, text, ref?, kind?}` إرسال. `ref` يمنع التكرار.
+- `POST /api/send {to, text, ref?, kind?, at?}` إرسال. `ref` يمنع التكرار. `at` (وقت بالملّي ثانية) = رسالة مجدولة تنرسل في وقتها.
+- `POST /api/cancel {ref}` إلغاء رسالة مجدولة
 - `GET /api/log?n=30` السجل
 - `POST /api/logout` فك الربط
 - `GET /health`
