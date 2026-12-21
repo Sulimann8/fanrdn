@@ -1609,7 +1609,7 @@ function wpill(box,sel,key,anim){if(!box||!box.isConnected)return;const a=box.qu
  WPM.set(key,to);
  if(!fresh&&pr&&pr.l===to.l&&pr.t===to.t&&pr.r===to.r&&pr.b===to.b)return;if(!anim||!pr||matchMedia('(prefers-reduced-motion:reduce)').matches||(pr.l===to.l&&pr.t===to.t&&pr.r===to.r&&pr.b===to.b)){p.style.transition='none';set(to);return}
  p.style.transition='none';set(pr);p.offsetWidth;
- const F='.34s cubic-bezier(.22,1,.36,1)',S='.85s cubic-bezier(.7,0,.25,1)',fx=to.l>pr.l,fy=to.t>pr.t;// اللي قدّام يسبق
+ const F='.2s cubic-bezier(.22,1,.36,1)',S='.36s cubic-bezier(.5,0,.2,1)',fx=to.l>pr.l,fy=to.t>pr.t;// اللي قدّام يسبق
  const tr={left:fx?S:F,right:fx?F:S,top:fy?S:F,bottom:fy?F:S};
  p.style.transition=Object.entries(tr).map(([k,v])=>k+' '+v).join(',')+',background .35s,border-color .35s';set(to)}
 function wpAll(anim){wpill(document.getElementById('nav'),'a.on','nav',anim);wpill(document.getElementById('role'),'button.on','role',anim);
