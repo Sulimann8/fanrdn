@@ -1613,7 +1613,7 @@ function wpill(box,sel,key,anim){if(!box||!box.isConnected)return;const a=box.qu
  const tr={left:fx?S:F,right:fx?F:S,top:fy?S:F,bottom:fy?F:S};
  p.style.transition=Object.entries(tr).map(([k,v])=>k+' '+v).join(',')+',background .35s,border-color .35s';set(to)}
 function wpAll(anim){wpill(document.getElementById('nav'),'a.on','nav',anim);wpill(document.getElementById('role'),'button.on','role',anim);
- document.querySelectorAll('.seg').forEach((b,i)=>wpill(b,'button.on',b.id?'#'+b.id:'seg'+i+(b.closest('#dlg')?'d':''),anim));
+ document.querySelectorAll('.seg').forEach((b,i)=>{if(b.matches('[class*="tf-"]')||b.closest('[class*="tf-"],#tfapp,.tfw')){const p=b.querySelector(':scope>.wpl');if(p)p.remove();b.classList.remove('wpon');return}wpill(b,'button.on',b.id?'#'+b.id:'seg'+i+(b.closest('#dlg')?'d':''),anim)});
  document.querySelectorAll('.tb2c').forEach((b,i)=>wpill(b,'.tbs.on','tb2c'+i,anim))}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.seg,.tb2c,#role,#nav'))requestAnimationFrame(()=>requestAnimationFrame(()=>wpAll(true)))},true);
 addEventListener('resize',()=>wpAll(false));
