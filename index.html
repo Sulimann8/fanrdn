@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=1797887267"></script>
+<script src="i18n.js?v=1797894763"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a1e">
@@ -563,9 +563,9 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="tf.css?v=1797887267">
-<script src="tf.js?v=1797887267"></script>
-<script src="guide.js?v=1797887267"></script>
+<link rel="stylesheet" href="tf.css?v=1797894763">
+<script src="tf.js?v=1797894763"></script>
+<script src="guide.js?v=1797894763"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script>
 {
@@ -951,7 +951,7 @@ const LG=(()=>{let cv,gl,U={},ok=null,act='',bud=0,vel=0,sc=1,scv=0,kick=0,last=
    BR:parseFloat(cs.borderTopLeftRadius)||10,bf:cs.backdropFilter||cs.webkitBackdropFilter||'none',bgc:cs.backgroundColor,ink:cs.color,ac:'rgb('+ac.slice(0,3).map(x=>Math.round(x*255))+')'};
   bd.style.setProperty('--lgac',P.ac);bd.style.color=P.ink}
  const lerp=(a,b,t)=>a+(b-a)*t,ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
- function lbl(n){const en=window.FR_LANG==='en';if(!n)return en?'No results':'ما فيه نتائج';if(n===1)return en?'1 result':'نتيجة وحدة';if(n===2&&!en)return 'نتيجتين';return n+(en?' results':(n<=10?' نتائج':' نتيجة'))}
+ function lbl(n){const en=window.FR_LANG==='en';if(window.FR_LANG==='ur')return n?n+' '+(n===1?'نتیجہ':'نتائج'):'کوئی نتیجہ نہیں';if(!n)return en?'No results':'ما فيه نتائج';if(n===1)return en?'1 result':'نتيجة وحدة';if(n===2&&!en)return 'نتيجتين';return n+(en?' results':(n<=10?' نتائج':' نتيجة'))}
  function cnt(){const f=LGN[act];let n=0;try{n=f?f():0}catch(_){}if(n!==lastN){if(lastN>=0&&bud>.5)kick=1;lastN=n;txt.textContent=lbl(n);dot.classList.toggle('off',!n)}}
  function restore(I){if(I){I.style.borderColor='';I.style.boxShadow='';I.classList.remove('lgon')}}
  function frame(now){const I=act&&document.getElementById(act);
@@ -1756,7 +1756,7 @@ const DEFPIN={emp:'111111',mgr:'123456'};
 async function hashPin(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fanrdn:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function pinOk(who,p){const h=(FB.pins||{})[who];return h?(await hashPin(p))===h:p===DEFPIN[who]}
 function rgate(show){let g=$('#rgate');if(!show){if(g)g.remove();return}if(g)g.remove();
- document.body.insertAdjacentHTML('beforeend','<div id="rgate" class="gatebox"><div class="card glass lock">'+'<button type="button" class="lngb" data-noi18n onclick="frSetLang(window.FR_LANG===\'en\'?\'ar\':\'en\')">'+(window.FR_LANG==='en'?'عربي':'English')+'</button>'+'<div class="lk">'+icon('users')+'</div><h2>مين يستخدم الحين؟</h2><div id="rstep"><div class="row2"><button class="btn" data-w="emp">موظف</button><button class="btn" data-w="mgr">مدير</button></div></div></div></div>');if(window.lucide)lucide.createIcons();
+ document.body.insertAdjacentHTML('beforeend','<div id="rgate" class="gatebox"><div class="card glass lock">'+'<button type="button" class="lngb" data-noi18n onclick="frLangMenu(this)">🌐 '+({en:'English',ur:'اردو'}[window.FR_LANG]||'العربية')+'</button>'+'<div class="lk">'+icon('users')+'</div><h2>مين يستخدم الحين؟</h2><div id="rstep"><div class="row2"><button class="btn" data-w="emp">موظف</button><button class="btn" data-w="mgr">مدير</button></div></div></div></div>');if(window.lucide)lucide.createIcons();
  const pinStep=(who,stf)=>{
   $('#rstep').innerHTML='<p>'+(stf?'<b>'+esc(stf.n)+'</b> — اكتب رقمك السري':'رمز '+(who==='mgr'?'المدير':'الموظف'))+'</p><form id="rf" autocomplete="off"><input class="in" id="rp2" type="password" inputmode="numeric" dir="ltr" placeholder="••••••" aria-label="الرمز"><div id="rmsg"></div><div class="row2"><button class="btn" id="rgo">دخول</button><button class="btn ghost" type="button" id="rback">رجوع</button></div></form>';
   const I=$('#rp2');try{I.focus()}catch(e){}$('#rback').onclick=()=>rgate(true);
@@ -2644,7 +2644,7 @@ async function fbSale(p,n,x,PL){const TL=x.T||[];const d=new Date(),y=d.getFullY
  const b=db.batch(),t0=stamp(),sx=off?'-'+Math.random().toString(36).slice(2,7):'';b.set(db.collection('customers').doc(p),{n},{merge:true});TL.forEach((l,k)=>b.set(db.collection('orders').doc(String(no)+(k?'-'+(k+1):'')+sx),own(Object.assign({no,t:t0,p,ty:l.ty,sz:l.sz,q:l.q,pr:+l.pr>0?+l.pr:RP(l.ty),pay:x.pay,ds:l.ds||0,of:l.of||'',cp:l.cp||'',od:+l.od||0,oid:l.oid||'',cd:+l.cd||0},k?{ln:k+1}:{}))));if(PL&&PL.length)b.set(db.collection('psales').doc(String(no)+sx),own(Object.assign({no,t:t0,p,pay:x.pay,lines:PL,rets:[]},x.pd||{})));await fbw(b.commit());return no}
 function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function gate(show,msg){let g=$('#gate');if(!show){if(g)g.remove();return}
- if(!g){document.body.insertAdjacentHTML('beforeend','<div id="gate"><form class="card glass lock" id="gf">'+'<button type="button" class="lngb" data-noi18n onclick="frSetLang(window.FR_LANG===\'en\'?\'ar\':\'en\')">'+(window.FR_LANG==='en'?'عربي':'English')+'</button>'+'<div class="glogo"><img src="login-logo.png" alt="'+esc((()=>{try{return localStorage.getItem('fr-shop')||'فن ردن'}catch(e){return 'فن ردن'}})())+'" onerror="this.parentNode.outerHTML=\'<div class=lk>🔒</div>\'"></div><p>سجّل دخولك</p><input class="in" id="gu" placeholder="الاسم" autocomplete="username" aria-label="الاسم"><input class="in" id="gp" type="password" inputmode="numeric" placeholder="الرمز" autocomplete="current-password" dir="ltr" aria-label="الرمز"><div id="gmsg"></div><button class="btn" id="gb" style="width:100%">دخول</button></form></div>');g=$('#gate');if(window.lucide)lucide.createIcons();
+ if(!g){document.body.insertAdjacentHTML('beforeend','<div id="gate"><form class="card glass lock" id="gf">'+'<button type="button" class="lngb" data-noi18n onclick="frLangMenu(this)">🌐 '+({en:'English',ur:'اردو'}[window.FR_LANG]||'العربية')+'</button>'+'<div class="glogo"><img src="login-logo.png" alt="'+esc((()=>{try{return localStorage.getItem('fr-shop')||'فن ردن'}catch(e){return 'فن ردن'}})())+'" onerror="this.parentNode.outerHTML=\'<div class=lk>🔒</div>\'"></div><p>سجّل دخولك</p><input class="in" id="gu" placeholder="الاسم" autocomplete="username" aria-label="الاسم"><input class="in" id="gp" type="password" inputmode="numeric" placeholder="الرمز" autocomplete="current-password" dir="ltr" aria-label="الرمز"><div id="gmsg"></div><button class="btn" id="gb" style="width:100%">دخول</button></form></div>');g=$('#gate');if(window.lucide)lucide.createIcons();
   $('#gf').onsubmit=e=>{e.preventDefault();const u=$('#gu').value.trim(),pw=$('#gp').value,em=USERS[u]||(u.includes('@')?u:'');if(!em||!pw||!auth){$('#gmsg').innerHTML=BAD+'الاسم أو الرمز غلط</div>';return}$('#gb').disabled=true;$('#gmsg').innerHTML='';
    auth.signInWithEmailAndPassword(em,pw).catch(err=>{const net=err&&err.code==='auth/network-request-failed';$('#gmsg').innerHTML=BAD+(net?'ما فيه اتصال — تأكد من الإنترنت':'الاسم أو الرمز غلط')+'</div>';$('#gb').disabled=false;$('#gp').value=''})}}
  $('#gmsg').innerHTML=msg||''}
@@ -2663,7 +2663,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(a
 $('#reset').onclick=()=>{load();sale={ty:0,sz:'',q:1,pay:-1};rs={p:'',no:0,q:'',op:'r',cond:'ok',why:'',nt:0,ns:''};toast('رجعت بيانات التجربة');render()};
 let start=(location.hash||'').slice(1);if(start==='search')start='cust';if(start&&(NAV.emp.some(x=>x[0]===start)||NAV.mgr.some(x=>x[0]===start))){role=NAV.emp.some(x=>x[0]===start)?'emp':'mgr';view=start}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==view&&(['stock','receive','value','mfab','mprod'].includes(h)||NAV.emp.some(x=>x[0]===h)||NAV.mgr.some(x=>x[0]===h)))go(h)});
-if(LIVE){role='emp';view='sale';document.body.insertAdjacentHTML('beforeend','<div id="offbar">بدون نت — اللي تسجله ينحفظ في الجهاز ويترسل لما يرجع النت</div>');const ob=()=>{$('#offbar').style.display=navigator.onLine?'none':'block'};addEventListener('online',ob);addEventListener('offline',ob);ob();if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});const f=$('#reset').parentElement;f.remove();$('.tools').insertAdjacentHTML('beforeend','<button class="thm lngt" id="lng" type="button" data-noi18n title="'+(window.FR_LANG==='en'?'عربي':'English')+'" onclick="frSetLang(window.FR_LANG===\'en\'?\'ar\':\'en\')">'+(window.FR_LANG==='en'?'ع':'EN')+'</button><button class="thm" id="sw" type="button" title="تبديل موظف/مدير" aria-label="تبديل موظف/مدير">'+icon('users')+'</button><button class="thm" id="lo" type="button" title="تسجيل خروج" aria-label="تسجيل خروج">'+icon('log-out')+'</button>');$('#lo').onclick=()=>{if(auth)auth.signOut()};$('#sw').onclick=()=>{mode=null;me=null;forgetMode();role='emp';view='sale';render();rgate(true)};gate(true);boot()}
+if(LIVE){role='emp';view='sale';document.body.insertAdjacentHTML('beforeend','<div id="offbar">بدون نت — اللي تسجله ينحفظ في الجهاز ويترسل لما يرجع النت</div>');const ob=()=>{$('#offbar').style.display=navigator.onLine?'none':'block'};addEventListener('online',ob);addEventListener('offline',ob);ob();if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});const f=$('#reset').parentElement;f.remove();$('.tools').insertAdjacentHTML('beforeend','<button class="thm lngt" id="lng" type="button" data-noi18n title="اللغة / Language / زبان" onclick="frLangMenu(this)">'+({en:'EN',ur:'UR'}[window.FR_LANG]||'ع')+'</button><button class="thm" id="sw" type="button" title="تبديل موظف/مدير" aria-label="تبديل موظف/مدير">'+icon('users')+'</button><button class="thm" id="lo" type="button" title="تسجيل خروج" aria-label="تسجيل خروج">'+icon('log-out')+'</button>');$('#lo').onclick=()=>{if(auth)auth.signOut()};$('#sw').onclick=()=>{mode=null;me=null;forgetMode();role='emp';view='sale';render();rgate(true)};gate(true);boot()}
 render();
 }
 </script>
