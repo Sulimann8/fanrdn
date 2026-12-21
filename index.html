@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=1797820296"></script>
+<script src="i18n.js?v=1797877891"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a1e">
@@ -539,9 +539,9 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 </style>
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="tf.css?v=1797820296">
-<script src="tf.js?v=1797820296"></script>
-<script src="guide.js?v=1797820296"></script>
+<link rel="stylesheet" href="tf.css?v=1797877891">
+<script src="tf.js?v=1797877891"></script>
+<script src="guide.js?v=1797877891"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script>
 {
@@ -802,7 +802,7 @@ V.vouch=()=>{const f=fget('vouch'),[a,b]=frange(f),A=vList().filter(v=>inP(v.t.s
  const L=A.filter(v=>(!vcF.k||v.k===vcF.k)&&(!qs||[v.no,v.name,v.phone,v.why,v.pay].join(' ').toLowerCase().includes(qs))).reverse();
  return fbar('vouch')+'<div class="grid g3"><div class="kpi glass"><span>'+icon('arrow-down-left')+'سندات القبض</span><b style="color:var(--mint)">'+SAR(sum('q'))+'</b><small>'+cnt('q')+' سند</small></div><div class="kpi glass"><span>'+icon('arrow-up-right')+'سندات الصرف</span><b style="color:var(--coral)">'+SAR(sum('s'))+'</b><small>'+cnt('s')+' سند</small></div><div class="kpi glass"><span>'+icon('scale')+'الفرق</span><b>'+SAR(r2(sum('q')-sum('s')))+'</b><small>'+flabel(f)+'</small></div></div>'+
  '<section class="card glass"><h2>'+icon('file-text')+'السندات<small><button type="button" class="btn" id="vnew" style="min-height:40px;padding:6px 16px;display:inline-flex;align-items:center;gap:6px">'+icon('plus')+' سند جديد</button></small></h2><div class="vfil"><input class="in" id="vcq" placeholder="ابحث برقم السند أو الاسم أو الجوال أو الوصف" value="'+esc(vcF.q)+'"><div class="seg" id="vck">'+[['','الكل'],['q','قبض'],['s','صرف']].map(([k,t])=>'<button type="button" data-k="'+k+'" class="'+(vcF.k===k?'on':'')+'">'+t+'</button>').join('')+'</div></div>'+
- (L.length?'<div class="scroll vtbl"><table class="tbl"><thead><tr><th>رقم السند</th><th>النوع</th><th>التاريخ</th><th>الاسم</th><th>وذلك عن</th><th>الدفع</th><th class="num">المبلغ</th><th></th></tr></thead><tbody>'+L.map(v=>'<tr><td><b dir="ltr">'+esc(v.no)+'</b></td><td><span class="tag '+(v.k==='q'?'ok':'bad')+'">'+(v.k==='q'?'قبض':'صرف')+'</span></td><td>'+fd(v.t)+'</td><td><b>'+esc(v.name||'—')+'</b>'+(v.phone&&v.phone.trim()?'<small style="display:block;color:var(--mute)" dir="ltr">'+esc(PH(v.phone))+'</small>':'')+'</td><td>'+esc(v.why)+'</td><td>'+esc(v.pay)+'</td><td class="num"><b style="color:'+(v.k==='q'?'var(--mint)':'var(--coral)')+'">'+(v.k==='q'?'+':'−')+N(v.amt)+'</b></td><td style="white-space:nowrap">'+vcBtn(v.key).replace('>سند<','>عرض<')+(canMgr()?' <button type="button" class="mini del" data-vdel="'+esc(v.id)+'">حذف</button>':'')+'</td></tr>').join('')+'</tbody></table></div>'+
+ (L.length?'<div class="scroll vtbl"><table class="tbl"><thead><tr><th>رقم السند</th><th>النوع</th><th>التاريخ</th><th>الاسم</th><th>وذلك عن</th><th>الدفع</th><th class="num">المبلغ</th><th></th></tr></thead><tbody>'+L.map(v=>'<tr><td><b dir="ltr">'+esc(v.no)+'</b></td><td><span class="tag '+(v.k==='q'?'ok':'bad')+'">'+(v.k==='q'?'قبض':'صرف')+'</span></td><td>'+fd(v.t)+'</td><td><b>'+esc(v.name||'—')+'</b>'+(v.phone&&v.phone.trim()?'<small style="display:block;color:var(--mute)" dir="ltr">'+esc(PH(v.phone))+'</small>':'')+'</td><td>'+esc(v.why)+'</td><td>'+esc(v.pay)+'</td><td class="num"><b style="color:'+(v.k==='q'?'var(--mint)':'var(--coral)')+'">'+(v.k==='q'?'+':'−')+N(v.amt)+'</b></td><td style="white-space:nowrap">'+vcBtn(v.key).replace('>سند<','>عرض السند<')+(canMgr()?' <button type="button" class="mini del" data-vdel="'+esc(v.id)+'">حذف</button>':'')+'</td></tr>').join('')+'</tbody></table></div>'+
  '<div class="vcards">'+L.map(v=>'<button type="button" class="vcard" data-vc="'+esc(v.key)+'"><div><b dir="ltr">'+esc(v.no)+'</b><span class="tag '+(v.k==='q'?'ok':'bad')+'">'+(v.k==='q'?'قبض':'صرف')+'</span><b class="va" style="color:'+(v.k==='q'?'var(--mint)':'var(--coral)')+'">'+(v.k==='q'?'+':'−')+N(v.amt)+'</b></div><div><b>'+esc(v.name||'—')+'</b> · '+esc(v.why)+'</div><small>'+fd(v.t)+' · '+esc(v.pay)+'</small></button>').join('')+'</div>':'<div class="empty">ما فيه سندات'+(qs||vcF.k?' بهالبحث':' في هالفترة')+' — اضغط «سند جديد»</div>')+
  '<p class="sample" style="margin-top:10px">السندات يدوية: اضغط «سند جديد»، اختر مورد أو موظف أو أخرى، وتطلع لك عملياته السابقة تختار منها أو تكتب بيدك. السند ورقة تطبعها، وما يغيّر الصندوق لأن الفلوس محسوبة من العملية نفسها. العملاء لهم فواتيرهم.</p></section>'};
 H.vouch=()=>{const q=$('#vcq');if(q){q.oninput=()=>{vcF.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{render();const n=$('#vcq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)}}document.querySelectorAll('#vck button').forEach(b=>b.onclick=()=>{vcF.k=b.dataset.k;render()});const nb=$('#vnew');if(nb)nb.onclick=()=>vNew();
