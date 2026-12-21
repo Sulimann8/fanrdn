@@ -895,7 +895,7 @@ H.pdan=()=>{document.querySelectorAll('#pdac [data-c]').forEach(b=>b.onclick=()=
 // ===== الموردين: تسجّل المورد مرة وتختاره من القائمة في الاستلام والمشتريات والسندات
 const supNames=()=>(S.su||[]).map(x=>x.n).filter(Boolean),supIn=(id,v)=>'<input class="in" id="'+id+'" placeholder="اختر من تحت أو اكتب مورد جديد" value="'+esc(v||'')+'" autocomplete="off"><div class="supc" data-for="'+id+'">'+supNames().map(n=>'<button type="button" class="chip'+(n===v?' on':'')+'" data-supv="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>';
 /* البحث الزجاجي السائل */
-const LGN={cuq:()=>cAll().length,tbq:()=>window.__lgN|0,tbq2:()=>window.__lgN|0,tbq3:()=>window.__lgN|0};
+const LGN={cuq:()=>{const q=cu.q.trim();return q?cAll().filter(x=>x.c.p.includes(q)||x.c.n.includes(q)).length:cAll().length},tbq:()=>window.__lgN|0,tbq2:()=>window.__lgN|0,tbq3:()=>window.__lgN|0};
 const LG=(()=>{let cv,gl,U={},ok=null,act='',bud=0,vel=0,sc=1,scv=0,kick=0,last=0,run=false,P=null,lastN=-1,bd,dot,txt,nT=0;
  const FS=`precision highp float;uniform vec2 R;uniform vec4 BAR,BUD;uniform float K,A,D,G,BR,HS,LS,GS,SA,FA,LW;uniform vec3 CF,HI,LN,GC;
  float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
