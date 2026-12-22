@@ -11,7 +11,7 @@ if(L!=='en'&&L!=='ur')return;
 var UR=L==='ur';
 var H=document.documentElement;if(UR){H.setAttribute('lang','ur');H.classList.add('ur')}else{H.setAttribute('dir','ltr');H.setAttribute('lang','en');H.classList.add('en')}
 var v=(document.currentScript&&document.currentScript.src.split('?')[1])||'';
-document.write(UR?'<script src="ur.js'+(v?'?'+v:'')+'"><\/script>':'<script src="en.js'+(v?'?'+v:'')+'"><\/script><script src="guide.en.js'+(v?'?'+v:'')+'"><\/script>');
+document.write(UR?'<script src="ur.js'+(v?'?'+v:'')+'"><\/script><script src="guide.ur.js'+(v?'?'+v:'')+'"><\/script>':'<script src="en.js'+(v?'?'+v:'')+'"><\/script><script src="guide.en.js'+(v?'?'+v:'')+'"><\/script>');
 var AR=/[\u0600-\u06FF]/,M=null,RX=null,
 SKIP='script,style,textarea,[data-noi18n],.ivdoc,.tf-inv,code,.tmp,#mpv,.tmv',
 LT='\\u0621-\\u064A\\u066E-\\u06D3',
