@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=1797914406"></script>
+<script src="i18n.js?v=1797915289"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a1e">
@@ -1616,7 +1616,7 @@ const jCnt=k=>{const M={};(S.stkc||[]).filter(c=>c.s===k.id).forEach(c=>{M[c.k]=
 function jView(){if(!jCan())return noPerm('ما عندك صلاحية الجرد');const k=jOpen();
  if(!k){if(!canMgr()&&!CAN('inv_cnt'))return '';const last=(S.stk||[]).filter(x=>x.st==='done').sort((a,b)=>String(b.done).localeCompare(String(a.done)))[0];
   return '<section class="card glass"><h2>'+icon('clipboard-check')+'جرد جديد</h2><p class="sample" style="margin:0 0 10px">وش تبي تعدّ؟</p><div class="jopts">'+[['t','الثياب الجاهزة','كل المقاسات صيفي وشتوي'],['p','المنتجات','شماغ، عقال، وغيرها'],['f','الأقمشة','بالمتر أو الياردة']].map(([c,t,d])=>'<label class="jopt"><input type="checkbox" data-jsc="'+c+'" checked><span><b>'+t+'</b><small>'+d+'</small></span></label>').join('')+'</div>'+
-   '<label class="jopt"><input type="checkbox" id="jblind" checked><span><b>عدّ أعمى</b><small>اللي يعدّ ما يشوف الرقم اللي بالنظام ولا الفرق. الفروقات يشوفها المدير في المراجعة.</small></span></label>'+
+   '<p class="sample" style="margin:4px 0 0">'+icon('eye-off')+' العدّ أعمى دايم: اللي يعدّ ما يشوف الرقم اللي بالنظام ولا الفرق. الفروقات تطلع للمدير في المراجعة بس.</p>'+
    '<button type="button" class="btn" id="jstart" style="margin-top:12px">'+icon('play')+' ابدأ الجرد</button>'+(last?'<p class="sample" style="margin:12px 0 0">آخر جرد: '+fd(last.done)+' — ناقص '+N((last.sum||{}).mq||0)+' ('+SAR((last.sum||{}).mv||0)+')</p>':'')+'</section>'}
  const I=jItems(k),M=jCnt(k),blind=k.blind&&!canMgr()?true:k.blind,showSys=!blind,done=I.filter(x=>M[x.k]).length,mgr=canMgr();
  if(jd.scr==='rev'&&mgr)return jReview(k,I,M);
@@ -1641,7 +1641,7 @@ function jSet(k,key,v){const c=(S.stkc||[]).find(x=>x.s===k.id&&x.k===key),rec=o
  if(c)Object.assign(c,rec);else{S.stkc=S.stkc||[];S.stkc.push(Object.assign({id:'c'+Date.now()},rec))}}
 function jDel(k,key){const i=(S.stkc||[]).findIndex(x=>x.s===k.id&&x.k===key);if(i<0)return;S.stkc.splice(i,1);if(LIVE)fbw(db.collection('stkcounts').doc(jSan(k.id+'__'+key)).delete()).catch(()=>{})}
 function jH(){const k=jOpen();
- const st=$('#jstart');if(st)st.onclick=()=>{const sc={};document.querySelectorAll('[data-jsc]').forEach(c=>{if(c.checked)sc[c.dataset.jsc]=1});if(!Object.keys(sc).length)return toast('اختر شي تعدّه','warn');const rec=own({t:stamp(),st:'open',sc,blind:$('#jblind').checked,by:me&&me.n||(canMgr()?'المدير':'الموظف')});st.disabled=true;
+ const st=$('#jstart');if(st)st.onclick=()=>{const sc={};document.querySelectorAll('[data-jsc]').forEach(c=>{if(c.checked)sc[c.dataset.jsc]=1});if(!Object.keys(sc).length)return toast('اختر شي تعدّه','warn');const rec=own({t:stamp(),st:'open',sc,blind:true,by:me&&me.n||(canMgr()?'المدير':'الموظف')});st.disabled=true;
   const done=()=>{jd={tab:'t',L:'',q:'',scr:''};toast('✅ بدأ الجرد');render()};if(LIVE){fbw(db.collection('stocktakes').add(rec)).then(done).catch(()=>{toast(FAILMSG,'bad');st.disabled=false});return}rec.id='k'+Date.now();S.stk=S.stk||[];S.stk.push(rec);done()};
  if(!k)return;
  document.querySelectorAll('#jtabs [data-jt]').forEach(b=>b.onclick=()=>{jd.tab=b.dataset.jt;jd.q='';render()});
