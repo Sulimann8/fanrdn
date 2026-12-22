@@ -95,6 +95,22 @@ button,input,select{font:inherit;color:inherit}
 :root[data-skin=min] .logo{border-radius:9px!important;background:var(--gold)!important;color:light-dark(#fff,#09090b)!important}:root[data-skin=min] .hlogo{background:var(--gold)!important;color:light-dark(#fff,#09090b)!important;border-radius:9px!important}:root[data-skin=min] .pinb{display:none}
 @media (min-width:821px){:root[data-skin=min] .app{display:block!important;padding:0!important;padding-inline-start:64px!important;transition:padding .18s}:root[data-skin=min] .app.pin{padding-inline-start:236px!important}:root[data-skin=min] .side{position:fixed!important;top:0!important;inset-inline-start:0;z-index:60;width:64px;height:100vh!important;border-radius:0!important;border:0!important;border-inline-end:1px solid var(--edge)!important;padding:12px 10px!important;overflow-x:hidden!important;overflow-y:auto;transition:width .18s,box-shadow .18s;box-shadow:none!important}:root[data-skin=min] .side:hover,:root[data-skin=min] .app.pin .side{width:236px}:root[data-skin=min] .side:hover{box-shadow:0 10px 40px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.6))!important}:root[data-skin=min] .app.pin .side:hover{box-shadow:none!important}:root[data-skin=min] .side .brand{padding:2px 2px 12px!important;gap:10px;position:relative;min-height:46px;border-bottom:1px solid var(--line)!important}:root[data-skin=min] .side .logo{width:40px!important;height:40px!important;flex:none;font-size:16px!important}:root[data-skin=min] .side .bt,:root[data-skin=min] .side .foot{opacity:0;transition:opacity .12s;white-space:nowrap;pointer-events:none}:root[data-skin=min] .side:hover .bt,:root[data-skin=min] .app.pin .side .bt,:root[data-skin=min] .side:hover .foot,:root[data-skin=min] .app.pin .side .foot{opacity:1;pointer-events:auto}:root[data-skin=min] .pinb{display:grid;place-items:center;position:absolute;inset-inline-end:0;top:6px;width:30px;height:30px;border-radius:8px;border:1px solid var(--edge);background:var(--glass);color:var(--mute);cursor:pointer;opacity:0;transition:opacity .12s}:root[data-skin=min] .pinb svg{width:16px;height:16px}:root[data-skin=min] .side:hover .pinb,:root[data-skin=min] .app.pin .pinb{opacity:1}:root[data-skin=min] .pinb:hover{color:var(--ink);background:var(--goldbg)}:root[data-skin=min] .nav a{white-space:nowrap;overflow:hidden;border-radius:9px!important;min-height:40px;padding:8px 10px!important;gap:12px!important}:root[data-skin=min] .nav a svg{flex:none;width:19px!important;height:19px!important}:root[data-skin=min] .nav a.on{background:var(--goldbg)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}:root[data-skin=min] .app:not(.pin) .side .nav a .n{position:absolute;inset-inline-start:22px;top:3px;margin:0;font-size:9.5px;line-height:14px;min-width:14px;text-align:center;padding:0 3px;background:var(--coral);color:#fff}:root[data-skin=min] .app.pin .side .nav a .n{position:static;margin:0;margin-inline-start:6px;font-size:11px;line-height:18px;min-width:18px;text-align:center;padding:0 6px;border-radius:99px;background:var(--coral);color:#fff}:root[data-skin=min] main{padding:10px 26px 26px!important}
 }
+
+/* ترتيب أبعاد الجوال */
+@media (max-width:820px){
+ main{overflow-x:clip}#view{min-width:0}
+ .kpi b{line-height:1.15;display:block;max-width:100%;overflow:hidden}
+ .top.glass{padding:4px 0 10px!important;margin-bottom:10px!important;gap:2px 12px!important}
+ .top .hlogo{width:48px!important;height:48px!important;font-size:20px}
+ .top h1{font-size:22px!important;line-height:1.2}
+ .top .when{font-size:12.5px!important}.top .when b{font-size:13px!important}
+ .top .tools{margin-top:10px!important;gap:5px!important;flex-wrap:nowrap!important;align-items:center}
+ .top .role{flex:1 1 auto!important;min-width:110px!important;height:38px;padding:3px!important}
+ .top .role button{padding:0 8px!important;font-size:13px!important;min-height:0!important;height:100%}
+ .top .thm{width:36px!important;height:36px!important;min-width:36px;flex:none;border-radius:11px!important}
+ .top .thm svg{width:17px;height:17px}
+ #view>section.card:first-child,#view>.card:first-child{margin-top:0}
+}
 </style>
 <style>
 /* فقاعة الشريط السفلي (الجوال) */
@@ -1619,7 +1635,8 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.se
 addEventListener('resize',()=>wpAll(false));
 function fxCount(el){const t=el.textContent,m=t.match(/-?[\d][\d,]*(\.\d+)?/);if(!m)return;const to=parseFloat(m[0].replace(/,/g,'')),dec=(m[1]||'').length-1;if(!isFinite(to)||Math.abs(to)<2)return;const pre=t.slice(0,m.index),post=t.slice(m.index+m[0].length),t0=performance.now(),ms=900;
  const f=n=>{if(!el.isConnected)return;const k=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-k,3),v=to*e;el.textContent=pre+(dec>0?v.toFixed(dec):Math.round(v)).toLocaleString('en',dec>0?{minimumFractionDigits:dec,maximumFractionDigits:dec}:{})+post;if(k<1)requestAnimationFrame(f);else el.textContent=t};requestAnimationFrame(f)}
-function fxAfter(){const nv=view!==fxV;fxV=view;if(nv)[...WPM.keys()].forEach(k=>{if(k!=='nav'&&k!=='role')WPM.delete(k)});wpAll(true);if(!nv||!fxOK())return;const V_=document.getElementById('view');if(!V_)return;
+function kpiFit(){if(innerWidth>820)return;document.querySelectorAll('#view .kpi b').forEach(b=>{b.style.removeProperty('font-size');b.style.whiteSpace='nowrap';let f=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>b.clientWidth+1&&f>15&&n<20){f-=1.5;b.style.setProperty('font-size',f+'px','important');n++}})}
+function fxAfter(){try{kpiFit()}catch(e){}const nv=view!==fxV;fxV=view;if(nv)[...WPM.keys()].forEach(k=>{if(k!=='nav'&&k!=='role')WPM.delete(k)});wpAll(true);if(!nv||!fxOK())return;const V_=document.getElementById('view');if(!V_)return;
  if(fxFirst){fxFirst=false;const m=document.querySelector('main')||V_;m.classList.remove('fxin');m.offsetWidth;m.classList.add('fxin')}
  const tt=document.getElementById('title');if(tt){tt.classList.remove('fxt');tt.offsetWidth;tt.classList.add('fxt')}
  [...V_.children].slice(0,14).forEach((c,i)=>{c.style.animationDelay=(i*.06)+'s';c.classList.remove('fxc');c.offsetWidth;c.classList.add('fxc')});
