@@ -751,7 +751,11 @@ let skin='min';try{const v=localStorage.getItem('fr-skin');if(v==='liquid'||v===
 let role='emp',view='sale',theme='light';
 try{theme=localStorage.getItem('fr-theme')==='dark'?'dark':'light'}catch(e){}
 const applyTheme=()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('fr-theme',theme)}catch(e){}};applyTheme();
-let fsz=0;try{fsz=Math.min(2,Math.max(0,+localStorage.getItem('fr-fs')||0))}catch(e){}const FSZ=[1,1.14,1.28],FSN=['عادي','كبير','أكبر'],zf=()=>FSZ[fsz]||1,applyFs=()=>{document.documentElement.dataset.fs=fsz;document.documentElement.style.zoom=fsz?FSZ[fsz]:'';try{localStorage.setItem('fr-fs',fsz)}catch(e){}};applyFs();
+let fsz=0;try{fsz=Math.min(2,Math.max(0,+localStorage.getItem('fr-fs')||0))}catch(e){}const FSD=[0,2,4],FSN=['عادي','كبير','أكبر'],zf=()=>1,_fsR=[],_fsS=new WeakSet();
+// يكبّر الخط بس (مو الصناديق): يزيد كل font-size بالبكسل في ملفات التنسيق والعناصر
+function fsScan(){const walk=rs=>{for(const r of rs){if(r.style&&r.style.fontSize){const m=/^([\d.]+)px$/.exec(r.style.fontSize.trim());if(m)_fsR.push([r,+m[1],r.style.getPropertyPriority('font-size')])}else if(r.cssRules)walk(r.cssRules)}};for(const sh of document.styleSheets){if(_fsS.has(sh))continue;let rs;try{rs=sh.cssRules}catch(e){continue}_fsS.add(sh);walk(rs)}}
+function fsInline(root){const d=FSD[fsz]||0;(root||document).querySelectorAll('[style*="font-size"]').forEach(el=>{if(el.dataset.fs0===undefined){const m=/^([\d.]+)px$/.exec((el.style.fontSize||'').trim());el.dataset.fs0=m?m[1]:'x'}const o=el.dataset.fs0;if(o!=='x')el.style.fontSize=(+o+d)+'px'})}
+const applyFs=()=>{const d=FSD[fsz]||0;document.documentElement.dataset.fs=fsz;document.documentElement.style.zoom='';fsScan();_fsR.forEach(([r,px,pr])=>{try{r.style.setProperty('font-size',(px+d)+'px',pr)}catch(e){}});try{fsInline()}catch(e){}try{localStorage.setItem('fr-fs',fsz)}catch(e){}};applyFs();addEventListener('load',()=>{if(fsz)applyFs()});
 const setFs=v=>{fsz=v;applyFs();render()};
 const toggleTheme=()=>{theme=theme==='dark'?'light':'dark';applyTheme();render()};
 
@@ -1923,7 +1927,7 @@ function kpiFit(){if(innerWidth>820)return;document.querySelectorAll('#view .kpi
  const rel=()=>{const b=pb;pb=null;if(!b)return;if(b._pa){b._pa.cancel();b._pa=null}try{b.animate([{scale:'.97'},{scale:'1'}],{duration:180,easing:PE})}catch(e){}};
  addEventListener('pointerdown',e=>{if(e.button>0||RM.matches)return;const b=e.target.closest&&e.target.closest(Q);if(!b||b.disabled||b.matches(X)||b.closest('.dpo canvas'))return;pb=b;try{b._pa=b.animate([{scale:'1'},{scale:'.97'}],{duration:110,easing:PE,fill:'forwards'})}catch(err){}},{passive:true,capture:true});
  ['pointerup','pointercancel','dragstart'].forEach(t=>addEventListener(t,rel,{passive:true,capture:true}));addEventListener('pointerout',e=>{if(pb&&e.target===pb&&!pb.contains(e.relatedTarget))rel()},{passive:true,capture:true})}
-function fxAfter(){try{kpiFit()}catch(e){}const nv=view!==fxV;fxV=view;if(nv)[...WPM.keys()].forEach(k=>{if(k!=='nav'&&k!=='role')WPM.delete(k)});wpAll(true);if(!nv||!fxOK())return;const V_=document.getElementById('view');if(!V_)return;
+function fxAfter(){if(fsz){try{fsScan();const d=FSD[fsz];_fsR.forEach(([r,px,pr])=>{if(r.style.fontSize!==(px+d)+'px')r.style.setProperty('font-size',(px+d)+'px',pr)});fsInline()}catch(e){}}try{kpiFit()}catch(e){}const nv=view!==fxV;fxV=view;if(nv)[...WPM.keys()].forEach(k=>{if(k!=='nav'&&k!=='role')WPM.delete(k)});wpAll(true);if(!nv||!fxOK())return;const V_=document.getElementById('view');if(!V_)return;
  if(fxFirst){fxFirst=false;const m=document.querySelector('main')||V_;m.classList.remove('fxin');m.offsetWidth;m.classList.add('fxin')}
  
  
@@ -2916,7 +2920,7 @@ function wipeDlg(){dlg('<h2 style="color:var(--coral)">'+icon('alert-octagon')+'
 // ===== تعديل وحذف الطلبات (المدير)
 let ed=null;const FAILMSG='ما انحفظ — تأكد من الإنترنت';
 function closeDlg(){const d=$('#dlg');if(d)d.remove();ed=null}
-function dlg(h){const d=$('#dlg');if(d)d.remove();document.body.insertAdjacentHTML('beforeend','<div id="dlg"><div class="card glass dbox">'+h+'</div></div>');$('#dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};const c=$('#ec');if(c)c.onclick=closeDlg}
+function dlg(h){const d=$('#dlg');if(d)d.remove();document.body.insertAdjacentHTML('beforeend','<div id="dlg"><div class="card glass dbox">'+h+'</div></div>');$('#dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};const c=$('#ec');if(c)c.onclick=closeDlg;if(fsz)try{fsInline($('#dlg'))}catch(e){}}
 function edAvail(ty,sz){const o=ordBy(ed.no);let l=stock(ty,sz).left;if(o&&o.ty===ty&&o.sz===sz)l+=o.q;return l}
 function editOrder(no){const o=ordBy(no);if(!o)return;const c=cust(o.c);ed={no,p:c.p,n:c.n,ty:o.ty,sz:o.sz,q:o.q,pay:o.pay};drawEd()}
 function edCheck(){const mn=Math.max(1,retOf(ed.no)),av=edAvail(ed.ty,ed.sz);if(!/^05\d{8}$/.test(ed.p))return'رقم الجوال لازم 10 أرقام ويبدأ بـ 05';if(!ed.n.trim())return'اكتب اسم العميل';if(!ed.sz)return'اختر المقاس';if(ed.q<mn)return'الكمية ما تقل عن '+mn+' (رجع منها '+retOf(ed.no)+')';if(ed.q>av)return'المتوفر من هذا المقاس '+Math.max(0,av)+' بس';return''}
