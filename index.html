@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=1797962629"></script>
+<script src="i18n.js?v=1797963991"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a1e">
@@ -605,7 +605,7 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 <link rel="stylesheet" href="tf.css?v=1797918938">
 <script src="tf.js?v=1797918938"></script>
 <script src="dp.js?v=1797918938"></script>
-<script src="guide.js?v=1797918938"></script>
+<script src="guide.js?v=1797963991"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
 <script>
 {
@@ -1745,6 +1745,7 @@ H.mlock=()=>{if(!canMgr())return;const L=LK(),M=lkMonths();
  document.querySelectorAll('[data-lku]').forEach(b=>b.onclick=()=>{const m=b.dataset.lku;dlg('<h2>'+icon('lock-open')+'فتح '+mName(m)+'؟</h2><p style="margin:0 0 14px">يقدرون اللي عندهم صلاحية يعدّلون ويحذفون فيه. ينكتب الفتح في سجل التعديلات.<br>لا تنسى تقفله بعد ما تخلص.</p><div class="row2"><button class="btn" id="lky">'+icon('lock-open')+' فتح</button><button class="btn ghost" id="ec">رجوع</button></div>');if(window.lucide)lucide.createIcons();$('#lky').onclick=()=>{closeDlg();const nm=Object.assign({},L.m),nu=Object.assign({},L.un);delete nm[m];nu[m]={t:stamp(),by:lkByMe()};lkSave({auto:L.auto,m:nm,un:nu},'🔓 انفتح '+mName(m),'unlock','فتح '+mName(m))}})};
 // صفحة سجل التعديلات
 let auF={a:'all',u:'',m:''};
+const AUK={amt:'المبلغ',total:'الإجمالي',t:'الوقت',date:'التاريخ',cat:'البند',q:'الكمية',sz:'المقاس',ty:'النوع',pr:'السعر',ds:'الخصم',pay:'طريقة الدفع',cost:'التكلفة',lines:'البنود',sub:'قبل الضريبة',vat:'الضريبة',items:'الثياب',pays:'الدفعات',st:'الحالة',net:'الصافي',base:'الراتب',cm:'العمولة',bon:'المكافأة',ded:'الخصم',adv:'السلفة',advs:'السلف',m:'الشهر',n:'الاسم',p:'الجوال',note:'ملاحظة',rets:'المرتجعات',k:'النوع',f:'القماش',c:'التكلفة',ref:'المرجع',no:'الرقم',tax:'فيه ضريبة',rate:'نسبة الضريبة',from:'من فرع',to:'إلى فرع',cond:'الحالة',op:'العملية',a:'المبلغ',sup:'المورد',vendor:'المورد',done:'تاريخ الاعتماد',sum:'الملخص',o:'رقم الطلب',dd:'فرق السعر',dp:'دفع الفرق'},auK=k=>AUK[k]||k;
 const AUA={del:['حذف','trash-2','d'],edit:['تعديل','pencil','e'],lock:['قفل','lock','u'],unlock:['فتح','lock-open','u'],auto:['قفل تلقائي','timer','u']};
 const auList=()=>(FB.audit||[]).slice().sort((a,b)=>String(b.t).localeCompare(String(a.t)));
 V.audit=()=>{const A=auList(),us=[...new Set(A.map(x=>x.un).filter(Boolean))],ms=[...new Set(A.map(x=>ymOf(x.t)).filter(Boolean))];
@@ -1752,11 +1753,11 @@ V.audit=()=>{const A=auList(),us=[...new Set(A.map(x=>x.un).filter(Boolean))],ms
  return '<section class="card glass"><h2>'+icon('history')+'سجل التعديلات والحذف<small>'+L.length+'</small></h2><p class="sample" style="margin:0 0 12px">كل حذف وتعديل على الفواتير والطلبات والمصاريف والمخزون ينكتب هنا لحاله، وما أحد يقدر يمسحه.</p>'+
   '<div class="seg wrap" id="auseg">'+[['all','الكل'],['del','حذف'],['edit','تعديل'],['lk','قفل وفتح']].map(([k,t])=>'<button type="button" data-aua="'+k+'" class="'+(auF.a===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+
   '<div class="row2" style="margin-top:8px"><select class="in" id="auu"><option value="">كل الموظفين</option>'+us.map(u=>'<option'+(auF.u===u?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select><select class="in" id="aum"><option value="">كل الشهور</option>'+ms.map(m=>'<option value="'+m+'"'+(auF.m===m?' selected':'')+'>'+mName(m)+'</option>').join('')+'</select></div>'+
-  (L.length?'<div class="aul">'+L.slice(0,300).map((x,i)=>{const a=AUA[x.act]||['','circle','e'];return '<div class="aur"><span class="auic '+a[2]+'">'+icon(a[1])+'</span><div class="aum"><b>'+a[0]+(x.ttl?' — '+esc(x.ttl):'')+'</b>'+(x.ch&&x.ch.length&&x.act==='edit'?'<div class="auch">'+x.ch.slice(0,4).map(([k,o,n])=>'<span>'+esc(k)+': <s>'+esc(String(o).slice(0,40))+'</s> ← <i>'+esc(String(n).slice(0,40))+'</i></span>').join(' · ')+'</div>':'')+'<small>'+esc(x.un||'—')+' · '+fd(x.t)+' '+ft(x.t)+'</small></div>'+(x.old||(x.ch&&x.ch.length)?'<button type="button" class="btn ghost" data-aud="'+esc(x.id)+'">التفاصيل</button>':'<span></span>')+'</div>'}).join('')+'</div>':'<div class="empty">'+icon('history')+'<br>ما فيه شي للحين. السجل يبدأ من الحين.</div>')+'</section>'};
+  (L.length?'<div class="aul">'+L.slice(0,300).map((x,i)=>{const a=AUA[x.act]||['','circle','e'];return '<div class="aur"><span class="auic '+a[2]+'">'+icon(a[1])+'</span><div class="aum"><b>'+a[0]+(x.ttl?' — '+esc(x.ttl):'')+'</b>'+(x.ch&&x.ch.length&&x.act==='edit'?'<div class="auch">'+x.ch.slice(0,4).map(([k,o,n])=>'<span>'+esc(auK(k))+': <s>'+esc(String(o).slice(0,40))+'</s> ← <i>'+esc(String(n).slice(0,40))+'</i></span>').join(' · ')+'</div>':'')+'<small>'+esc(x.un||'—')+' · '+fd(x.t)+' '+ft(x.t)+'</small></div>'+(x.old||(x.ch&&x.ch.length)?'<button type="button" class="btn ghost" data-aud="'+esc(x.id)+'">التفاصيل</button>':'<span></span>')+'</div>'}).join('')+'</div>':'<div class="empty">'+icon('history')+'<br>ما فيه شي للحين. السجل يبدأ من الحين.</div>')+'</section>'};
 H.audit=()=>{document.querySelectorAll('[data-aua]').forEach(b=>b.onclick=()=>{auF.a=b.dataset.aua;render()});const u=$('#auu');if(u)u.onchange=()=>{auF.u=u.value;render()};const m=$('#aum');if(m)m.onchange=()=>{auF.m=m.value;render()};
  document.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{const x=(FB.audit||[]).find(y=>y.id===b.dataset.aud);if(!x)return;let o={};try{o=x.old?JSON.parse(x.old):{}}catch(e){}const a=AUA[x.act]||[''];
-  const rows=Object.entries(o).filter(([k,v])=>!['log','u','br','id'].includes(k)&&v!==''&&v!=null).slice(0,40).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(typeof v==='object'?JSON.stringify(v).slice(0,200):String(v))+'</td></tr>').join('');
-  dlg('<h2>'+icon('history')+a[0]+(x.ttl?' — '+esc(x.ttl):'')+'</h2><p class="sample" style="margin:0 0 10px">'+esc(x.un||'—')+' · '+fd(x.t)+' '+ft(x.t)+'</p>'+(x.ch&&x.ch.length?'<h3 style="margin:6px 0">اللي تغيّر</h3><div class="scroll"><table class="tbl"><thead><tr><th>الخانة</th><th>قبل</th><th>بعد</th></tr></thead><tbody>'+x.ch.map(([k,a1,b1])=>'<tr><td>'+esc(k)+'</td><td>'+esc(String(a1))+'</td><td>'+esc(String(b1))+'</td></tr>').join('')+'</tbody></table></div>':'')+(rows?'<h3 style="margin:12px 0 6px">'+(x.act==='del'?'اللي انحذف':'قبل التعديل')+'</h3><div class="scroll"><table class="tbl"><tbody>'+rows+'</tbody></table></div>':'')+'<button type="button" class="btn ghost" id="ec" style="width:100%;margin-top:10px">رجوع</button>');if(window.lucide)lucide.createIcons()})};
+  const rows=Object.entries(o).filter(([k,v])=>!['log','u','br','id'].includes(k)&&v!==''&&v!=null).slice(0,40).map(([k,v])=>'<tr><td>'+esc(auK(k))+'</td><td>'+esc(typeof v==='object'?JSON.stringify(v).slice(0,200):String(v))+'</td></tr>').join('');
+  dlg('<h2>'+icon('history')+a[0]+(x.ttl?' — '+esc(x.ttl):'')+'</h2><p class="sample" style="margin:0 0 10px">'+esc(x.un||'—')+' · '+fd(x.t)+' '+ft(x.t)+'</p>'+(x.ch&&x.ch.length?'<h3 style="margin:6px 0">اللي تغيّر</h3><div class="scroll"><table class="tbl"><thead><tr><th>الخانة</th><th>قبل</th><th>بعد</th></tr></thead><tbody>'+x.ch.map(([k,a1,b1])=>'<tr><td>'+esc(auK(k))+'</td><td>'+esc(String(a1))+'</td><td>'+esc(String(b1))+'</td></tr>').join('')+'</tbody></table></div>':'')+(rows?'<h3 style="margin:12px 0 6px">'+(x.act==='del'?'اللي انحذف':'قبل التعديل')+'</h3><div class="scroll"><table class="tbl"><tbody>'+rows+'</tbody></table></div>':'')+'<button type="button" class="btn ghost" id="ec" style="width:100%;margin-top:10px">رجوع</button>');if(window.lucide)lucide.createIcons()})};
 function rcDlg(){const draw=()=>{dlg('<h2>'+icon('truck')+'استلام شحنة ثياب جاهزة</h2>'+rcForm()+'<button type="button" class="btn ghost" id="ec" style="width:100%;margin-top:8px">رجوع</button>');$('#dlg .dbox').classList.add('wide');if(window.lucide)lucide.createIcons();rcFormH(draw,closeDlg)};draw()}
 // سجل الاستلام للأقمشة والمنتجات
 function rhDlg(g){const F=A_(),mgr=canMgr(),sc=g==='f'?mgr:pdCan('p_cost'),
