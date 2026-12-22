@@ -214,3 +214,15 @@
 .tf-edb{background:rgba(106,75,176,.12);color:light-dark(#4a3290,#cdbcff);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;line-height:1.6}
 
 .tf-mlb{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--goldbg,rgba(168,116,42,.12));font-size:14px}.tf-mlb small{color:var(--mute)}
+/* وضوح الخطوة والخانة الحالية */
+.tf-steps button{font-size:15px}
+.tf-steps b{width:24px;height:24px;font-size:14px}
+.tf-steps span{font-size:15px}
+.tf-steps button.on{background:var(--ink)!important;color:light-dark(#fff,#09090b)!important;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tf-steps button.on b{background:transparent!important;color:inherit!important;width:auto;font-size:15px;font-weight:800}
+.tf-tabs button{font-size:15px}
+.tf-tabs button small{font-size:13px}
+.tf-fld.on{border:2px solid var(--ink);padding:6px 11px 4px;background:var(--glass2);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 16%,transparent)}
+.tf-fld.on label{color:var(--ink);font-weight:700}
+@media (max-width:600px){.tf-steps span{font-size:13.5px}.tf-steps button{gap:4px}}
+.tf-fld label{font-size:16px}.tf-fld label .b{font-size:14px}
