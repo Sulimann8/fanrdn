@@ -606,7 +606,7 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 <nav class="mob glass" id="mob"></nav>
 <div class="toast" id="toast"></div>
 <link rel="stylesheet" href="tf.css?v=1797918938">
-<script src="tf.js?v=1797918938"></script>
+<script src="tf.js?v=1797984955"></script>
 <script src="dp.js?v=1797918938"></script>
 <script src="guide.js?v=1797980442"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
@@ -753,9 +753,9 @@ try{theme=localStorage.getItem('fr-theme')==='dark'?'dark':'light'}catch(e){}
 const applyTheme=()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('fr-theme',theme)}catch(e){}};applyTheme();
 let fsz=0;try{fsz=Math.min(2,Math.max(0,+localStorage.getItem('fr-fs')||0))}catch(e){}const FSD=[0,2,4],FSN=['عادي','كبير','أكبر'],zf=()=>1,_fsR=[],_fsS=new WeakSet();
 // يكبّر الخط بس (مو الصناديق): يزيد كل font-size بالبكسل في ملفات التنسيق والعناصر
-function fsScan(){const walk=rs=>{for(const r of rs){if(r.style&&r.style.fontSize){const m=/^([\d.]+)px$/.exec(r.style.fontSize.trim());if(m)_fsR.push([r,+m[1],r.style.getPropertyPriority('font-size')])}else if(r.cssRules)walk(r.cssRules)}};for(const sh of document.styleSheets){if(_fsS.has(sh))continue;let rs;try{rs=sh.cssRules}catch(e){continue}_fsS.add(sh);walk(rs)}}
-function fsInline(root){const d=FSD[fsz]||0;(root||document).querySelectorAll('[style*="font-size"]').forEach(el=>{if(el.dataset.fs0===undefined){const m=/^([\d.]+)px$/.exec((el.style.fontSize||'').trim());el.dataset.fs0=m?m[1]:'x'}const o=el.dataset.fs0;if(o!=='x')el.style.fontSize=(+o+d)+'px'})}
-const applyFs=()=>{const d=FSD[fsz]||0;document.documentElement.dataset.fs=fsz;document.documentElement.style.zoom='';fsScan();_fsR.forEach(([r,px,pr])=>{try{r.style.setProperty('font-size',(px+d)+'px',pr)}catch(e){}});try{fsInline()}catch(e){}try{localStorage.setItem('fr-fs',fsz)}catch(e){}};applyFs();addEventListener('load',()=>{if(fsz)applyFs()});
+function fsScan(){const walk=rs=>{for(const r of rs){if(r.style&&r.style.fontSize){const m=/^([\d.]+)px$/.exec(r.style.fontSize.trim());if(m&&+m[1]>=9&&+m[1]<=22)_fsR.push([r,+m[1],r.style.getPropertyPriority('font-size')])}else if(r.cssRules)walk(r.cssRules)}};for(const sh of document.styleSheets){if(_fsS.has(sh))continue;let rs;try{rs=sh.cssRules}catch(e){continue}_fsS.add(sh);walk(rs)}}
+function fsInline(root){const d=FSD[fsz]||0;(root||document).querySelectorAll('[style*="font-size"]').forEach(el=>{if(el.dataset.fs0===undefined){const m=/^([\d.]+)px$/.exec((el.style.fontSize||'').trim());el.dataset.fs0=m&&+m[1]>=9&&+m[1]<=22?m[1]:'x'}const o=el.dataset.fs0;if(o!=='x')el.style.fontSize=(+o+d)+'px'})}
+const applyFs=()=>{const d=FSD[fsz]||0;document.documentElement.dataset.fs=fsz;document.documentElement.style.zoom='';fsScan();_fsR.forEach(([r,px,pr])=>{try{r.style.setProperty('font-size',(px+d)+'px',pr)}catch(e){}});try{fsInline()}catch(e){}try{localStorage.setItem('fr-fs',fsz)}catch(e){}};applyFs();addEventListener('load',()=>{if(fsz){applyFs();try{wpAll(false)}catch(e){}}});document.addEventListener('transitionend',e=>{if(fsz&&e.target&&e.target.closest&&e.target.closest('nav.nav')&&/width|inset|padding/.test(e.propertyName||''))try{wpAll(false)}catch(x){}},true);['mouseenter','mouseleave'].forEach(t=>document.addEventListener(t,e=>{if(fsz&&e.target&&e.target.matches&&e.target.matches('nav.nav'))setTimeout(()=>{try{wpAll(false)}catch(x){}},260)},true));
 const setFs=v=>{fsz=v;applyFs();render()};
 const toggleTheme=()=>{theme=theme==='dark'?'light':'dark';applyTheme();render()};
 
