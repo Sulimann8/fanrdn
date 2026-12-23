@@ -75,7 +75,7 @@ const svgR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="
 let st=null;
 function open(o){if(st)close();if(!document.getElementById('dpcss')){const c=document.createElement('style');c.id='dpcss';c.textContent=CSS;document.head.appendChild(c)}
  const L=TX[LG()],rtl=LG()!=='en',th=(document.documentElement.dataset.theme||'dark')==='light'?'light':'dark';
- const T0=new Date();T0.setHours(0,0,0,0);
+ const T0=window.frNow?window.frNow():new Date();T0.setHours(0,0,0,0);
  const S={mode:o.mode||'one',s:pd(o.a),e:pd(o.b||o.a),o,L,T0};if(S.mode!=='range'&&S.s)S.e=new Date(S.s);
  const ref=S.s||T0;S.Y=ref.getFullYear();S.M=ref.getMonth();
  const ov=document.createElement('div');ov.className='dpo';ov.dataset.t=th;ov.setAttribute('translate','no');
