@@ -182,7 +182,7 @@
 .tf-inv.lst .ld{display:flex;gap:8px;border:1px solid #bbb;border-top:0;padding:8px;margin-bottom:6px;flex-wrap:wrap}
 .tf-inv.lst .ld>div{width:112px;border:1px solid #ccc;border-radius:8px;padding:4px;text-align:center;font-size:11px}
 .tf-inv.lst .ld small{display:block;font-weight:700;font-size:11.5px;text-align:right}
-.tf-inv.lst .ld img,.tf-inv.lst .ld svg{height:52px;width:auto;display:block;margin:2px auto}
+.tf-inv.lst .ld img,.tf-inv.lst .ld svg{height:52px;width:auto;max-width:100%;object-fit:contain;display:block;margin:2px auto}.tf-inv.lst .ld img[src*="pocket_hd"]{height:auto;max-height:30px;width:80%;margin:13px auto}.tf-inv .ds img[src*="pocket_hd"]{padding:10px 8px}
 .tf-inv.lst .ld b{display:block;font-size:11px}
 .tf-inv.lst .lf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
 .tf-inv.lst .lbc{display:flex;align-items:center;gap:8px}
