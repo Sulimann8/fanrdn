@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- إعدادات الأمان: المتصفح ما يشغّل كود ولا يتصل إلا بالأماكن هذي. لو ربطنا خدمة واتساب لازم نضيف رابطها في connect-src -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://cdn.jsdelivr.net; frame-src 'self' blob: https://fanrdn01.firebaseapp.com; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script src="i18n.js?v=1798130739"></script>
+<script src="i18n.js?v=1798134632"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a1e">
@@ -219,7 +219,8 @@ main{display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
 .gside .gi.on{background:#3a4a4c;color:#fff;font-weight:600}.gside .gi small{display:block;font-size:11.5px;opacity:.7}
 .gres{font-size:13px;color:var(--mute);margin:10px 4px 6px}
 .gbody{padding:22px 26px!important;min-width:0}
-.gcr{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}.gcr svg{width:15px;height:15px}
+.gcr{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.gcr .gto{margin-inline-start:auto;width:auto;min-height:38px;padding:6px 14px;font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--ink)}.gcr .gto svg{width:16px;height:16px}.gcr svg{width:15px;height:15px}
 .gbody .gt{margin:4px 0 14px!important;font-size:24px!important;display:block}
 .gbx{background:var(--mintbg);border-inline-start:4px solid var(--mint);border-radius:10px;padding:12px 16px;line-height:1.9}
 .gh3{display:flex;align-items:center;gap:7px;color:var(--gold);margin:22px 0 8px;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:6px}.gh3 svg{width:18px;height:18px}
@@ -612,7 +613,7 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 <link rel="stylesheet" href="tf.css?v=1798085366">
 <script src="tf.js?v=1798051122"></script>
 <script src="dp.js?v=1798055053"></script>
-<script src="guide.js?v=1798130739"></script>
+<script src="guide.js?v=1798134632"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js?s=1" integrity="sha384-tTkFttkBclaU1cloKwOi9xk3pbao3VZxTjLNBt8iFABWDBQibbAbWpVmO28zMuxq" crossorigin="anonymous"></script>
 <script>
 {
@@ -3130,9 +3131,17 @@ let gOpenS=null;
 function gListH(){const G=gGroups(),q=gQ.trim();if(q){const L=gAll().filter(it=>gHit(it,q));window.__lgQ.gq=L.length;return L.length?'<div class="gres">'+L.length+(L.length>=3&&L.length<=10?' نتائج':' نتيجة')+'</div>'+L.map(it=>'<a href="javascript:void 0" class="gi'+(it.id===gSel?' on':'')+'" data-gi="'+esc(it.id)+'"><small>'+esc(it.grp)+'</small>'+esc(it.t)+'</a>').join(''):'<div class="empty">ما لقيت شي بهالكلمة — جرّب كلمة ثانية</div>'}
  const cur=(gAll().find(x=>x.id===gSel)||{}).grp,mob=innerWidth<=820;
  return G.map(g=>{const op=gOpenS?gOpenS.has(g.g):g.g===cur;return '<button type="button" class="gh'+(op?' op':'')+'" data-gg="'+esc(g.g)+'" aria-expanded="'+op+'">'+icon(g.ic)+esc(g.g)+'<small>'+g.items.length+'</small>'+icon('chevron-down')+'</button>'+(op?g.items.map(it=>'<a href="javascript:void 0" class="gi'+(it.id===gSel?' on':'')+'" data-gi="'+esc(it.id)+'">'+esc(it.t)+'</a>').join(''):'')}).join('')}
+// زر «انتقل للصفحة»: كل شرح يفتح صفحته (وتبويبها)، وما يطلع إلا إذا الشخص يقدر يفتحها
+const GTO={start:['settings','inv'],period:['dash'],tboard:['tboard'],tnew:['tboard','new'],tstatus:['tboard'],tpay:['tboard'],tmenu:['tboard'],tedit:['tboard'],trework:['tboard'],tcancel:['tboard'],track:['tboard'],tinv:['tboard'],
+ sale:['sale'],returns:['returns'],today:['today'],cust:['cust'],stock:['wh','r'],receive:['wh','r'],transfer:['wh','r'],mdamage:['mdamage'],fabrics:['wh','f'],value:['wh','r'],products:['wh','p'],jard:['wh','j'],
+ dash:['dash'],log:['log'],trep:['trep'],tfab:['tfab'],profit:['profit'],cost:['cost'],costm:['cost'],ana:['analysis'],print:['hrep'],close:['close'],invs:['invs'],sups:['sups'],purch:['purch'],exp:['exp'],vouch:['vouch'],acct:['acct','gen'],accrules:['acct','jr'],vat:['acct','vat'],mlock:['mlock'],audit:['audit'],
+ staff:['settings','emp'],payroll:['settings','emp'],commission:['settings','cl'],labs:['settings','cl'],perms:['settings','adm','perms'],roles:['settings','adm','perms','r'],pins:['settings','gen'],rprice:['settings','gen'],general:['settings','gen'],branches:['settings','br'],paym:['settings','pay'],invset:['settings','inv'],tfo:['settings','tfo'],ttypes:['settings','adm','types'],offers:['settings','adm','offers'],coupons:['settings','adm','coupons'],wamsg:['settings','adm','msgs'],mine:['mine']};
+function gDest(id){const E=isEmpU(),d=id==='wait'?[E?'wait':'mwait']:id==='damage'?[E?'damage':'mdamage']:id==='points'?(E?['cust']:['settings','cl']):id==='wa'?(WA_URL&&LIVE?['settings','wa']:['settings','adm','msgs']):GTO[id];if(!d)return null;
+ const P=E?NVL('emp'):NAV.mgr.concat(NAV.emp);if(!P.some(x=>x[0]===d[0]))return null;if(d[0]==='wh'&&((d[1]==='p'&&!pdCan('p_view'))||(d[1]==='j'&&!jCan())))return null;return d}
+function gGo(id){const d=gDest(id);if(!d)return;const[v,a,b,c]=d;if(v==='wh'&&a)whM=a;if(v==='acct'&&a)ac.tab=a;if(v==='settings'){setTab=a||'gen';if(b)admTab=b;if(b==='perms')pmMode=c||'e'}if(v==='tboard'&&a!=='new'&&tb.form&&!tb.edit)tb.form=0;go(v);scrollTo(0,0);if(a==='new'){const n=$('#tbadd');if(n)n.click()}}
 function gBodyH(){const A=gAll(),it=A.find(x=>x.id===gSel);if(!it)return '<div class="empty">اختر موضوع من القائمة</div>';const li=a=>a.map(x=>'<li>'+esc(x)+'</li>').join('');
  const rel=(it.rel||[]).map(r=>A.find(x=>x.id===r)).filter(Boolean),i=A.indexOf(it),pv=A[i-1],nx=A[i+1];
- return '<div class="gcr">'+icon(it.gic)+esc(it.grp)+'</div><h2 class="gt">'+esc(it.t)+'</h2><div class="gbx">'+esc(it.s)+'</div>'+
+ return '<div class="gcr">'+icon(it.gic)+esc(it.grp)+(gDest(it.id)?'<button type="button" class="btn ghost gto" data-gto="'+esc(it.id)+'">'+icon('external-link')+'<span>انتقل للصفحة</span></button>':'')+'</div><h2 class="gt">'+esc(it.t)+'</h2><div class="gbx">'+esc(it.s)+'</div>'+
   ((it.img||[]).length?'<div class="gimgs'+(it.img.length>1?' gm':'')+'">'+it.img.map(([f,c])=>'<figure class="gfig"><img src="guide/'+esc(f)+'.webp?v=2614" alt="'+esc(c)+'" loading="lazy" data-gz="'+esc(f)+'"><figcaption>'+icon('zoom-in')+esc(c)+'</figcaption></figure>').join('')+'</div>':'')+
   ((it.how||[]).length?'<h3 class="gh3">'+icon('list-ordered')+'كيف تستخدمه</h3><ol class="gol">'+li(it.how)+'</ol>':'')+
   ((it.warn||[]).length?'<h3 class="gh3">'+icon('alert-triangle')+'انتبه</h3><ul class="gwn">'+li(it.warn)+'</ul>':'')+
@@ -3143,7 +3152,7 @@ function gZoom(f,c){const z=$('#gzoom');if(z)z.remove();document.body.insertAdja
 V.guide=()=>{if(!window.GUIDE)return '<section class="card glass">'+noPerm('الدليل ما تحمّل — حدّث الصفحة')+'</section>';const A=gAll();if(!A.some(x=>x.id===gSel))gSel=(A[0]||{}).id||'';
  return '<div class="gwrap"><aside class="card glass gside"><div class="gsr">'+icon('search')+'<input class="in" id="gq" placeholder="ابحث في الدليل…" value="'+esc(gQ)+'" autocomplete="off"></div><div class="gcnt">'+A.length+' موضوع</div><nav id="gl">'+gListH()+'</nav></aside><section class="card glass gbody" id="gb">'+gBodyH()+'</section></div>'};
 H.guide=()=>{const bind=()=>{document.querySelectorAll('#view [data-gi]').forEach(a=>a.onclick=()=>{gSel=a.dataset.gi;gOpen='';if(gOpenS){const g=(gAll().find(x=>x.id===gSel)||{}).grp;if(g)gOpenS.add(g)}$('#gl').innerHTML=gListH();$('#gb').innerHTML=gBodyH();if(window.lucide)lucide.createIcons();bind();const b=$('#gb');if(innerWidth<=820&&b)b.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'})});
-  document.querySelectorAll('#gb [data-gz]').forEach(im=>im.onclick=()=>gZoom(im.dataset.gz,im.alt));document.querySelectorAll('#gl [data-gg]').forEach(b=>b.onclick=()=>{const g=b.dataset.gg,cur=(gAll().find(x=>x.id===gSel)||{}).grp;if(!gOpenS)gOpenS=new Set(cur?[cur]:[]);gOpenS.has(g)?gOpenS.delete(g):gOpenS.add(g);$('#gl').innerHTML=gListH();if(window.lucide)lucide.createIcons();bind()})};
+  document.querySelectorAll('#gb [data-gto]').forEach(b=>b.onclick=()=>gGo(b.dataset.gto));document.querySelectorAll('#gb [data-gz]').forEach(im=>im.onclick=()=>gZoom(im.dataset.gz,im.alt));document.querySelectorAll('#gl [data-gg]').forEach(b=>b.onclick=()=>{const g=b.dataset.gg,cur=(gAll().find(x=>x.id===gSel)||{}).grp;if(!gOpenS)gOpenS=new Set(cur?[cur]:[]);gOpenS.has(g)?gOpenS.delete(g):gOpenS.add(g);$('#gl').innerHTML=gListH();if(window.lucide)lucide.createIcons();bind()})};
  const q=$('#gq');if(q)q.oninput=()=>{gQ=q.value;const L=gAll().filter(it=>gHit(it,gQ));if(gQ.trim()&&L.length&&!L.some(x=>x.id===gSel)){gSel=L[0].id;$('#gb').innerHTML=gBodyH()}$('#gl').innerHTML=gListH();if(window.lucide)lucide.createIcons();bind()};bind()};
 // ===== الحفظ أونلاين (Firebase)
 const stamp=()=>{const d=NOW();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
