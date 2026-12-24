@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- إعدادات الأمان: المتصفح ما يشغّل كود ولا يتصل إلا بالأماكن هذي. لو ربطنا خدمة واتساب لازم نضيف رابطها في connect-src -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://cdn.jsdelivr.net; frame-src 'self' blob: https://fanrdn01.firebaseapp.com; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script src="i18n.js?v=1798083344"></script>
+<script src="i18n.js?v=1798087480"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a1e">
@@ -612,7 +612,7 @@ div.chip{display:flex;flex-direction:column;justify-content:center;align-items:c
 <link rel="stylesheet" href="tf.css?v=1798085366">
 <script src="tf.js?v=1798051122"></script>
 <script src="dp.js?v=1798055053"></script>
-<script src="guide.js?v=1798083344"></script>
+<script src="guide.js?v=1798087480"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js?s=1" integrity="sha384-tTkFttkBclaU1cloKwOi9xk3pbao3VZxTjLNBt8iFABWDBQibbAbWpVmO28zMuxq" crossorigin="anonymous"></script>
 <script>
 {
@@ -1491,8 +1491,8 @@ function tfDue(o){if(!o.due)return '—';const c=tfDueC(o),t=new Date(TODAY+'T00
 function tfUpd(o,patch,msg){const done=()=>{toast(msg);render()};if(LIVE){return fbw(db.collection('tailoring').doc(o.id).update(patch)).then(()=>{const m=Object.assign({},o,patch);if(m.tk)trkSync(m);try{waSync(o,m)}catch(e){}done()}).catch(()=>{toast('ما انحفظ — تأكد من الإنترنت','bad');return false})}Object.assign(o,patch);done();return Promise.resolve()}
 const byMe=()=>LIVE?(mode||role):role,tlg=(ev,x)=>Object.assign({t:stamp(),ev,by:byMe(),un:me&&me.n||''},x||{});
 function tfStep(o){const st=o.st||'new',rest=Math.max(0,(o.total||0)-tfPaid(o));if(!CAN({new:'t_work',work:'t_ready',rework:'t_ready',ready:'t_done'}[st]||'x'))return toast('ما عندك صلاحية','warn');if(st==='ready'&&rest>0&&!CAN('t_paym'))return toast('باقي '+N(rest)+' على العميل — وما عندك صلاحية تسجيل دفعة، كلّم المدير','warn');
- if(st==='new'){const T=shops();dlg('<h2>'+icon('scissors')+'تحويل للمعمل — '+esc(o.n)+'</h2><div class="f"><div><label>اسم المعمل</label><input class="in" id="tw" list="twl" value="'+esc(o.tailor||T[0]||'')+'"><datalist id="twl">'+T.map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></div><label class="tck"'+(CAN('w_work')?'':' hidden')+'><input type="checkbox" id="tws"'+(CAN('w_work')&&(!waReady()||waAutoOn('work'))?' checked':'')+'> أرسل للعميل رسالة واتساب إن طلبه بدأ'+(waReady()?' (تنرسل مباشرة)':'')+'</label><div id="twm"></div><div class="row2"><button class="btn ghost" id="ec">رجوع</button><button class="btn" id="twok">حوّله للمعمل</button></div></div>');
-  $('#twok').onclick=()=>{const t=$('#tw').value.trim();if(!t){$('#twm').innerHTML='<div class="result bad">اكتب اسم المعمل</div>';return}const snd=$('#tws').checked;closeDlg();shopSave(t);if(snd)tmSend('work',Object.assign({},o,{tailor:t}));tfUpd(o,{st:'work',tailor:t,log:[...(o.log||[]),tlg('work',{x:t})]},'انرسل لمعمل '+t)};return}
+ if(st==='new'){const T=shops();dlg('<h2>'+icon('scissors')+'تحويل للمعمل — '+esc(o.n)+'</h2><div class="f"><div><label>اسم المعمل</label><input class="in" id="tw" list="twl" value="'+esc(o.tailor||T[0]||'')+'"><datalist id="twl">'+T.map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></div><div id="twm"></div><div class="row2"><button class="btn ghost" id="ec">رجوع</button><button class="btn" id="twok">حوّله للمعمل</button></div></div>');
+  $('#twok').onclick=()=>{const t=$('#tw').value.trim();if(!t){$('#twm').innerHTML='<div class="result bad">اكتب اسم المعمل</div>';return}closeDlg();shopSave(t);const au=waWill('work',o.p),m=Object.assign({},o,{st:'work',tailor:t});tfUpd(o,{st:'work',tailor:t,log:[...(o.log||[]),tlg('work',{x:t})]},'انرسل لمعمل '+t+(au?' — وانرسل للعميل واتساب':'')).then(r=>{if(au&&r!==false)waAuto('work',o.p,tmFill('work',m),'work-'+o.no)})};return}
  if(st==='work'||st==='rework'){const nr=(o.log||[]).filter(x=>x.ev==='ready').length+1,au=waWill('ready',o.p);return tfUpd(o,{st:'ready',log:[...(o.log||[]),tlg('ready')]},au?'✅ صار جاهز — وانرسل للعميل واتساب':'✅ صار جاهز — أرسل للعميل واتساب').then(r=>{if(au&&r!==false)waAuto('ready',o.p,tmFill('ready',Object.assign({},o,{st:'ready'})),'ready-'+o.no+'-'+nr)})}
  if(st==='ready'){if(rest>0)return tfPay(o,true);return tfUpd(o,{st:'done',log:[...(o.log||[]),tlg('done')]},'تم التسليم')}}
 function tfPay(o,thenDone){if(!CAN('t_paym'))return toast('ما عندك صلاحية تسجيل دفعة','warn');const rest=Math.max(0,(o.total||0)-tfPaid(o));if(rest<=0){toast('المبلغ مدفوع كامل','info');return}
