@@ -80,6 +80,11 @@
  .tf-form{padding:14px}
  .tf-steps span{font-size:12px}
 }
+@media (max-width:820px){.tf[data-st=c] .tf-stage,.tf[data-st=s] .tf-stage,.tf[data-st=c] .tf-mmode,.tf[data-st=s] .tf-mmode{display:none}}
+.tf-prevb{display:flex;gap:8px;flex-wrap:wrap;width:100%}.tf-prev .tf-prevb .btn{margin:0;flex:1 1 auto;min-height:44px}
+.tf-due{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tf-due button{border:1px solid var(--line);background:var(--glass2);color:var(--ink);border-radius:12px;min-height:44px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px}.tf-due button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tf-due .in{grid-column:1/-1;text-align:right}
+.tf-mini{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;background:var(--glass2);font-size:14px}.tf-mini>span{color:var(--mute)}.tf-mini div{width:100%;color:var(--mute)}.tf-mini div b{color:var(--ink);margin-inline-start:8px}
+.tf-sumd{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:0 12px}.tf-sumd summary{cursor:pointer;padding:12px 2px;font-weight:600;font-size:14px}.tf-sumd[open]{padding-bottom:4px}
 @media (prefers-reduced-motion:reduce){.tf-card{transition:none}}
 /* الفاتورة */
 .tf-invwrap{position:fixed;inset:0;z-index:1000;background:rgba(3,14,16,.86);backdrop-filter:blur(8px);display:none;flex-direction:column}
