@@ -104,24 +104,27 @@ function marks(list,m,K){const boxes=[];let out='';
 // الشكل القديم: خط وردي منقّط ومربع أبيض — والرقم جنب خطه بالضبط
 function oldMarks(L){const boxes=[],len=x=>Math.hypot(x.l[2]-x.l[0],x.l[3]-x.l[1]);let ln='',lb='';
  [...L].sort((a,b)=>len(a)-len(b)).forEach(x=>{const[x1,y1,x2,y2]=x.l,v=String(x.v||''),w=Math.max(92,v.length*22+40),h=52,horiz=Math.abs(y2-y1)<Math.abs(x2-x1),G=12;let best=null;
-  ln+='<path class="dl" d="M'+x1+','+y1+' L'+x2+','+y2+'"/>';
+  ln+='<path class="dl" data-k="'+x.k+'" d="M'+x1+','+y1+' L'+x2+','+y2+'"/>';
   const free=(cx,cy)=>cx-w/2>=2&&cx+w/2<=1022&&cy-h/2>=2&&cy+h/2<=1534&&!boxes.some(q=>Math.abs(q[0]-cx)<(q[2]+w)/2+6&&Math.abs(q[1]-cy)<(q[3]+h)/2+6);
   for(const t of[.5,.4,.6,.3,.7,.2,.8,.12,.88]){const px=x1+(x2-x1)*t,py=y1+(y2-y1)*t,C=horiz?[[px,py-h/2-G],[px,py+h/2+G]]:[[px+w/2+G,py],[px-w/2-G,py]];for(const[cx,cy]of C)if(free(cx,cy)){best=[cx,cy];break}if(best)break}
   if(!best)best=horiz?[(x1+x2)/2,(y1+y2)/2-h/2-G]:[(x1+x2)/2+w/2+G,(y1+y2)/2];boxes.push([best[0],best[1],w,h]);
-  lb+='<g class="lb"><rect x="'+(best[0]-w/2)+'" y="'+(best[1]-h/2)+'" width="'+w+'" height="'+h+'" rx="14"/><text x="'+best[0]+'" y="'+(best[1]+2)+'">'+esc(v)+'</text></g>'});
+  lb+='<g class="lb" data-k="'+x.k+'"><rect x="'+(best[0]-w/2)+'" y="'+(best[1]-h/2)+'" width="'+w+'" height="'+h+'" rx="14"/><text x="'+best[0]+'" y="'+(best[1]+2)+'">'+esc(v)+'</text></g>'});
  return ln+lb}
 function invHead(o){const SH=SHOP(),dt=String(o.t||'').slice(0,10).replace(/-/g,'/'),dl=o.due?o.due.replace(/-/g,'/'):'—';
  return '<div class="ih"><div class="br">'+(SH.logo?'<img src="'+String(SH.logo).replace(/"/g,'')+'" alt="">':'')+'<div><b>'+esc(SH.name)+'</b><small dir="ltr">'+esc(phF(SH.phone))+'</small>'+(SH.vat?'<small>الرقم الضريبي: '+esc(SH.vat)+'</small>':'')+(SH.cr?'<small>السجل التجاري: '+esc(SH.cr)+'</small>':'')+(SH.addr?'<small>'+esc(SH.addr)+'</small>':'')+'</div></div><div class="no">'+(o.st!=='done'?'<span class="ivt">أمر تفصيل — ليست فاتورة ضريبية</span>':SH.vat&&tfVatAmt(o)?'<span class="ivt">فاتورة ضريبية مبسطة — تسليم</span>':'')+'<b>'+esc(o.no)+'</b><small>تاريخ الطلب: '+dt+'</small><small>تاريخ التسليم: '+dl+'</small></div></div>'}
-function invDraw(o){const m=o.m||{},it=o.items||[],d0=Object.assign({},DEF,(it[0]||{}).d||{}),dt=String(o.t||'').slice(0,10).replace(/-/g,'/'),dl=o.due?o.due.replace(/-/g,'/'):'—',paid=paidOf(o),tot=o.total||0,q=qOf(o),tl=o.tailor||'لم يتم تحديد المعمل',VM=visMK(),K=2.4;
- const fabs=[...new Set(it.map(x=>x.fab).filter(Boolean))].join('، ')||'—',ydT=it.reduce((s,x)=>s+(+x.yd||0)*(+x.q||0),0),tn=[...new Set(it.map(x=>x.tn).filter(Boolean))].join('، '),cu=[...new Set(it.map(x=>x.cu).filter(Boolean))].join('، ');
+function tfPic(m,d0,VM,vb,vb2){
  const uid='iv'+Math.random().toString(36).slice(2,6),OFF={collar:2,placket:1,pocket:3};let defs='<defs><filter id="'+uid+'f"><feGaussianBlur stdDeviation="7"/></filter>',pp='';
  const mk=(id,x,y,w,h,top)=>'<mask id="'+id+'" maskUnits="userSpaceOnUse" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"><rect x="'+(x+12)+'" y="'+(y+(top?0:12))+'" width="'+(w-24)+'" height="'+(h-(top?12:24))+'" fill="#fff" filter="url(#'+uid+'f)"/></mask>';
  ['collar','placket','pocket'].forEach(k=>{const t=d0[k];if(!HAVE[k+'_'+t])return;const [x,y0,w,h]=VR[k],y=y0+OFF[k];defs+=mk(uid+k,x,y,w,h,!y0);pp+='<image href="'+B+'v/'+k+'_'+t+'.jpg" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" mask="url(#'+uid+k+')"/>'});
  if(HAVE['cuff_'+d0.cuff])CR.forEach(([x,y,w,h],i)=>{defs+=mk(uid+'c'+i,x,y,w,h,0);pp+='<image href="'+B+'v/cuff_'+d0.cuff+'_'+i+'.jpg" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" mask="url(#'+uid+'c'+i+')"/>'});
  defs+='</defs>';
  const lnOf=(f,MAP)=>MAP[f.k]?MAP[f.k][0]:(f.cu&&f.l?f.l:null),FR=VM.filter(f=>!f.b).map(f=>({k:f.k,l:lnOf(f,IF),v:m[f.k]||''})).filter(x=>x.l),BK=VM.filter(f=>f.b).map(f=>({k:f.k,l:lnOf(f,IB),v:m[f.k]||''})).filter(x=>x.l);
- const front='<svg viewBox="0 0 1024 1536">'+defs+'<image href="'+B+'front-arm.jpg" width="1024" height="1536"/>'+pp+oldMarks(FR)+'</svg>';
+ const front='<svg viewBox="'+(vb||'0 0 1024 1536')+'">'+defs+'<image href="'+B+'front-arm.jpg" width="1024" height="1536"/>'+pp+oldMarks(FR)+'</svg>';
  const back='<svg viewBox="0 0 1024 1536"><image href="'+B+'back.jpg" width="1024" height="1536"/>'+oldMarks(BK)+'</svg>';
+ return{front,back}}
+function invDraw(o){const m=o.m||{},it=o.items||[],d0=Object.assign({},DEF,(it[0]||{}).d||{}),dt=String(o.t||'').slice(0,10).replace(/-/g,'/'),dl=o.due?o.due.replace(/-/g,'/'):'—',paid=paidOf(o),tot=o.total||0,q=qOf(o),tl=o.tailor||'لم يتم تحديد المعمل',VM=visMK(),K=2.4;
+ const fabs=[...new Set(it.map(x=>x.fab).filter(Boolean))].join('، ')||'—',ydT=it.reduce((s,x)=>s+(+x.yd||0)*(+x.q||0),0),tn=[...new Set(it.map(x=>x.tn).filter(Boolean))].join('، '),cu=[...new Set(it.map(x=>x.cu).filter(Boolean))].join('، ');
+ const{front,back}=tfPic(m,d0,VM);
  const ds='<div class="ds">'+DS.map(([k,t])=>'<div><small>'+t+'</small>'+icon(k,d0[k])+dName(k,d0[k])+'</div>').join('')+'<div><small>جيب القلم</small>'+(d0.pen==='y'?'مع جيب قلم':'— بدون')+'</div></div>';
  const all='<div class="it2">'+VM.map((x,i)=>'<div><span>'+(i+1)+'. '+esc(x.n)+':</span> <b>'+esc(m[x.k]||'—')+'</b></div>').join('')+'</div>';
  const its=it.length>1?'<table class="its"><tr><th>#</th><th>العدد</th><th>النوع</th><th>القماش</th><th>الخياط</th><th>القصّاص</th><th>الرقبة</th><th>الجبزور</th><th>الجيب</th><th>جيب القلم</th><th>الكبك</th><th>السعر</th></tr>'+it.map((x,i)=>{const d=Object.assign({},DEF,x.d||{});return '<tr><td>'+(i+1)+'</td><td>'+x.q+'</td><td>'+esc(x.tt||'—')+'</td><td>'+esc(x.fab||'—')+'</td><td>'+esc(x.tn||'—')+'</td><td>'+esc(x.cu||'—')+'</td>'+['collar','placket','pocket','pen','cuff'].map(k=>'<td>'+dName(k,d[k])+'</td>').join('')+'<td>'+R(x.price)+'</td></tr>'}).join('')+'</table>':'';
@@ -346,5 +349,15 @@ function perm(){const pr=$('ipr');pr.readOnly=!CAN('t_price');pr.style.opacity=C
  if(root.querySelector('.tf-pane[data-p="s"].on'))summary()}
 function labsFill(v){const L=A.tailors?A.tailors():[],el=$('tl');if(!el)return;const cur=v!=null?v:el.value;el.innerHTML='<option value="">'+(L.length?'— ما حددت —':'— سجّل المعمل من الإعدادات —')+'</option>'+L.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('')+(cur&&!L.includes(cur)?'<option value="'+esc(cur)+'">'+esc(cur)+'</option>':'');el.value=cur||L[0]||'';const w=$('mlb');if(w)w.textContent=(EDIT&&EDIT.un)||(A.who&&A.who())||'—'}
 return{el:root,attach(){perm();labsFill();if(root.dataset.st==='d')ttChips();if(root.dataset.st==='d'||root.dataset.st==='s'){svChips();if(root.dataset.st==='s')summary()}if(A.people){root.querySelector('#tf-tn').innerHTML=A.people('tn').map(t=>'<option value="'+esc(t)+'">').join('');root.querySelector('#tf-cu').innerHTML=A.people('cu').map(t=>'<option value="'+esc(t)+'">').join('')}scale();requestAnimationFrame(scale)},closePay:payClose,busy:()=>!!EDIT||qa('.tf-form input,.tf-form textarea').some(i=>i.value),reset,edit,editing:()=>!!EDIT}}
-window.TF={make,showInv,DS,dName,effM,base:M,zOf};Object.defineProperty(window.TF,'M',{get:visMK});
+// ثوب العميل: الرسمة وعليها مقاساته (صفحة العميل)
+function thobeCard(o,i){i=i||0;const it=o.items||[],m=o.m||{},d0=Object.assign({},DEF,(it[i]||{}).d||{}),VM=visMK(),P=tfPic(m,d0,VM,'150 0 874 1536','75 0 874 1536'),L=VM.filter(f=>m[f.k]);
+ return '<div class="cth" data-v="f" data-o="'+esc(o.id||o.no)+'">'+(it.length>1?'<div class="ctht">'+it.map((x,j)=>'<button type="button" data-ci="'+j+'" class="'+(j===i?'on':'')+'">ثوب '+(j+1)+(x.fab?' <small>'+esc(x.fab)+'</small>':'')+'</button>').join('')+'</div>':'')+
+ '<div class="cthg"><div class="cthp"><div class="cths"><button type="button" data-cv="f" class="on">قدام</button><button type="button" data-cv="b">ورا</button></div><div class="cthc"><span>اضغط أي مقاس ويبان لك مكانه على الثوب.</span><b></b></div><div class="cthv f">'+P.front+'</div><div class="cthv b">'+P.back+'</div></div>'+
+ '<div class="cthr"><div class="cthd">'+DS.map(([k,n])=>'<div>'+icon(k,d0[k])+'<small>'+n+'</small><b>'+dName(k,d0[k])+'</b></div>').join('')+'</div><div class="cthl">'+L.map(f=>'<button type="button" data-mk="'+f.k+'" data-b="'+(f.b?1:0)+'"><span>'+esc(f.n)+'</span><b dir="ltr">'+esc(m[f.k])+'</b></button>').join('')+'</div></div></div></div>'}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.cth');if(!c)return;const v=e.target.closest('[data-cv]'),k=e.target.closest('[data-mk]')||e.target.closest('.lb[data-k]'),n=e.target.closest('[data-ci]');
+ const show=x=>{c.dataset.v=x;c.querySelectorAll('[data-cv]').forEach(b=>b.classList.toggle('on',b.dataset.cv===x))};
+ if(v)return show(v.dataset.cv);
+ if(n){const o=window.tfFindO&&window.tfFindO(c.dataset.o);if(o)c.outerHTML=thobeCard(o,+n.dataset.ci);return}
+ if(k){const id=k.dataset.mk||k.dataset.k,off=c.dataset.k===id;c.dataset.k=off?'':id;c.classList.toggle('pick',!off);c.querySelectorAll('.dl,.lb').forEach(x=>x.classList.toggle('hot',!off&&x.dataset.k===id));c.querySelectorAll('[data-mk]').forEach(x=>x.classList.toggle('on',!off&&x.dataset.mk===id));const b=c.querySelector('[data-mk="'+id+'"]');const h=c.querySelector('.cthc');h.classList.toggle('on',!off&&!!b);h.querySelector('b').textContent=!off&&b?b.querySelector('span').textContent+': '+b.querySelector('b').textContent:'';if(!off&&b){show(b.dataset.b==='1'?'b':'f');const p=c.querySelector('.cthv.'+c.dataset.v),r=p.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.45)c.querySelector('.cthp').scrollIntoView({behavior:'smooth',block:'start'})}}});
+window.TF={thobe:thobeCard,make,showInv,DS,dName,effM,base:M,zOf};Object.defineProperty(window.TF,'M',{get:visMK});
 })();
