@@ -22,7 +22,7 @@ function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 function init(){if(M)return true;var D=UR?window.FR_UR:window.FR_EN;if(!D)return false;M=D;var K=Object.keys(D).filter(function(k){return k.length>=2&&D[k]}).sort(function(a,b){return b.length-a.length});
  RX=new RegExp('(?<!['+LT+'])('+K.map(esc).join('|')+')(?!['+LT+'])','g');return true}
 var SW=/[←→]/,DN=new WeakMap();function sw(t){return !UR&&SW.test(t)?t.replace(/[←→]/g,function(c){return c==='←'?'→':'←'}):t}
-var ARX=/[ةىيكه]/;function tr1(t){var s=t.trim();if(M[s])return t.replace(s,M[s]);var o=t;for(var i=0;i<PRE.length;i++)o=o.replace(PRE[i][0],PRE[i][1]);o=o.replace(RX,function(m){return M[m]||m});if(UR&&o!==t&&ARX.test(o))return t;return o}
+var ARX=/[ةىيكه]/;function tr1(t){var s=t.trim();if(M[s])return t.replace(s,M[s]);t=t.replace(/^(\s*)مالك(?=\s*(·|$))/,'$1'+(UR?'مالک':'Owner'));var o=t;for(var i=0;i<PRE.length;i++)o=o.replace(PRE[i][0],PRE[i][1]);o=o.replace(RX,function(m){return M[m]||m});if(UR&&o!==t&&ARX.test(o))return t;return o}
 function tr(t){if(!t)return t;if(!AR.test(t))return sw(t);
  var o=t.split(/(\{[^}]*\})/).map(function(p,i){return i%2?p:(AR.test(p)?tr1(p):p)}).join('');for(var i=0;i<EXTRA.length;i++)o=o.replace(EXTRA[i][0],EXTRA[i][1]);return sw(o)}
 function setT(t){if(DN.get(t)===t.data)return;var n=tr(t.data);if(n!==t.data)t.data=n;DN.set(t,t.data)}
