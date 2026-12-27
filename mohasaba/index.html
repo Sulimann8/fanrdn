@@ -206,10 +206,10 @@ let db=null,months={},years={},Y=new Date().getFullYear(),M=new Date().getMonth(
 if(Y<2026)Y=2026;
 
 const id=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}`;
-const get=(y,m)=>months[id(y,m)]||{year:y,month:m+1,cash:0,network:0,salaries:0,tailor:0,ready:0,expenses:[]};
+const get=(y,m)=>months[id(y,m)]||{year:y,month:m+1,cash:0,network:0,tamara:0,tamaraOps:0,salaries:0,tailor:0,ready:0,expenses:[]};
 const cfg=y=>({...DEF,...(years[y]||{})});
 const rent=y=>num(cfg(y).rent)/12;
-function calc(y,m){const d=get(y,m),inc=num(d.cash)+num(d.network),own=(d.expenses||[]).reduce((a,e)=>a+num(e.amount),0),ex=own+rent(y),sal=num(d.salaries),th=num(d.tailor)+num(d.ready);return{d,inc,ex,sal,net:inc-ex-sal,th,has:inc>0}}
+function calc(y,m){const d=get(y,m),inc=num(d.cash)+num(d.network)+num(d.tamara),own=(d.expenses||[]).reduce((a,e)=>a+num(e.amount),0),ex=own+rent(y),sal=num(d.salaries),th=num(d.tailor)+num(d.ready);return{d,inc,ex,sal,net:inc-ex-sal,th,has:inc>0}}
 function yc(y){const r=MN.map((_,m)=>calc(y,m)),s=k=>r.reduce((a,x)=>a+num(x[k]),0);return{rows:r,inc:s('inc'),ex:s('ex'),sal:s('sal'),net:s('net'),th:s('th'),tailor:r.reduce((a,x)=>a+num(x.d.tailor),0),ready:r.reduce((a,x)=>a+num(x.d.ready),0),done:r.filter(x=>x.has).length}}
 // مواسم كل سنة (الشهور من 0): شعبان ورمضان وعيد الفطر (تجهيز العيد)، وعيد الأضحى. التواريخ تقريبية حسب التقويم.
 const SEAS={2025:{r:[1,2],a:[5]},2026:{r:[0,1,2],a:[4]},2027:{r:[0,1,2],a:[4]},2028:{r:[0,1,11],a:[4]},2029:{r:[0,1,11],a:[3]},2030:{r:[0,1,10,11],a:[3]},2031:{r:[0,10,11],a:[3]}};
@@ -224,8 +224,8 @@ function cats(y){const c={};MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=
 
 function alerts(y){
   const out=[],now=new Date(),cy=now.getFullYear(),cm=now.getMonth();
-  const any=MN.some((_,m)=>{const d=get(y,m);return num(d.cash)+num(d.network)>0||(d.expenses||[]).length});
-  if(any)MN.forEach((_,m)=>{const d=get(y,m);if((y<cy||(y===cy&&m<cm))&&!(num(d.cash)+num(d.network)))out.push({m,miss:1})});
+  const any=MN.some((_,m)=>{const d=get(y,m);return num(d.cash)+num(d.network)+num(d.tamara)>0||(d.expenses||[]).length});
+  if(any)MN.forEach((_,m)=>{const d=get(y,m);if((y<cy||(y===cy&&m<cm))&&!(num(d.cash)+num(d.network)+num(d.tamara)))out.push({m,miss:1})});
   MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=>{if(!CATS.includes(e.cat))out.push({m,note:e.note,amount:num(e.amount)})}));return out;
 }
 function drawYears(){$('years').innerHTML=allYears().map(y=>`<button data-y="${y}" aria-pressed="${y===Y}">${y}</button>`).join('')+`<button data-add="1" aria-label="إضافة سنة">+ سنة</button>`}
@@ -257,7 +257,7 @@ function rHome(){
   const al=alerts(Y),alT=al.reduce((a,x)=>a+(x.amount||0),0);
   const hs=c.rows.map((r,i)=>[i,r]).filter(x=>x[1].has).sort((a,b)=>b[1].net-a[1].net),best=hs[0],worst=hs.length>1?hs.at(-1):null;
   const hx=c.rows.map((r,i)=>[i,r.ex]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
-  const cashT=c.rows.reduce((a,r)=>a+num(r.d.cash),0),cashP=c.inc?Math.round(cashT/c.inc*100):null;
+  const cashT=c.rows.reduce((a,r)=>a+num(r.d.cash),0),cashP=c.inc?Math.round(cashT/c.inc*100):null,tamT=c.rows.reduce((a,r)=>a+num(r.d.tamara),0),tamO=c.rows.reduce((a,r)=>a+num(r.d.tamaraOps),0),tamP=c.inc?Math.round(tamT/c.inc*100):0;
   const be=c.done?c.rows.filter(r=>r.has).reduce((a,r)=>a+r.ex+r.sal,0)/c.done:0;
   $('p-home').innerHTML=`
   <div class="htop"><div class="hero">
@@ -286,14 +286,15 @@ function rHome(){
     <div class="kv"><span>أعلى شهر صرف</span><b>${hx?MN[hx[0]]+' · '+raw(hx[1]):'-'}</b></div>
     <div class="kv"><span>الرواتب من الدخل</span><b>${c.inc?Math.round(c.sal/c.inc*100)+'%':'-'}</b></div>
     <div class="kv"><span>المصروفات من الدخل</span><b>${c.inc?Math.round(c.ex/c.inc*100)+'%':'-'}</b></div>
-    <div class="kv"><span>كاش / شبكة</span><b>${cashP!==null?cashP+'% · '+(100-cashP)+'%':'-'}</b></div>
+    <div class="kv"><span>كاش / شبكة${tamT?' / تمارا':''}</span><b>${cashP!==null?cashP+'% · '+(100-cashP-tamP)+'%'+(tamT?' · '+tamP+'%':''):'-'}</b></div>
+    ${tamT||tamO?`<div class="kv"><span>تمارا</span><b>${raw(tamT)} · ${raw(tamO)} عملية</b></div>`:''}
   </div>
   <div class="acts"><button class="btn" data-rep="year">🖨️ تقرير السنة (طباعة و Excel)</button><button class="btn ghost" id="copy">نسخ الملخص للواتساب</button></div><p id="copied" class="mute" style="text-align:center;font-size:14px;margin:6px 0 0"></p>`;
 }
 $('p-home').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){M=+g.dataset.goto;tab='rec';render();scrollTo({top:0})}});
 document.addEventListener('click',e=>{
   if(e.target.id!=='copy')return;
-  const c=yc(Y);const txt=[`ملخص فن ردن ${Y}`,`الدخل: ${raw(c.inc)} ريال`,`المصروفات: ${raw(c.ex)} ريال`,`الرواتب: ${raw(c.sal)} ريال`,`صافي الربح: ${c.net<0?'-':''}${raw(c.net)} ريال`,`ثياب تفصيل: ${raw(c.tailor)} · جاهز: ${raw(c.ready)}`,'',...c.rows.map((r,i)=>r.has||r.ex?`${MN[i]}: دخل ${raw(r.inc)} · ربح ${r.net<0?'-':''}${raw(r.net)}`:null).filter(Boolean)].join('\n');
+  const c=yc(Y);const txt=[`ملخص فن ردن ${Y}`,`الدخل: ${raw(c.inc)} ريال`,...(c.rows.some(r=>num(r.d.tamara))?[`منها تمارا: ${raw(c.rows.reduce((x,r)=>x+num(r.d.tamara),0))} ريال · ${raw(c.rows.reduce((x,r)=>x+num(r.d.tamaraOps),0))} عملية`]:[]),`المصروفات: ${raw(c.ex)} ريال`,`الرواتب: ${raw(c.sal)} ريال`,`صافي الربح: ${c.net<0?'-':''}${raw(c.net)} ريال`,`ثياب تفصيل: ${raw(c.tailor)} · جاهز: ${raw(c.ready)}`,'',...c.rows.map((r,i)=>r.has||r.ex?`${MN[i]}: دخل ${raw(r.inc)} · ربح ${r.net<0?'-':''}${raw(r.net)}`:null).filter(Boolean)].join('\n');
   navigator.clipboard.writeText(txt).then(()=>{$('copied').textContent='انسخ، الصقه في الواتساب'},()=>{$('copied').textContent='ما قدرت أنسخ'});
 });
 
@@ -311,8 +312,9 @@ function rMon(){
   <div class="hero" style="text-align:center"><small>صافي الربح</small><b class="num ${r.net<0?'neg':''}">${r.net<0?'('+raw(r.net)+')':raw(r.net)}</b>${kp!==null?`<span class="sub">${kp<0?'تخسر '+Math.abs(kp):'يبقى لك '+kp} ريال من كل 100 تدخل</span>`:''}</div>
   <div class="eq"><div><span>الدخل</span><b class="num">${raw(r.inc)}</b></div><i>−</i><div><span>المصروفات</span><b class="num">${raw(r.ex)}</b></div><i>−</i><div><span>الرواتب</span><b class="num">${raw(r.sal)}</b></div></div>
   <div class="cols"><div class="side"><div class="card"><h3>ملخص الشهر</h3>
-    <div class="kv"><span>كاش / شبكة</span><b>${cp!==null?raw(d.cash)+' · '+raw(d.network):'-'}</b></div>
-    ${cp!==null?`<div class="kv"><span></span><small class="mute">كاش ${cp}% · شبكة ${100-cp}%</small></div>`:''}
+    <div class="kv"><span>كاش</span><b>${raw(d.cash)}${cp!==null?` <small class="mute">${cp}%</small>`:''}</b></div>
+    <div class="kv"><span>شبكة</span><b>${raw(d.network)}${r.inc?` <small class="mute">${Math.round(num(d.network)/r.inc*100)}%</small>`:''}</b></div>
+    ${num(d.tamara)||num(d.tamaraOps)?`<div class="kv"><span>تمارا</span><b>${raw(d.tamara)}${r.inc?` <small class="mute">${Math.round(num(d.tamara)/r.inc*100)}%</small>`:''} · ${raw(d.tamaraOps)} عملية</b></div>`:''}
     <div class="kv"><span>الأثواب</span><b>تفصيل ${raw(d.tailor)} · جاهز ${raw(d.ready)}</b></div>
     ${pv.has||pv.ex?`<div class="kv"><span>مقارنة بـ ${pn}</span><b class="${diff<0?'neg':'pos'}">${diff<0?'أقل بـ ':'أحسن بـ '}${raw(diff)}</b></div>`:''}
     ${ly.has?`<div class="kv"><span>${MN[m]} ${Y-1}</span><b>دخل ${raw(ly.inc)} · ربح ${fmt(ly.net)}</b></div>`:''}
@@ -337,6 +339,8 @@ function rRec(){
   <div class="form">
     <label>الكاش<input type="number" inputmode="decimal" id="f-cash" value="${num(d.cash)||''}" placeholder="0"></label>
     <label>الشبكة<input type="number" inputmode="decimal" id="f-network" value="${num(d.network)||''}" placeholder="0"></label>
+    <label>تمارا<input type="number" inputmode="decimal" id="f-tamara" value="${num(d.tamara)||''}" placeholder="0"></label>
+    <label>عمليات تمارا<input type="number" inputmode="numeric" id="f-tamaraOps" value="${num(d.tamaraOps)||''}" placeholder="0"></label>
     <label>الرواتب<input type="number" inputmode="decimal" id="f-salaries" value="${num(d.salaries)||''}" placeholder="0"></label>
     <label>ثياب تفصيل<input type="number" inputmode="numeric" id="f-tailor" value="${num(d.tailor)||''}" placeholder="0"></label>
     <label>ثياب جاهز<input type="number" inputmode="numeric" id="f-ready" value="${num(d.ready)||''}" placeholder="0"></label>
@@ -461,10 +465,10 @@ const XL=(()=>{const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++
 function yearModel(y){
   const c=yc(y),cl=cats(y),ct=cl.reduce((a,x)=>a+x[1],0),list=[];
   MN.forEach((_,m)=>{if(rent(y))list.push([MN[m],'إيجار المحل (تلقائي)','إجار',r2(rent(y))]);(get(y,m).expenses||[]).forEach(e=>list.push([MN[m],e.note||'-',CATS.includes(e.cat)?e.cat:'بدون نوع',r2(e.amount)]))});
-  const cash=c.rows.reduce((a,r)=>a+num(r.d.cash),0),net=c.rows.reduce((a,r)=>a+num(r.d.network),0);
+  const cash=c.rows.reduce((a,r)=>a+num(r.d.cash),0),net=c.rows.reduce((a,r)=>a+num(r.d.network),0),tam=c.rows.reduce((a,r)=>a+num(r.d.tamara),0),tops=c.rows.reduce((a,r)=>a+num(r.d.tamaraOps),0);
   return{title:'التقرير السنوي '+y,per:'يناير – ديسمبر '+y,no:'ACC-'+y+'-'+stamp().replace(/[-:T]/g,'').slice(4,12),
-   K:[['الدخل',r2(c.inc),'كاش '+raw(cash)+' · شبكة '+raw(net)],['المصروفات',r2(c.ex),c.inc?Math.round(c.ex/c.inc*100)+'% من الدخل':''],['الرواتب',r2(c.sal),c.inc?Math.round(c.sal/c.inc*100)+'% من الدخل':''],['صافي الربح',r2(c.net),c.inc?'هامش الربح '+Math.round(c.net/c.inc*100)+'%':''],['ثياب تفصيل',c.tailor,''],['ثياب جاهز',c.ready,'']],
-   S:[{t:'الشهور',head:['الشهر','كاش','شبكة','الدخل','المصروفات','الرواتب','صافي الربح','تفصيل','جاهز'],rows:c.rows.map((r,i)=>[MN[i],r2(r.d.cash),r2(r.d.network),r2(r.inc),r2(r.ex),r2(r.sal),r2(r.net),num(r.d.tailor),num(r.d.ready)]),tot:['المجموع',r2(cash),r2(net),r2(c.inc),r2(c.ex),r2(c.sal),r2(c.net),c.tailor,c.ready]},
+   K:[['الدخل',r2(c.inc),'كاش '+raw(cash)+' · شبكة '+raw(net)+' · تمارا '+raw(tam)],['المصروفات',r2(c.ex),c.inc?Math.round(c.ex/c.inc*100)+'% من الدخل':''],['الرواتب',r2(c.sal),c.inc?Math.round(c.sal/c.inc*100)+'% من الدخل':''],['صافي الربح',r2(c.net),c.inc?'هامش الربح '+Math.round(c.net/c.inc*100)+'%':''],['تمارا',r2(tam),raw(tops)+' عملية'],['ثياب تفصيل',c.tailor,''],['ثياب جاهز',c.ready,'']],
+   S:[{t:'الشهور',head:['الشهر','كاش','شبكة','تمارا','عمليات تمارا','الدخل','المصروفات','الرواتب','صافي الربح','تفصيل','جاهز'],rows:c.rows.map((r,i)=>[MN[i],r2(r.d.cash),r2(r.d.network),r2(r.d.tamara),num(r.d.tamaraOps),r2(r.inc),r2(r.ex),r2(r.sal),r2(r.net),num(r.d.tailor),num(r.d.ready)]),tot:['المجموع',r2(cash),r2(net),r2(tam),tops,r2(c.inc),r2(c.ex),r2(c.sal),r2(c.net),c.tailor,c.ready]},
      {t:'المصروفات حسب النوع',head:['النوع','المبلغ','النسبة'],rows:cl.map(([k,v])=>[k,r2(v),(ct?Math.round(v/ct*100):0)+'%']),tot:['المجموع',r2(ct),'100%']},
      ...(()=>{const Q=seasons(y);return Q&&Q.tot?[{t:'المواسم (الشهور اللي فيها دخل مسجّل بس)',head:['الموسم','الشهور','دخل الشهر','مصروف الشهر','ربح الشهر','مجموع الدخل','النسبة','مجموع الربح'],rows:Q.L.map(x=>[x.t,x.months,r2(x.avg),r2(x.avgC),r2(x.avgN),r2(x.inc),Math.round(x.p*100)+'%',r2(x.net)]),tot:['المجموع','','','','',r2(Q.tot),'100%',r2(Q.L.reduce((a,x)=>a+x.net,0))]}]:[]})(),
      {t:'تفاصيل المصروفات',head:['الشهر','البيان','النوع','المبلغ'],rows:list,tot:['المجموع','','',r2(list.reduce((a,x)=>a+x[3],0))]}]};
@@ -475,7 +479,7 @@ function monthModel(y,m){
   const S=[{t:'المصروفات',head:['البيان','النوع','المبلغ'],rows:list,tot:['المجموع','',r2(r.ex)]}];
   if(ly.has||ly.ex)S.push({t:'مقارنة مع '+MN[m]+' '+(y-1),head:['البند',MN[m]+' '+(y-1),MN[m]+' '+y,'الفرق'],rows:[['الدخل',r2(ly.inc),r2(r.inc),r2(r.inc-ly.inc)],['المصروفات',r2(ly.ex),r2(r.ex),r2(r.ex-ly.ex)],['الرواتب',r2(ly.sal),r2(r.sal),r2(r.sal-ly.sal)],['صافي الربح',r2(ly.net),r2(r.net),r2(r.net-ly.net)]]});
   return{title:'تقرير شهر '+MN[m]+' '+y,per:MN[m]+' '+y,no:'ACC-'+y+p2(m+1)+'-'+stamp().replace(/[-:T]/g,'').slice(6,12),
-   K:[['الكاش',r2(r.d.cash),''],['الشبكة',r2(r.d.network),''],['الدخل',r2(r.inc),''],['المصروفات',r2(r.ex),''],['الرواتب',r2(r.sal),''],['صافي الربح',r2(r.net),r.inc?'هامش الربح '+Math.round(r.net/r.inc*100)+'%':''],['ثياب تفصيل',num(r.d.tailor),''],['ثياب جاهز',num(r.d.ready),'']],S};
+   K:[['الكاش',r2(r.d.cash),''],['الشبكة',r2(r.d.network),''],['تمارا',r2(r.d.tamara),num(r.d.tamaraOps)+' عملية'],['الدخل',r2(r.inc),''],['المصروفات',r2(r.ex),''],['الرواتب',r2(r.sal),''],['صافي الربح',r2(r.net),r.inc?'هامش الربح '+Math.round(r.net/r.inc*100)+'%':''],['ثياب تفصيل',num(r.d.tailor),''],['ثياب جاهز',num(r.d.ready),'']],S};
 }
 const cellH=v=>typeof v==='number'?`<td class="n${v<0?' neg':''}">${v<0?'('+raw(v,Math.round(v)===v?0:2)+')':raw(v,Math.round(v)===v?0:2)}</td>`:`<td>${esc(v)}</td>`;
 function repHtml(M){
@@ -524,15 +528,15 @@ function openRep(M){curRep=M;let W=$('rpwrap');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b)return;openRep(b.dataset.rep==='year'?yearModel(Y):monthModel(Y,b.dataset.m!==undefined?+b.dataset.m:M))});
 document.addEventListener('click',e=>{if(e.target.id!=='bk')return;const b=e.target;b.disabled=true;b.textContent='جاري تجهيز الملف…';
   try{const ys=allYears(),mr=[],er=[];
-    ys.forEach(y=>MN.forEach((n,m)=>{const r=calc(y,m);if(r.has||r.ex||num(r.d.salaries))mr.push([y,n,r2(r.d.cash),r2(r.d.network),r2(r.inc),r2(r.ex),r2(r.sal),r2(r.net),num(r.d.tailor),num(r.d.ready)]);
+    ys.forEach(y=>MN.forEach((n,m)=>{const r=calc(y,m);if(r.has||r.ex||num(r.d.salaries))mr.push([y,n,r2(r.d.cash),r2(r.d.network),r2(r.d.tamara),num(r.d.tamaraOps),r2(r.inc),r2(r.ex),r2(r.sal),r2(r.net),num(r.d.tailor),num(r.d.ready)]);
       if(rent(y))er.push([y,n,'إيجار المحل (تلقائي)','إجار',r2(rent(y))]);(r.d.expenses||[]).forEach(e=>er.push([y,n,e.note||'',CATS.includes(e.cat)?e.cat:'بدون نوع',r2(e.amount)]))}));
-    XL.save(XL.book([XL.table('الشهور','كل الشهور',['السنة','الشهر','كاش','شبكة','الدخل','المصروفات','الرواتب','صافي الربح','تفصيل','جاهز'],mr),XL.table('المصروفات','كل المصروفات',['السنة','الشهر','البيان','النوع','المبلغ'],er),XL.table('الإعدادات','إعدادات السنين',['السنة','الإيجار السنوي','هدف الدخل الشهري'],ys.map(y=>[y,num(cfg(y).rent),num(cfg(y).target)]))]),'نسخة-احتياطية-محاسبة-فن-ردن-'+fd(stamp())+'.xlsx');
+    XL.save(XL.book([XL.table('الشهور','كل الشهور',['السنة','الشهر','كاش','شبكة','تمارا','عمليات تمارا','الدخل','المصروفات','الرواتب','صافي الربح','تفصيل','جاهز'],mr),XL.table('المصروفات','كل المصروفات',['السنة','الشهر','البيان','النوع','المبلغ'],er),XL.table('الإعدادات','إعدادات السنين',['السنة','الإيجار السنوي','هدف الدخل الشهري'],ys.map(y=>[y,num(cfg(y).rent),num(cfg(y).target)]))]),'نسخة-احتياطية-محاسبة-فن-ردن-'+fd(stamp())+'.xlsx');
     b.textContent='انحفظ الملف ✓'}catch(err){b.textContent='ما قدرت أجهّز الملف'}
   setTimeout(()=>{b.disabled=false;b.textContent='تنزيل نسخة احتياطية'},2500)});
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('click',async e=>{if(e.target.id!=='delyr')return;const y=Y;
-  const filled=MN.filter((_,m)=>{const d=get(y,m);return num(d.cash)+num(d.network)+num(d.salaries)>0||(d.expenses||[]).length}).length;
+  const filled=MN.filter((_,m)=>{const d=get(y,m);return num(d.cash)+num(d.network)+num(d.tamara)+num(d.salaries)>0||(d.expenses||[]).length}).length;
   if(!confirm('متأكد تبي تحذف سنة '+y+'؟'))return;
   if(filled&&!confirm('سنة '+y+' فيها أرقام مسجّلة في '+filled+' شهر. بتنحذف كلها وما ترجع. متأكد؟'))return;
   if(!db){alert('ما فيه اتصال، جرّب بعدين');return}
