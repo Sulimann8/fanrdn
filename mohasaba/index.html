@@ -493,9 +493,32 @@ function repXl(M){
   XL.save(XL.book([{name:M.title,rows:R}]),M.title.replace(/\s+/g,'-')+'.xlsx');
 }
 let curRep=null;
+let jsp=null;
+function loadJsp(){return jsp||(jsp=new Promise((ok,no)=>{const t=document.createElement('script');t.src='jspdf.umd.min.js';t.onload=()=>ok(window.jspdf.jsPDF);t.onerror=()=>{jsp=null;no()};document.head.appendChild(t)}))}
+const toData=u=>fetch(u).then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)}));
+async function repPdf(btn){if(btn.disabled)return;const old=btn.textContent;btn.disabled=true;btn.textContent='⏳ جاري التجهيز…';
+  const box=document.createElement('div');box.style.cssText='position:absolute;top:0;left:-10000px;width:794px';
+  try{const PDF=await loadJsp(),W=794,S=2;
+    const c=$('rpwrap').querySelector('.rpdoc').cloneNode(true);c.style.zoom=1;c.style.boxShadow='none';c.style.borderRadius='0';c.style.minHeight='0';c.style.margin='0';
+    box.appendChild(c);document.body.appendChild(box);
+    for(const im of c.querySelectorAll('img'))if(!im.src.startsWith('data:'))im.src=await toData(im.src);
+    const H=Math.ceil(c.getBoundingClientRect().height),top0=c.getBoundingClientRect().top;
+    const cuts=[...c.querySelectorAll('tr,.rsec,.rft')].map(e=>Math.floor(e.getBoundingClientRect().top-top0));
+    const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+    const xml=new XMLSerializer().serializeToString(c);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;background:#fff"><style>${css.replace(/]]>/g,'')}</style>${xml}</div></foreignObject></svg>`;
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.scale(S,S);g.drawImage(img,0,0);
+    const M=30,PH=1123-2*M,pages=[];let y=0;
+    while(y<H-2){let e=Math.min(H,y+(pages.length?PH:PH+M));if(e<H){const k=cuts.filter(t=>t>y+200&&t<=e);if(k.length)e=Math.max(...k)}pages.push([y,e]);y=e}
+    const doc=new PDF({unit:'mm',format:'a4',orientation:'portrait'}),mm=210/W;
+    pages.forEach(([a,b],i)=>{const pc=document.createElement('canvas');pc.width=W*S;pc.height=(b-a)*S;const pg=pc.getContext('2d');pg.fillStyle='#fff';pg.fillRect(0,0,pc.width,pc.height);pg.drawImage(cv,0,a*S,W*S,(b-a)*S,0,0,W*S,(b-a)*S);
+      if(i)doc.addPage();doc.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',0,(i?M:0)*mm,210,(b-a)*mm);doc.setFontSize(8);doc.setTextColor(150);doc.text(`${i+1} / ${pages.length}`,105,292,{align:'center'})});
+    doc.save(curRep.title.replace(/\s+/g,'-')+'.pdf');
+  }catch(e){console.error(e);alert('ما قدرت أجهز الملف، جرّب مرة ثانية أو استخدم زر الطباعة')}finally{box.remove();btn.disabled=false;btn.textContent=old}}
 function openRep(M){curRep=M;let W=$('rpwrap');
-  if(!W){document.body.insertAdjacentHTML('beforeend','<div id="rpwrap"><div class="rpbar"><button type="button" data-a="p">🖨️ طباعة / حفظ PDF</button><button type="button" data-a="e">📊 Excel</button><button type="button" data-a="x">✕ إغلاق</button></div><div class="rpscroll"><div class="rpdoc"></div></div></div>');W=$('rpwrap');
-    W.querySelector('.rpbar').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='x')W.classList.remove('on');else if(a.dataset.a==='e')repXl(curRep);else{document.body.classList.add('rp-printing');const off=()=>{document.body.classList.remove('rp-printing');removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print();setTimeout(off,1500)}}}
+  if(!W){document.body.insertAdjacentHTML('beforeend','<div id="rpwrap"><div class="rpbar"><button type="button" data-a="p">🖨️ طباعة / حفظ PDF</button><button type="button" data-a="d">⬇️ تنزيل PDF</button><button type="button" data-a="e">📊 Excel</button><button type="button" data-a="x">✕ إغلاق</button></div><div class="rpscroll"><div class="rpdoc"></div></div></div>');W=$('rpwrap');
+    W.querySelector('.rpbar').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='x')W.classList.remove('on');else if(a.dataset.a==='e')repXl(curRep);else if(a.dataset.a==='d')repPdf(a);else{document.body.classList.add('rp-printing');const off=()=>{document.body.classList.remove('rp-printing');removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print();setTimeout(off,1500)}}}
   W.querySelector('.rpdoc').innerHTML=repHtml(M);W.classList.add('on');W.querySelector('.rpscroll').scrollTop=0;W.querySelector('.rpdoc').style.zoom=Math.min(1,(innerWidth-20)/794);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b)return;openRep(b.dataset.rep==='year'?yearModel(Y):monthModel(Y,b.dataset.m!==undefined?+b.dataset.m:M))});
