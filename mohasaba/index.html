@@ -105,8 +105,10 @@ th{font-size:12px;color:var(--mute);font-weight:500}
 tfoot td{font-weight:700;color:var(--gold);border-top:1px solid var(--gold);border-bottom:0}
 .btn{background:linear-gradient(135deg,var(--gold),color-mix(in oklab,var(--gold),#000 22%));color:#fff;border:0;border-radius:14px;box-shadow:0 6px 18px color-mix(in oklab,var(--gold),transparent 65%);padding:10px 18px;min-height:46px;font-weight:700}
 .btn.ghost{background:none;color:var(--gold);border:1px solid var(--gold)}
-.sea{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}.sea.sea1{border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
-.sh{display:flex;justify-content:space-between;font-size:16px}.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px}.sg span{display:block;color:var(--mute);font-size:12px}.sg b{font-size:15px}
+.scs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px;text-align:center}
+.sc{display:grid;gap:3px;justify-items:center}.sc b{font-size:14px;line-height:1.3}.sc small{font-size:12px}.sc em{font-style:normal;font-weight:700;font-size:13px}
+.sb{display:flex;gap:5px;align-items:flex-end;height:138px;width:100%;justify-content:center}.sb div{display:grid;justify-items:center;align-items:end;width:40%;max-width:54px}
+.sb i{font-style:normal;font-size:11px;color:var(--mute);margin-bottom:3px}.sb span{display:block;width:100%;border-radius:7px 7px 0 0}.sb .in{background:var(--pos)}.sb .out{background:var(--neg);opacity:.85}
 .sin{background:var(--goldbg);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.8}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px}
 .desk{display:none}.kpi .span{grid-column:1/-1}
@@ -203,11 +205,11 @@ const cfg=y=>({...DEF,...(years[y]||{})});
 const rent=y=>num(cfg(y).rent)/12;
 function calc(y,m){const d=get(y,m),inc=num(d.cash)+num(d.network),own=(d.expenses||[]).reduce((a,e)=>a+num(e.amount),0),ex=own+rent(y),sal=num(d.salaries),th=num(d.tailor)+num(d.ready);return{d,inc,ex,sal,net:inc-ex-sal,th,has:inc>0}}
 function yc(y){const r=MN.map((_,m)=>calc(y,m)),s=k=>r.reduce((a,x)=>a+num(x[k]),0);return{rows:r,inc:s('inc'),ex:s('ex'),sal:s('sal'),net:s('net'),th:s('th'),tailor:r.reduce((a,x)=>a+num(x.d.tailor),0),ready:r.reduce((a,x)=>a+num(x.d.ready),0),done:r.filter(x=>x.has).length}}
-// مواسم كل سنة (الشهور من 0): رمضان مع عيد الفطر، وعيد الأضحى. التواريخ تقريبية حسب التقويم.
-const SEAS={2025:{r:[2],a:[5]},2026:{r:[1,2],a:[4]},2027:{r:[1,2],a:[4]},2028:{r:[0,1],a:[4]},2029:{r:[0,1],a:[3]},2030:{r:[0,1],a:[3]},2031:{r:[11,0],a:[3]}};
+// مواسم كل سنة (الشهور من 0): شعبان ورمضان وعيد الفطر (تجهيز العيد)، وعيد الأضحى. التواريخ تقريبية حسب التقويم.
+const SEAS={2025:{r:[1,2],a:[5]},2026:{r:[0,1,2],a:[4]},2027:{r:[0,1,2],a:[4]},2028:{r:[0,1,11],a:[4]},2029:{r:[0,1,11],a:[3]},2030:{r:[0,1,10,11],a:[3]},2031:{r:[0,10,11],a:[3]}};
 function seasons(y){const c=yc(y),S=SEAS[y];if(!S)return null;const rest=MN.map((_,i)=>i).filter(i=>!S.r.includes(i)&&!S.a.includes(i));
-  const mk=(t,ms)=>{const rs=ms.map(i=>c.rows[i]).filter(r=>r.has),inc=rs.reduce((a,r)=>a+r.inc,0),net=rs.reduce((a,r)=>a+r.net,0);return{t,ms,months:ms.map(i=>MN[i]).join(' و'),inc,net,n:rs.length,avg:rs.length?inc/rs.length:0}};
-  const L=[mk('رمضان والعيد',S.r),mk('عيد الأضحى',S.a),mk('باقي السنة',rest)];L[2].months=rest.length+' شهور';
+  const mk=(t,ms)=>{const rs=ms.map(i=>c.rows[i]).filter(r=>r.has),inc=rs.reduce((a,r)=>a+r.inc,0),net=rs.reduce((a,r)=>a+r.net,0),n=rs.length;return{t,ms,months:[...ms].sort((x,z)=>x-z).map(i=>MN[i]).join(' و'),inc,net,n,cost:inc-net,avg:n?inc/n:0,avgC:n?(inc-net)/n:0,avgN:n?net/n:0}};
+  const L=[mk('شعبان ورمضان والعيد',S.r),mk('عيد الأضحى',S.a),mk('الشهر العادي',rest)];L[2].months=rest.length+' شهور';
   const tot=L.reduce((a,x)=>a+x.inc,0);L.forEach(x=>x.p=tot?x.inc/tot:0);
   const out=rest.map(i=>[i,c.rows[i]]).filter(x=>x[1].has).sort((a,b)=>b[1].inc-a[1].inc)[0];
   return{L,tot,out}}
@@ -231,10 +233,15 @@ function render(){
   ({home:rHome,rec:rRec,exp:rExp,cmp:rCmp,set:rSet})[tab]();
 }
 
-function seaCard(y){const S=seasons(y);if(!S||!S.tot)return '';const [R,,O]=S.L;
-  return `<div class="card"><h3>أرباح المواسم <small>الدخل ${raw(S.tot)}</small></h3>${S.L.map((x,i)=>`<div class="sea${i?'':' sea1'}"><div class="sh"><b>${x.t}</b><span class="gold">${Math.round(x.p*100)}%</span></div><small class="mute">${x.months}</small><div class="pbar" style="margin:8px 0"><div style="width:${Math.round(x.p*100)}%;background:var(--gold)"></div></div><div class="sg"><div><span>الدخل</span><b class="num">${raw(x.inc)}</b></div><div><span>بالشهر</span><b class="num">${raw(x.avg)}</b></div><div><span>الربح</span><b class="num ${x.net<0?'neg':'pos'}">${fmt(x.net)}</b></div></div></div>`).join('')}
-  <div class="sin">${R.avg&&O.avg?`شهر رمضان والعيد يجيب <b class="gold">${(R.avg/O.avg).toFixed(1).replace('.0','')} مرة</b> الشهر العادي (${raw(R.avg)} مقابل ${raw(O.avg)}).<br>`:''}${S.out?`أقوى شهر برا المواسم: <b class="gold">${MN[S.out[0]]}</b> (${raw(S.out[1].inc)}).`:''}</div>
-  <p class="mute" style="margin:8px 0 0;font-size:12px">الشهور اللي ما فيها دخل مسجّل ما تنحسب.</p></div>`}
+function seaCard(y){const S=seasons(y);if(!S||!S.tot)return '';const [R,A,O]=S.L,mx=Math.max(1,...S.L.map(x=>Math.max(x.avg,x.avgC)));
+  const col=x=>x.n?`<div class="sc"><div class="sb"><div><i class="num">${raw(x.avg)}</i><span class="in" style="height:${Math.max(3,x.avg/mx*110)}px"></span></div><div><i class="num">${raw(x.avgC)}</i><span class="out" style="height:${Math.max(3,x.avgC/mx*110)}px"></span></div></div><b>${x.t}</b><small class="mute">${x.months}</small><em class="${x.avgN<0?'neg':'pos'}">${x.avgN<0?'خسارة':'ربح'} ${raw(x.avgN)}</em></div>`:'';
+  const tips=[];
+  if(R.n&&O.n&&O.avg)tips.push(`${R.t}: الدخل <b class="gold">${(R.avg/O.avg).toFixed(1).replace('.0','')} مرة</b> الشهر العادي${R.avgC<=O.avgC?'، والمصروف أقل منه':''}.`);
+  if(O.n)tips.push(O.avgN<0?`الشهر العادي: المصروف أكثر من الدخل بـ <b class="neg">${raw(O.avgN)}</b>.`:`الشهر العادي يربح <b class="pos">${raw(O.avgN)}</b> بالشهر.`);
+  if(A.n&&A.avgN<0&&A.cost>A.inc*2)tips.push('خسارة الأضحى سببها مصروف كبير في نفس الشهر.');
+  if(S.out)tips.push(`أقوى شهر عادي: <b class="gold">${MN[S.out[0]]}</b> (${raw(S.out[1].inc)}).`);
+  return `<div class="card"><h3>المواسم ${y} <small>بالشهر</small></h3><div class="legend"><span><i style="background:var(--pos)"></i>الدخل</span><span><i style="background:var(--neg)"></i>المصروف (مع الرواتب والإيجار)</span></div>
+  <div class="scs">${S.L.map(col).join('')}</div>${tips.length?`<div class="sin">${tips.join('<br>')}</div>`:''}</div>`}
 function rHome(){
   const c=yc(Y),p=yc(Y-1);
   const same=c.rows.reduce((a,r,i)=>r.has?a+p.rows[i].inc:a,0);
@@ -422,7 +429,7 @@ function yearModel(y){
    K:[['الدخل',r2(c.inc),'كاش '+raw(cash)+' · شبكة '+raw(net)],['المصروفات',r2(c.ex),c.inc?Math.round(c.ex/c.inc*100)+'% من الدخل':''],['الرواتب',r2(c.sal),c.inc?Math.round(c.sal/c.inc*100)+'% من الدخل':''],['صافي الربح',r2(c.net),c.inc?'هامش الربح '+Math.round(c.net/c.inc*100)+'%':''],['ثياب تفصيل',c.tailor,''],['ثياب جاهز',c.ready,'']],
    S:[{t:'الشهور',head:['الشهر','كاش','شبكة','الدخل','المصروفات','الرواتب','صافي الربح','تفصيل','جاهز'],rows:c.rows.map((r,i)=>[MN[i],r2(r.d.cash),r2(r.d.network),r2(r.inc),r2(r.ex),r2(r.sal),r2(r.net),num(r.d.tailor),num(r.d.ready)]),tot:['المجموع',r2(cash),r2(net),r2(c.inc),r2(c.ex),r2(c.sal),r2(c.net),c.tailor,c.ready]},
      {t:'المصروفات حسب النوع',head:['النوع','المبلغ','النسبة'],rows:cl.map(([k,v])=>[k,r2(v),(ct?Math.round(v/ct*100):0)+'%']),tot:['المجموع',r2(ct),'100%']},
-     ...(()=>{const Q=seasons(y);return Q&&Q.tot?[{t:'أرباح المواسم (الشهور اللي فيها دخل مسجّل بس)',head:['الموسم','الشهور','الدخل','النسبة','متوسط الشهر','صافي الربح'],rows:Q.L.map(x=>[x.t,x.months,r2(x.inc),Math.round(x.p*100)+'%',r2(x.avg),r2(x.net)]),tot:['المجموع','',r2(Q.tot),'100%','',r2(Q.L.reduce((a,x)=>a+x.net,0))]}]:[]})(),
+     ...(()=>{const Q=seasons(y);return Q&&Q.tot?[{t:'المواسم (الشهور اللي فيها دخل مسجّل بس)',head:['الموسم','الشهور','دخل الشهر','مصروف الشهر','ربح الشهر','مجموع الدخل','النسبة','مجموع الربح'],rows:Q.L.map(x=>[x.t,x.months,r2(x.avg),r2(x.avgC),r2(x.avgN),r2(x.inc),Math.round(x.p*100)+'%',r2(x.net)]),tot:['المجموع','','','','',r2(Q.tot),'100%',r2(Q.L.reduce((a,x)=>a+x.net,0))]}]:[]})(),
      {t:'تفاصيل المصروفات',head:['الشهر','البيان','النوع','المبلغ'],rows:list,tot:['المجموع','','',r2(list.reduce((a,x)=>a+x[3],0))]}]};
 }
 function monthModel(y,m){
