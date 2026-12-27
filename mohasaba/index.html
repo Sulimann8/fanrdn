@@ -356,6 +356,7 @@ function rSet(){
   </div><div class="saved" id="saved"></div>
   <p class="mute" style="font-size:14px">الإيجار ينقسم على 12 وينحط مصروف «إجار» في كل شهر لحاله.</p></div>
   <div class="card"><h3>نسخة احتياطية</h3><p class="mute" style="margin:0 0 10px;font-size:14px">ينزّل لك ملف Excel فيه كل السنين والمصروفات والإعدادات.</p><button class="btn" id="bk" style="width:100%">تنزيل نسخة احتياطية</button></div>
+  <div class="card"><h3>حذف سنة ${Y}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">يحذف كل أرقام ${Y} ومصروفاتها وإعداداتها، وما ترجع.</p><button class="btn ghost" id="delyr" style="width:100%;color:var(--neg);border-color:var(--neg)">حذف سنة ${Y}</button></div>
   <button class="btn ghost" id="logout" style="margin-top:16px;width:100%">تسجيل خروج</button>`;
 }
 $('p-set').addEventListener('change',e=>{const k=e.target.id;if(!k.startsWith('s-'))return;const n={...cfg(Y),[k.slice(2)]:num(e.target.value)};years[Y]=n;if(db)db.doc('years/'+Y).set(n).then(ok,fail);else fail()});
@@ -446,6 +447,15 @@ document.addEventListener('click',e=>{if(e.target.id!=='bk')return;const b=e.tar
   setTimeout(()=>{b.disabled=false;b.textContent='تنزيل نسخة احتياطية'},2500)});
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+document.addEventListener('click',async e=>{if(e.target.id!=='delyr')return;const y=Y;
+  const filled=MN.filter((_,m)=>{const d=get(y,m);return num(d.cash)+num(d.network)+num(d.salaries)>0||(d.expenses||[]).length}).length;
+  if(!confirm('متأكد تبي تحذف سنة '+y+'؟'))return;
+  if(filled&&!confirm('سنة '+y+' فيها أرقام مسجّلة في '+filled+' شهر. بتنحذف كلها وما ترجع. متأكد؟'))return;
+  if(!db){alert('ما فيه اتصال، جرّب بعدين');return}
+  const btn=e.target;btn.disabled=true;btn.textContent='جاري الحذف…';
+  try{const b=db.batch();b.delete(db.doc('years/'+y));MN.forEach((_,m)=>b.delete(db.doc('months/'+id(y,m))));await b.commit();
+    delete years[y];MN.forEach((_,m)=>delete months[id(y,m)]);Y=2026;tab='home';render();scrollTo({top:0})}
+  catch(err){btn.disabled=false;btn.textContent='حذف سنة '+y;alert('ما قدرت أحذف، جرّب مرة ثانية')}});
 const FB_CONFIG={apiKey:"AIzaSyD3ODUzTsK7dLIODhLotLp20lpzoTmcFDw",authDomain:"fanrdn01.firebaseapp.com",projectId:"fanrdn01",storageBucket:"fanrdn01.firebasestorage.app",messagingSenderId:"301175510565",appId:"1:301175510565:web:be47a409511803994851cc"};
 const USERS={'ردن':'rdn@fanrdn.app'};
 const SEED=JSON.parse(document.getElementById('seed').textContent);
