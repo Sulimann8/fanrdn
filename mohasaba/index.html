@@ -85,6 +85,7 @@ section{padding:20px 0 48px}
 .eq div{background:var(--card);border:1px solid var(--edge);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:var(--shadow);border-radius:16px;padding:10px 4px}.eq span{display:block;font-size:12px;color:var(--mute)}.eq b{font-size:clamp(15px,4vw,20px)}.eq i{font-style:normal;color:var(--mute);font-size:20px}
 .arow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:start;min-height:44px}
 .arow:last-of-type{border:0}.arow b{color:var(--warn)}
+.kpi.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.k3 b{font-size:clamp(17px,4.5vw,24px)}
 .kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .kpi div{background:var(--card);border:1px solid var(--edge);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:var(--shadow);border-radius:16px;padding:10px 12px}.kpi span{display:block;font-size:13px;color:var(--gold)}.kpi b{display:block;font-size:20px}.kpi i{font-style:normal;font-size:12px;color:var(--mute)}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}.mnav b{font-size:20px}.arr{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);font-size:24px;line-height:1}.arr:disabled{opacity:.3}
@@ -269,20 +270,24 @@ function rHome(){
     <div><span>المصروفات</span><b class="num">${raw(c.ex)}</b></div><i>−</i>
     <div><span>الرواتب</span><b class="num">${raw(c.sal)}</b></div>
   </div></div>
-  <div class="kpi">
-    <div><span>هامش الربح</span><b class="num ${c.net<0?'neg':''}">${c.inc?Math.round(c.net/c.inc*100)+'%':'-'}</b><i>الربح من كل 100 ريال دخل</i></div>
-    <div><span>تحتاج كل شهر</span><b class="num">${c.done?raw(be):'-'}</b><i>دخل عشان ما تخسر</i></div>
-    <div><span>الرواتب من الدخل</span><b class="num">${c.inc?Math.round(c.sal/c.inc*100)+'%':'-'}</b><i>المصروفات ${c.inc?Math.round(c.ex/c.inc*100)+'%':'-'}</i></div>
-    <div><span>متوسط دخل الشهر</span><b class="num">${c.done?raw(c.inc/c.done):'-'}</b><i>${cashP!==null?'كاش '+cashP+'% · شبكة '+(100-cashP)+'%':''}</i></div>
-    <div><span>أفضل شهر</span><b>${best?MN[best[0]]:'-'}</b><i>${best?'ربح '+raw(best[1].net):''}</i></div>
-    <div><span>أضعف شهر</span><b>${worst?MN[worst[0]]:'-'}</b><i>${worst?(worst[1].net<0?'خسارة '+raw(worst[1].net):'ربح '+raw(worst[1].net)):''}</i></div>
-    <div class="span"><span>أعلى شهر صرف</span><b>${hx?MN[hx[0]]+' · <span class="num">'+raw(hx[1])+'</span> ريال':'-'}</b><i>${hx&&c.ex?'المصروفات بدون الرواتب · '+Math.round(hx[1]/c.ex*100)+'% من مصروفات السنة':''}</i></div>
+  ${al.length?`<div class="card"><h3>انتبه${alT?` <small>بدون نوع ${raw(alT)} ريال</small>`:''}</h3>${al.map(x=>x.miss?`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>ما سجلت الدخل</span><span></span></button>`:`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>${esc(x.note)||'بدون بيان'} · بدون نوع</span><span class="num">${raw(x.amount)}</span></button>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:13px">اضغط عليه عشان يفتح لك الشهر</p></div>`:''}
+  <div class="kpi k3">
+    <div><span>من كل 100 ريال تدخل</span><b class="num ${c.net<0?'neg':''}">${c.inc?(c.net<0?'تخسر ':'يبقى ')+Math.abs(Math.round(c.net/c.inc*100)):'-'}</b><i>بعد كل المصاريف</i></div>
+    <div><span>تحتاج دخل بالشهر</span><b class="num">${c.done?raw(be):'-'}</b><i>عشان ما تخسر</i></div>
+    <div><span>متوسط دخلك بالشهر</span><b class="num">${c.done?raw(c.inc/c.done):'-'}</b><i>${c.done&&be?(c.inc/c.done>=be?'فوق المطلوب':'أقل من المطلوب'):''}</i></div>
   </div>
-  <div class="cols"><div class="side">${al.length?`<div class="card"><h3>انتبه${alT?` <small>بدون نوع ${raw(alT)} ريال</small>`:''}</h3>${al.map(x=>x.miss?`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>ما سجلت الدخل</span><span></span></button>`:`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>${esc(x.note)||'بدون بيان'} · بدون نوع</span><span class="num">${raw(x.amount)}</span></button>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:13px">اضغط عليه عشان يفتح لك الشهر</p></div>`:'<div class="card desk"><h3>انتبه</h3><p class="mute" style="margin:0">كل شي تمام ✓</p></div>'}</div>
-  <div class="card main"><h3>ربح كل شهر</h3>
+  <div class="card"><h3>ربح كل شهر</h3>
     ${c.rows.map((r,i)=>`<div class="prow"><span>${MN[i]}</span><div class="pbar"><div class="${r.net<0?'r':''}" style="width:${r.has||r.ex?W(Math.abs(r.net),mx):0}%"></div></div><span class="v num">${r.has||r.ex?fmt(r.net):'<span class="mute">-</span>'}</span></div>`).join('')}
-  </div></div>
+  </div>
   ${seaCard(Y)}
+  <div class="card"><h3>أرقام السنة</h3>
+    <div class="kv"><span>أفضل شهر</span><b>${best?MN[best[0]]+' · ربح '+raw(best[1].net):'-'}</b></div>
+    <div class="kv"><span>أضعف شهر</span><b>${worst?MN[worst[0]]+' · '+(worst[1].net<0?'خسارة ':'ربح ')+raw(worst[1].net):'-'}</b></div>
+    <div class="kv"><span>أعلى شهر صرف</span><b>${hx?MN[hx[0]]+' · '+raw(hx[1]):'-'}</b></div>
+    <div class="kv"><span>الرواتب من الدخل</span><b>${c.inc?Math.round(c.sal/c.inc*100)+'%':'-'}</b></div>
+    <div class="kv"><span>المصروفات من الدخل</span><b>${c.inc?Math.round(c.ex/c.inc*100)+'%':'-'}</b></div>
+    <div class="kv"><span>كاش / شبكة</span><b>${cashP!==null?cashP+'% · '+(100-cashP)+'%':'-'}</b></div>
+  </div>
   <div class="acts"><button class="btn" data-rep="year">🖨️ تقرير السنة (طباعة و Excel)</button><button class="btn ghost" id="copy">نسخ الملخص للواتساب</button></div><p id="copied" class="mute" style="text-align:center;font-size:14px;margin:6px 0 0"></p>`;
 }
 $('p-home').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){M=+g.dataset.goto;tab='rec';render();scrollTo({top:0})}});
