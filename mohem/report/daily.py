@@ -58,14 +58,14 @@ def main():
         if r.get('cond') == 'bad': bad += r['q']
         if r.get('op') == 'x': xc += r['q']; continue
         v = r['q'] * (pr(o) if o else OLDP); ref += v; ref_q += r['q']
-        pay[(o or {}).get('pay') or 0] -= v
+        pay[r['rp'] if r.get('rp') is not None else ((o or {}).get('pay') or 0)] -= v
     for r in AR:
         if not isday(r.get('t')): continue
         s = asid.get(r.get('sid')) or {}
         if r.get('cond') == 'bad': bad += r['q']
         if r.get('op') == 'x': xc += r['q']; continue
         v = r['q'] * float(s.get('pr') or 0); ref += v; ref_q += r['q']
-        pay[s.get('pay') or 0] -= v
+        pay[r['rp'] if r.get('rp') is not None else (s.get('pay') or 0)] -= v
     net = gross_t + gross_a - ref
 
     # المصاريف
