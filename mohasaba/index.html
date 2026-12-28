@@ -209,7 +209,7 @@ if(Y<2026)Y=2026;
 const id=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}`;
 const get=(y,m)=>months[id(y,m)]||{year:y,month:m+1,cash:0,network:0,tamara:0,tamaraOps:0,salaries:0,tailor:0,ready:0,expenses:[]};
 const cfg=y=>({...DEF,...(years[y]||{})});
-const rent=y=>num(cfg(y).rent)/12;
+const rent=y=>y<=2026?num(cfg(y).rent)/12:0; // الإيجار التلقائي لسنة 2026 بس، وبعدها يتسجل كل شهر
 function calc(y,m){const d=get(y,m),inc=num(d.cash)+num(d.network)+num(d.tamara),own=(d.expenses||[]).reduce((a,e)=>a+num(e.amount),0),ex=own+rent(y),sal=num(d.salaries),th=num(d.tailor)+num(d.ready);return{d,inc,ex,sal,net:inc-ex-sal,th,has:inc>0}}
 function yc(y){const r=MN.map((_,m)=>calc(y,m)),s=k=>r.reduce((a,x)=>a+num(x[k]),0);return{rows:r,inc:s('inc'),ex:s('ex'),sal:s('sal'),net:s('net'),th:s('th'),tailor:r.reduce((a,x)=>a+num(x.d.tailor),0),ready:r.reduce((a,x)=>a+num(x.d.ready),0),done:r.filter(x=>x.has).length}}
 // مواسم كل سنة (الشهور من 0): شعبان ورمضان وعيد الفطر (تجهيز العيد)، وعيد الأضحى. التواريخ تقريبية حسب التقويم.
@@ -234,7 +234,7 @@ function alerts(y){
   MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=>{if(!CATS.includes(e.cat))out.push({m,note:e.note,amount:num(e.amount)})}));return out;
 }
 function drawYears(){$('years').innerHTML=allYears().map(y=>`<button data-y="${y}" aria-pressed="${y===Y}">${y}</button>`).join('')+`<button data-add="1" aria-label="إضافة سنة">+ سنة</button>`}
-$('years').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const n=Math.max(...allYears())+1;const p=cfg(n-1);years[n]={rent:p.rent,target:p.target,workers:p.workers,perDay:p.perDay,days:p.days};Y=n;if(db)db.doc('years/'+n).set(years[n]).catch(()=>{});render();return}Y=+b.dataset.y;editIdx=-1;render()});
+$('years').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const n=Math.max(...allYears())+1;const p=cfg(n-1);years[n]={rent:0,target:p.target,workers:p.workers,perDay:p.perDay,days:p.days};Y=n;if(db)db.doc('years/'+n).set(years[n]).catch(()=>{});render();return}Y=+b.dataset.y;editIdx=-1;render()});
 for(const el of[document.querySelector('nav.tabs'),$('gear')])el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render();scrollTo({top:0})});
 
 function render(){
@@ -422,10 +422,10 @@ function rSet(){
   const f=cfg(Y);
   $('p-set').innerHTML=`<div class="card" style="margin-top:0"><h3>إعدادات ${Y}</h3>
   <div class="form">
-    <label>الإيجار السنوي<input type="number" inputmode="decimal" id="s-rent" value="${num(f.rent)||''}" placeholder="0"></label>
+    ${Y<=2026?`<label>الإيجار السنوي<input type="number" inputmode="decimal" id="s-rent" value="${num(f.rent)||''}" placeholder="0"></label>`:`<p class="mute" style="margin:0;font-size:14px">الإيجار تسجله كل شهر من صفحة التسجيل (يطلع لك تنبيه)</p>`}
     <label>هدف الدخل الشهري<input type="number" inputmode="decimal" id="s-target" value="${num(f.target)||''}" placeholder="مثلاً 20000"></label>
   </div><div class="saved" id="saved"></div>
-  <p class="mute" style="font-size:14px">الإيجار ينقسم على 12 وينحط مصروف «إجار» في كل شهر لحاله.</p></div>
+  ${Y<=2026?`<p class="mute" style="font-size:14px">الإيجار ينقسم على 12 وينحط مصروف «إجار» في كل شهر لحاله.</p>`:''}</div>
   <div class="card"><h3>نسخة احتياطية</h3><p class="mute" style="margin:0 0 10px;font-size:14px">ينزّل لك ملف Excel فيه كل السنين والمصروفات والإعدادات.</p><button class="btn" id="bk" style="width:100%">تنزيل نسخة احتياطية</button></div>
   <div class="card"><h3>حذف سنة ${Y}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">يحذف كل أرقام ${Y} ومصروفاتها وإعداداتها، وما ترجع.</p><button class="btn ghost" id="delyr" style="width:100%;color:var(--neg);border-color:var(--neg)">حذف سنة ${Y}</button></div>
   <button class="btn ghost" id="logout" style="margin-top:16px;width:100%">تسجيل خروج</button>`;
