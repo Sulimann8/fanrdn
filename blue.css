@@ -1,0 +1,57 @@
+/* ألوان «البسيط» الزرقاء (فاتح وداكن) — 28 ديسمبر 2026.
+   كل الثيم الجديد في هذا الملف بس. للرجوع للثيم اللي قبل: احذف سطر blue.css من index.html ورجّع صور الدليل من النسخة الاحتياطية «قبل-الثيم-الأزرق».
+   media="screen" في الرابط يخلي الطباعة على شكلها. الفواتير والسندات والتقارير المطبوعة ما تتأثر (جداولها مو ‎.tbl). */
+:root[data-skin=min]{--bg:light-dark(#F7F9F6,#0B0E13)!important;--gold:light-dark(#3360A4,#8DB4EE)!important;--goldbg:light-dark(#E6EDF8,#1A2740)!important;--bl:light-dark(#3360A4,#3A6BB5);--h1:light-dark(#3360A4,#264D88);--h2:light-dark(#588AD1,#4373BB);--zb:light-dark(#EDF2F5,#171B22);--hg:linear-gradient(to left,var(--h1),var(--h2))}
+:root[data-skin=min][dir=ltr]{--hg:linear-gradient(to right,var(--h1),var(--h2))}
+:root[data-skin=min][data-mg="1"]{--zb:light-dark(rgba(51,96,164,.07),rgba(141,180,238,.07))}
+/* الأزرار والشعار والقائمة */
+:root[data-skin=min] .btn{background:var(--bl)!important;color:#fff!important}
+:root[data-skin=min] .btn.ghost{background:var(--glass)!important;color:var(--ink)!important}
+:root[data-skin=min] :is(.logo,.hlogo){background:var(--bl)!important;color:#fff!important}
+:root[data-skin=min] :is(.nav,.mob) a.on{color:light-dark(#2A5194,#9CC0F4)!important}
+:root[data-skin=min] a[data-dgo]{color:var(--gold)}
+/* كل زر مختار */
+:root[data-skin=min] :is(.seg,.tf-tabs,.sstab,.tf-due,.tf-fsl,.tf-svs,.cthl,.ctht,.cths) button.on,:root[data-skin=min] :is(.tf-own,.cthc,#tmore).on,:root[data-skin=min] .cxpg .mini.on,:root[data-skin=min] .tbs.s-all{background:var(--bl)!important;color:#fff!important;border-color:var(--bl)!important}
+:root[data-skin=min] .tf-steps button.on{background:var(--bl)!important;color:#fff!important}
+:root[data-skin=min] :is(.tf-steps,.tf-tabs) button.on :is(b,span,small,svg){color:#fff!important}
+:root[data-skin=min] .wpon>.on{background:transparent!important;border-color:transparent!important}
+:root[data-skin=min] :is(.rlg button,.asp,.tf-fld).on{border-color:var(--bl)}
+:root[data-skin=min] .tf-fld.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--bl) 18%,transparent)}
+:root[data-skin=min] .tf-fld.on label{color:var(--gold)}
+:root[data-skin=min] .gside .gi.on{background:var(--bl);color:#fff}
+:root[data-skin=min] :is(.ttb2 .cnt,.ttb .cnt,.tmy){background:var(--bl);color:#fff}
+:root[data-skin=min] :is(.jprog i,.dtr,.dth){background:var(--bl)}
+:root[data-skin=min] .dth{color:#fff!important}
+:root[data-skin=min] .dtr::after{border-color:#fff}
+/* رأس الجداول. التدرج مكرر 4 طبقات عشان ما تطلع خطوط بيضا رفيعة بين الخانات على شاشات 125% و150% */
+:root[data-skin=min] :is(.tbl,.heat) thead tr{background:var(--hg),var(--hg),var(--hg),var(--hg)}
+:root[data-skin=min] :is(.tbl,.heat) thead th{background:transparent!important;color:#fff!important;border-bottom:0!important}
+:root[data-skin=min] :is(.tbl,.heat) thead th :is(small,span,svg,b){color:rgba(255,255,255,.88)!important}
+:root[data-skin=min] :is(.tbl,.heat) thead th:first-child{border-radius:0 10px 0 0}
+:root[data-skin=min] :is(.tbl,.heat) thead th:last-child{border-radius:10px 0 0 0}
+:root[data-skin=min] :is(.tbl,.heat) thead th:only-child{border-radius:10px 10px 0 0}
+:root[data-skin=min][dir=ltr] :is(.tbl,.heat) thead th:first-child{border-radius:10px 0 0 0}
+:root[data-skin=min][dir=ltr] :is(.tbl,.heat) thead th:last-child{border-radius:0 10px 0 0}
+:root[data-skin=min] .tml .tmhd0{background:var(--hg);color:#fff;border-radius:10px;padding-block:9px}
+/* سفاري (آيفون): يكرر التدرج في كل خانة، فنخليه أزرق واحد */
+@supports (font:-apple-system-body) and (-webkit-appearance:none){:root[data-skin=min] :is(.tbl,.heat) thead tr{background:var(--h1)!important}}
+/* صف وصف. الأولوية ضعيفة عمداً عشان لون «متأخر» وغيره يغلب */
+:where(:root[data-skin=min] .tbl tbody) tr:nth-child(even)>td{background:var(--zb)}
+:where(:root[data-skin=min]) .tml>.tmr:nth-child(odd):not(.tmhd0,:hover){background:var(--zb)}
+/* مربعات اللوحة */
+:root[data-skin=min] #dgk>.dt>.kpi{--k:var(--c1);--c1:linear-gradient(135deg,light-dark(#6799D2,#4C7CB8),light-dark(#4F80BC,#355F99));--c2:linear-gradient(135deg,light-dark(#D9695D,#B6544A),light-dark(#BF5046,#8F3B33));--c3:linear-gradient(135deg,light-dark(#6CC3BC,#46988F),light-dark(#4FA9A1,#2F766E));--c4:linear-gradient(135deg,light-dark(#957BB4,#775F96),light-dark(#7E649E,#5C467A));background:var(--k)!important;border-color:transparent!important;color:#fff!important}
+:root[data-skin=min] #dgk>.dt>.kpi :is(span,b,svg){color:#fff!important}
+:root[data-skin=min] #dgk>.dt>.kpi small{color:rgba(255,255,255,.92)!important}
+:root[data-skin=min] #dgk>:nth-child(4n+2 of .dt:has(>.kpi))>.kpi{--k:var(--c2)}
+:root[data-skin=min] #dgk>:nth-child(4n+3 of .dt:has(>.kpi))>.kpi{--k:var(--c3)}
+:root[data-skin=min] #dgk>:nth-child(4n+4 of .dt:has(>.kpi))>.kpi{--k:var(--c4)}
+:root[data-skin=min] #dgk>.dt[data-dt=sk_cust]>.kpi.kpi.kpi{--k:var(--c1)}
+:root[data-skin=min] #dgk>.dt[data-dt=sk_ord]>.kpi.kpi.kpi{--k:var(--c2)}
+:root[data-skin=min] #dgk>.dt[data-dt=sk_tail]>.kpi.kpi.kpi{--k:var(--c3)}
+:root[data-skin=min] #dgk>.dt[data-dt=sk_thobes]>.kpi.kpi.kpi{--k:var(--c4)}
+/* خريطة أوقات الذروة: درجة أفتح عشان الأرقام تنقرأ */
+:root[data-skin=min] .heat td:not(.off){background:color-mix(in srgb,light-dark(#588AD1,#3A6BB5) calc(var(--a)*100%),var(--glass2))}
+/* دائرة «الافتراضية» تبان فوق الصف الملون */
+:root[data-skin=min] .prd:not(.on){border-color:light-dark(#b4bfcc,#4a5463)}
+/* علامة صغيرة داخل زر أزرق (مثل عدّاد الجرد) */
+:root[data-skin=min] .btn:not(.ghost) .tag{background:rgba(255,255,255,.22);color:#fff}
