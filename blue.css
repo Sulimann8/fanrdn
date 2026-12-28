@@ -55,3 +55,5 @@
 :root[data-skin=min] .prd:not(.on){border-color:light-dark(#b4bfcc,#4a5463)}
 /* علامة صغيرة داخل زر أزرق (مثل عدّاد الجرد) */
 :root[data-skin=min] .btn:not(.ghost) .tag{background:rgba(255,255,255,.22);color:#fff}
+/* شعار المحل إذا كان صورة: خلفية بيضا في الفاتح والداكن (الأزرق للحرف «ف» بس) */
+:root[data-skin=min] :is(.logo,.hlogo).img{background:#fff!important;box-shadow:0 0 0 1px var(--edge)!important}
