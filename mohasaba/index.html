@@ -88,6 +88,7 @@ section{padding:20px 0 48px}
 .kpi.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.k3 b{font-size:clamp(17px,4.5vw,24px)}
 .kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .kpi div{background:var(--card);border:1px solid var(--edge);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:var(--shadow);border-radius:16px;padding:10px 12px}.kpi span{display:block;font-size:13px;color:var(--gold)}.kpi b{display:block;font-size:20px}.kpi i{font-style:normal;font-size:12px;color:var(--mute)}
+.rentw{margin-top:14px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}.rentw>b{display:block;margin-bottom:10px}.rentw>div{display:flex;gap:10px;align-items:flex-end}.rentw label{flex:1;display:grid;gap:5px;font-size:13px;color:var(--mute)}.rentw .btn{white-space:nowrap}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}.mnav b{font-size:20px}.arr{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);font-size:24px;line-height:1}.arr:disabled{opacity:.3}
 .dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px}.dot{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line)}.dot.p{background:color-mix(in srgb,var(--pos) 55%,transparent)}.dot.n{background:color-mix(in srgb,var(--neg) 55%,transparent)}.dot.on{width:22px;border-radius:5px;background:var(--gold)}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}.kv span{color:var(--mute)}.mrow{grid-template-columns:110px minmax(0,1fr) 72px}
@@ -222,10 +223,14 @@ function seasons(y){const c=yc(y),S=SEAS[y];if(!S)return null;const rest=MN.map(
 function allYears(){const s=new Set([2026,2027,...Object.keys(years).map(Number)]);Object.values(months).forEach(d=>s.add(num(d.year)));return[...s].filter(Boolean).sort()}
 function cats(y){const c={};MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=>{const k=CATS.includes(e.cat)?e.cat:'بدون تصنيف';c[k]=(c[k]||0)+num(e.amount)}));if(rent(y))c['إجار']=(c['إجار']||0)+rent(y)*12;return Object.entries(c).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])}
 
+function started(y,m){const n=new Date(),cy=n.getFullYear(),cm=n.getMonth();return y<cy||(y===cy&&m<=cm)}
+function needRent(y,m){return !rent(y)&&started(y,m)&&!(get(y,m).expenses||[]).some(e=>e.cat==='إجار')}
+function lastRent(y,m){for(let k=0;k<36;k++){m--;if(m<0){m=11;y--}const e=(get(y,m).expenses||[]).filter(x=>x.cat==='إجار');if(e.length)return e.reduce((a,x)=>a+num(x.amount),0);if(rent(y))return rent(y)}return 0}
 function alerts(y){
   const out=[],now=new Date(),cy=now.getFullYear(),cm=now.getMonth();
   const any=MN.some((_,m)=>{const d=get(y,m);return num(d.cash)+num(d.network)+num(d.tamara)>0||(d.expenses||[]).length});
   if(any)MN.forEach((_,m)=>{const d=get(y,m);if((y<cy||(y===cy&&m<cm))&&!(num(d.cash)+num(d.network)+num(d.tamara)))out.push({m,miss:1})});
+  MN.forEach((_,m)=>{if(needRent(y,m))out.push({m,rent:1})});
   MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=>{if(!CATS.includes(e.cat))out.push({m,note:e.note,amount:num(e.amount)})}));return out;
 }
 function drawYears(){$('years').innerHTML=allYears().map(y=>`<button data-y="${y}" aria-pressed="${y===Y}">${y}</button>`).join('')+`<button data-add="1" aria-label="إضافة سنة">+ سنة</button>`}
@@ -270,7 +275,7 @@ function rHome(){
     <div><span>المصروفات</span><b class="num">${raw(c.ex)}</b></div><i>−</i>
     <div><span>الرواتب</span><b class="num">${raw(c.sal)}</b></div>
   </div></div>
-  ${al.length?`<div class="card"><h3>انتبه${alT?` <small>بدون نوع ${raw(alT)} ريال</small>`:''}</h3>${al.map(x=>x.miss?`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>ما سجلت الدخل</span><span></span></button>`:`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>${esc(x.note)||'بدون بيان'} · بدون نوع</span><span class="num">${raw(x.amount)}</span></button>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:13px">اضغط عليه عشان يفتح لك الشهر</p></div>`:''}
+  ${al.length?`<div class="card"><h3>انتبه${alT?` <small>بدون نوع ${raw(alT)} ريال</small>`:''}</h3>${al.map(x=>x.rent?`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>ما سجلت الإيجار</span><span></span></button>`:x.miss?`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>ما سجلت الدخل</span><span></span></button>`:`<button class="arow" data-goto="${x.m}"><b>${MN[x.m]}</b><span>${esc(x.note)||'بدون بيان'} · بدون نوع</span><span class="num">${raw(x.amount)}</span></button>`).join('')}<p class="mute" style="margin:8px 0 0;font-size:13px">اضغط عليه عشان يفتح لك الشهر</p></div>`:''}
   <div class="kpi k3">
     <div><span>من كل 100 ريال تدخل</span><b class="num ${c.net<0?'neg':''}">${c.inc?(c.net<0?'تخسر ':'يبقى ')+Math.abs(Math.round(c.net/c.inc*100)):'-'}</b><i>بعد كل المصاريف</i></div>
     <div><span>تحتاج دخل بالشهر</span><b class="num">${c.done?raw(be):'-'}</b><i>عشان ما تخسر</i></div>
@@ -331,6 +336,7 @@ function rRec(){
   const ed=editIdx>=0?(d.expenses||[])[editIdx]:null;
   $('p-rec').innerHTML=`
   <div class="months">${MN.map((n,i)=>`<button data-m="${i}" aria-pressed="${i===M}">${n}</button>`).join('')}</div>
+  ${needRent(Y,M)?`<div class="rentw"><b>⚠ ما سجلت إيجار ${MN[M]}</b><div><label>المبلغ<input type="number" inputmode="decimal" id="r-amt" class="keep" value="${Math.round(lastRent(Y,M)*100)/100||''}" placeholder="0"></label><button class="btn" id="addRent">أضف الإيجار</button></div></div>`:''}
   <div class="hero" style="margin-top:14px"><small>${MN[M]} ${Y} · صافي الربح</small><b class="num ${r.net<0?'neg':''}">${r.net<0?'('+raw(r.net,2)+')':raw(r.net,2)}</b>
   ${pv.has&&r.has?`<span class="sub">الدخل ${pct((r.inc-pv.inc)/pv.inc)} عن ${M?MN[M-1]:"ديسمبر "+(Y-1)}</span>`:''}
   ${ly.has||ly.ex?`<span class="sub">${MN[M]} ${Y-1}: دخل ${raw(ly.inc)} · ربح ${fmt(ly.net)}${ly.has&&r.has?` · الحين الدخل ${pct((r.inc-ly.inc)/ly.inc)}`:''}</span>`:''}</div>
@@ -364,6 +370,7 @@ $('p-rec').addEventListener('click',e=>{
   const ed=e.target.closest('[data-ed]');if(ed){editIdx=+ed.dataset.ed;render();$('e-amt').focus();return}
   if(e.target.id==='cancelEdit'){editIdx=-1;render()}
 });
+$('p-rec').addEventListener('click',e=>{if(e.target.id!=='addRent')return;const v=num($('r-amt').value);if(!(v>0)){$('r-amt').focus();return}const d=structuredClone(get(Y,M));d.expenses=[...(d.expenses||[]),{amount:v,note:'إيجار المحل',cat:'إجار'}];save(Y,M,d)});
 $('p-rec').addEventListener('change',e=>{const f=e.target.id;if(!f.startsWith('f-'))return;const d=structuredClone(get(Y,M));d[f.slice(2)]=num(e.target.value);save(Y,M,d)});
 $('p-rec').addEventListener('submit',e=>{
   e.preventDefault();const a=num($('e-amt').value);if(!a)return;
