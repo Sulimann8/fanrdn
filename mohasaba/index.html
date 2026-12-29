@@ -88,7 +88,7 @@ section{padding:20px 0 48px}
 .kpi.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.k3 b{font-size:clamp(17px,4.5vw,24px)}
 .kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .kpi div{background:var(--card);border:1px solid var(--edge);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:var(--shadow);border-radius:16px;padding:10px 12px}.kpi span{display:block;font-size:13px;color:var(--gold)}.kpi b{display:block;font-size:20px}.kpi i{font-style:normal;font-size:12px;color:var(--mute)}
-.af{grid-template-columns:1fr 1fr}.toa{display:block;margin-top:4px;background:none;border:0;padding:0;color:var(--gold);font:inherit;font-size:12.5px;cursor:pointer}
+.af{grid-template-columns:1fr 1fr}.pqs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pqb{border:1px solid var(--edge);background:var(--card2);color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:13.5px;min-height:38px}.toa{display:block;margin-top:4px;background:none;border:0;padding:0;color:var(--gold);font:inherit;font-size:12.5px;cursor:pointer}
 .ast{padding:12px 0;border-bottom:1px solid var(--line)}.ast .t{display:flex;justify-content:space-between;gap:10px}.ast .tr{height:8px;border-radius:4px;background:var(--line);margin:8px 0;overflow:hidden}.ast .tr div{height:100%;background:var(--gold)}.ast .s{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
 .rentw{margin-top:14px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}.rentw>b{display:block;margin-bottom:10px}.rentw>div{display:flex;gap:10px;align-items:flex-end}.rentw label{flex:1;display:grid;gap:5px;font-size:13px;color:var(--mute)}.rentw .btn{white-space:nowrap}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}.mnav b{font-size:20px}.arr{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);font-size:24px;line-height:1}.arr:disabled{opacity:.3}
@@ -335,9 +335,12 @@ function rMon(){
   <div class="card main"><h3>مصروفات الشهر <small>${raw(r.ex)} ريال</small></h3>
     ${el.length?el.map(([k,v])=>`<div class="prow mrow"><span>${k}</span><div class="pbar"><div class="${k==='بدون تصنيف'?'r':''}" style="width:${W(v,emx)}%"></div></div><span class="v num">${raw(v)}</span></div>`).join(''):'<p class="mute" style="margin:0">ما فيه مصروفات</p>'}
   </div></div>
-  <div class="acts"><button class="btn ghost" data-edit="${m}">✏️ تعديل ${MN[m]}</button><button class="btn ghost" data-rep="month" data-m="${m}">🖨️ تقرير الشهر</button></div>`}`;
+  <div class="acts"><button class="btn ghost" data-edit="${m}">✏️ تعديل ${MN[m]}</button><button class="btn ghost" data-rep="month" data-m="${m}">🖨️ تقرير الشهر</button></div>`}${periodCard()}`;
 }
-$('p-mon').addEventListener('click',e=>{const v=e.target.closest('[data-mv]');if(v){MV=Math.max(0,Math.min(11,+v.dataset.mv));rMon();return}
+$('p-mon').addEventListener('change',e=>{if(e.target.id==='p-a')PA=+e.target.value;if(e.target.id==='p-b')PB=+e.target.value});
+$('p-mon').addEventListener('click',e=>{const q=e.target.closest('[data-pq]');if(q){const L=lastT();PB=L;PA=L-(+q.dataset.pq)+1;rMon();return}
+  if(e.target.id==='p-go'){PA=+$('p-a').value;PB=+$('p-b').value;if(PA>PB){$('p-err').textContent='«من» لازم يكون قبل «إلى»';return}if(PB-PA>35){$('p-err').textContent='أقصى شي 36 شهر';return}openRep(periodModel(PA,PB));return}
+const v=e.target.closest('[data-mv]');if(v){MV=Math.max(0,Math.min(11,+v.dataset.mv));rMon();return}
   const ed=e.target.closest('[data-edit]');if(ed){M=+ed.dataset.edit;tab='rec';render();scrollTo({top:0})}});
 function rRec(){
   const r=calc(Y,M),d=r.d,pv=M?calc(Y,M-1):calc(Y-1,11),ly=calc(Y-1,M);
@@ -524,6 +527,32 @@ function yearModel(y){
      ...(()=>{const L=ALIST().filter(a=>{const s0=num(a.y)*12+num(a.m);return s0<=y*12+11&&s0+aN(a)>y*12});if(!L.length)return[];const R=L.map(a=>{let c=0,v=0;MN.forEach((_,m)=>(get(y,m).expenses||[]).forEach(e=>{if(e.aid===a.id){c++;v+=num(e.amount)}}));const e=num(a.y)*12+num(a.m)+aN(a)-1;return[a.note,MN[num(a.m)]+' '+a.y,r2(a.amount),a.years+' سنين',r2(aPer(a)),c+' قسط · '+raw(v),MN[e%12]+' '+Math.floor(e/12)]});return[{t:'المصاريف المقسّطة',head:['الاسم','الشراء','المبلغ','يتقسم على','قسط الشهر','انسجل في '+y,'آخر قسط'],rows:R}]})(),
      {t:'تفاصيل المصروفات',head:['الشهر','البيان','النوع','المبلغ'],rows:list,tot:['المجموع','','',r2(list.reduce((a,x)=>a+x[3],0))]}]};
 }
+// تقرير فترة: من شهر إلى شهر (ممكن بين سنتين). t = سنة*12 + شهر
+const tY=t=>Math.floor(t/12),tM=t=>t%12,tN=t=>MN[tM(t)]+' '+tY(t);
+function pSum(a,b){const R=[];for(let t=a;t<=b;t++){const r=calc(tY(t),tM(t));R.push({t,r})}
+  const z=k=>R.reduce((x,o)=>x+num(o.r.d[k]),0),S={R,inc:R.reduce((x,o)=>x+o.r.inc,0),ex:R.reduce((x,o)=>x+o.r.ex,0),sal:R.reduce((x,o)=>x+o.r.sal,0),cash:z('cash'),network:z('network'),tamara:z('tamara'),tops:z('tamaraOps'),tailor:z('tailor'),ready:z('ready')};
+  S.net=S.inc-S.ex-S.sal;S.has=R.some(o=>o.r.has);S.n=R.length;return S}
+function periodModel(a,b){const S=pSum(a,b),cm={},list=[];
+  S.R.forEach(({t})=>{const y=tY(t),m=tM(t);if(rent(y)){cm['إجار']=(cm['إجار']||0)+rent(y);list.push([tN(t),'إيجار المحل (تلقائي)','إجار',r2(rent(y))])}
+    (get(y,m).expenses||[]).forEach(e=>{const k=CATS.includes(e.cat)?e.cat:'بدون نوع';cm[k]=(cm[k]||0)+num(e.amount);list.push([tN(t),e.note||'-',k,r2(e.amount)])})});
+  const cl=Object.entries(cm).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]),ct=cl.reduce((x,c)=>x+c[1],0),P=pSum(a-12,b-12),pc=(n,o)=>o?(n>=o?'+':'')+Math.round((n-o)/Math.abs(o)*100)+'%':'-';
+  const best=S.R.filter(o=>o.r.has).sort((x,y)=>y.r.net-x.r.net),per=tN(a)+' – '+tN(b);
+  return{title:'تقرير فترة '+per,per:per+' ('+S.n+' شهور)',no:'ACC-P-'+stamp().replace(/[-:T]/g,'').slice(4,12),
+   K:[['الدخل',r2(S.inc),'كاش '+raw(S.cash)+' · شبكة '+raw(S.network)+' · تمارا '+raw(S.tamara)],['المصروفات',r2(S.ex),S.inc?Math.round(S.ex/S.inc*100)+'% من الدخل':''],['الرواتب',r2(S.sal),S.inc?Math.round(S.sal/S.inc*100)+'% من الدخل':''],['صافي الربح',r2(S.net),S.inc?(S.net<0?'تخسر ':'يبقى ')+Math.abs(Math.round(S.net/S.inc*100))+' من كل 100':''],['متوسط الشهر',r2(S.net/S.n),'دخل '+raw(S.inc/S.n)+' بالشهر'],['تمارا',r2(S.tamara),raw(S.tops)+' عملية'],['ثياب تفصيل',S.tailor,''],['ثياب جاهز',S.ready,'']],
+   S:[{t:'الشهور',head:['الشهر','كاش','شبكة','تمارا','الدخل','المصروفات','الرواتب','صافي الربح','تفصيل','جاهز'],rows:S.R.map(({t,r})=>[tN(t),r2(r.d.cash),r2(r.d.network),r2(r.d.tamara),r2(r.inc),r2(r.ex),r2(r.sal),r2(r.net),num(r.d.tailor),num(r.d.ready)]),tot:['المجموع',r2(S.cash),r2(S.network),r2(S.tamara),r2(S.inc),r2(S.ex),r2(S.sal),r2(S.net),S.tailor,S.ready]},
+     ...(best.length>1?[{t:'أفضل وأضعف شهر',head:['','الشهر','الدخل','صافي الربح'],rows:[['أفضل',tN(best[0].t),r2(best[0].r.inc),r2(best[0].r.net)],['أضعف',tN(best.at(-1).t),r2(best.at(-1).r.inc),r2(best.at(-1).r.net)]]}]:[]),
+     {t:'المصروفات حسب النوع',head:['النوع','المبلغ','النسبة'],rows:cl.map(([k,v])=>[k,r2(v),(ct?Math.round(v/ct*100):0)+'%']),tot:['المجموع',r2(ct),'100%']},
+     ...(P.has?[{t:'مقارنة بنفس الفترة السنة اللي قبل ('+tN(a-12)+' – '+tN(b-12)+')',head:['','السنة اللي قبل','هالفترة','الفرق','التغيّر'],rows:[['الدخل',r2(P.inc),r2(S.inc),r2(S.inc-P.inc),pc(S.inc,P.inc)],['المصروفات',r2(P.ex),r2(S.ex),r2(S.ex-P.ex),pc(S.ex,P.ex)],['الرواتب',r2(P.sal),r2(S.sal),r2(S.sal-P.sal),pc(S.sal,P.sal)],['صافي الربح',r2(P.net),r2(S.net),r2(S.net-P.net),pc(S.net,P.net)]]}]:[]),
+     {t:'تفاصيل المصروفات',head:['الشهر','البيان','النوع','المبلغ'],rows:list,tot:['المجموع','','',r2(list.reduce((x,r)=>x+r[3],0))]}]}}
+let PA=null,PB=null;
+function lastT(){let L=0;allYears().forEach(y=>MN.forEach((_,m)=>{const r=calc(y,m);if(r.has)L=Math.max(L,y*12+m)}));return L||(new Date().getFullYear()*12+new Date().getMonth())}
+function periodCard(){const ys=allYears(),T=[];ys.forEach(y=>MN.forEach((_,m)=>T.push(y*12+m)));const L=lastT();if(PA===null){PA=L-3;PB=L}
+  const opt=v=>T.map(t=>`<option value="${t}" ${t===v?'selected':''}>${tN(t)}</option>`).join('');
+  return `<div class="card"><h3>📊 تقرير فترة <small>من شهر إلى شهر</small></h3>
+  <div class="form af"><label>من<select class="keep" id="p-a">${opt(PA)}</select></label><label>إلى<select class="keep" id="p-b">${opt(PB)}</select></label></div>
+  <div class="pqs"><button class="pqb" data-pq="3">آخر 3 شهور</button><button class="pqb" data-pq="6">آخر 6 شهور</button><button class="pqb" data-pq="12">آخر 12 شهر</button></div>
+  <p class="mute" id="p-err" style="margin:0 0 8px;font-size:13px"></p>
+  <button class="btn" id="p-go" style="width:100%">اطلع التقرير</button></div>`}
 function monthModel(y,m){
   const r=calc(y,m),ly=calc(y-1,m),list=[];if(rent(y))list.push(['إيجار المحل (تلقائي)','إجار',r2(rent(y))]);
   (r.d.expenses||[]).forEach(e=>list.push([e.note||'-',CATS.includes(e.cat)?e.cat:'بدون نوع',r2(e.amount)]));
