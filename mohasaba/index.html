@@ -243,13 +243,13 @@ function aDone(a){let c=0,v=0;for(const k in months)(months[k].expenses||[]).for
 // الكاش والبنك: رصيد البداية في years/bal، وكل شهر: الدخل والمصروفات (pay) والرواتب (salBank) والحركات (moves)
 const BAL=()=>years.bal||null,bT=()=>BAL()?num(BAL().y)*12+num(BAL().m):Infinity;
 function saveBal(b){years.bal=b;render();if(db)db.doc('years/bal').set(b).then(ok,fail);else fail()}
-const MOV={dep:['إيداع كاش في البنك','cash','bank'],wd:['سحب من البنك للكاش','bank','cash'],oc:['سحب شخصي من الكاش','cash',''],ob:['سحب شخصي من البنك','bank',''],ic:['إضافة من جيبي للكاش','','cash'],ib:['إضافة من جيبي للبنك','','bank']};
-const unpaid=(y,m)=>(get(y,m).expenses||[]).filter(e=>!e.aid&&e.pay!=='cash'&&e.pay!=='bank');
-function flow(y,m){const d=get(y,m),t=y*12+m,f={cIn:num(d.cash),bIn:num(d.network)+num(d.tamara),cOut:0,bOut:0,cExp:0,bExp:0,cSal:0,bSal:0,own:0,add:0,buy:0};
+const MOV={dep:['إيداع كاش في البنك','cash','bank'],wd:['سحب من البنك للكاش','bank','cash'],oc:['سحب شخصي من الكاش','cash',''],ob:['سحب شخصي من البنك','bank',''],ic:['إضافة من جيبي للكاش','','cash'],ib:['إضافة من جيبي للبنك','','bank'],pc:['دفع مقدم من الكاش (مثل إيجار السنة)','cash',''],pb:['دفع مقدم من البنك (مثل إيجار السنة)','bank','']};
+const unpaid=(y,m)=>(get(y,m).expenses||[]).filter(e=>!e.aid&&!['cash','bank','pre'].includes(e.pay));
+function flow(y,m){const d=get(y,m),t=y*12+m,f={cIn:num(d.cash),bIn:num(d.network)+num(d.tamara),cOut:0,bOut:0,cExp:0,bExp:0,cSal:0,bSal:0,own:0,add:0,buy:0,pre:0};
   (d.expenses||[]).forEach(e=>{if(e.aid)return;if(e.pay==='bank')f.bExp+=num(e.amount);else if(e.pay==='cash')f.cExp+=num(e.amount)});
   f.bSal=Math.min(netSal(d),num(d.salBank));f.cSal=netSal(d)-f.bSal;
   ALIST().forEach(a=>{if(num(a.y)*12+num(a.m)===t&&(a.pay==='cash'||a.pay==='bank')){f.buy+=num(a.amount);if(a.pay==='bank')f.bOut+=num(a.amount);else f.cOut+=num(a.amount)}});
-  (d.moves||[]).forEach(v=>{const k=MOV[v.t];if(!k)return;const a=num(v.amount);if(k[1]==='cash')f.cOut+=a;if(k[1]==='bank')f.bOut+=a;if(k[2]==='cash')f.cIn+=a;if(k[2]==='bank')f.bIn+=a;if(!k[2])f.own+=a;if(!k[1])f.add+=a});
+  (d.moves||[]).forEach(v=>{const k=MOV[v.t];if(!k)return;const a=num(v.amount);if(k[1]==='cash')f.cOut+=a;if(k[1]==='bank')f.bOut+=a;if(k[2]==='cash')f.cIn+=a;if(k[2]==='bank')f.bIn+=a;if(v.t==='oc'||v.t==='ob')f.own+=a;if(v.t==='pc'||v.t==='pb')f.pre+=a;if(!k[1])f.add+=a});
   f.cOut+=f.cExp+f.cSal;f.bOut+=f.bExp+f.bSal;return f}
 function bal(y,m){const S=bT(),t=y*12+m;if(t<S)return null;let c=num(BAL().cash),b=num(BAL().bank),r=null;
   for(let k=S;k<=t;k++){const f=flow(Math.floor(k/12),k%12);r={oc:c,ob:b,f,cc:c+f.cIn-f.cOut,cb:b+f.bIn-f.bOut};c=r.cc;b=r.cb}return r}
@@ -383,7 +383,7 @@ function rRec(){
   const ed=editIdx>=0?(d.expenses||[])[editIdx]:null;
   $('p-rec').innerHTML=`
   <div class="months">${MN.map((n,i)=>`<button data-m="${i}" aria-pressed="${i===M}">${n}</button>`).join('')}</div>
-  ${needRent(Y,M)?`<div class="rentw"><b>⚠ ما سجلت إيجار ${MN[M]}</b><div><label>المبلغ<input type="number" inputmode="decimal" id="r-amt" class="keep" value="${Math.round(lastRent(Y,M)*100)/100||''}" placeholder="0"></label><button class="btn" id="addRent">أضف الإيجار</button></div></div>`:''}
+  ${needRent(Y,M)?`<div class="rentw"><b>⚠ ما سجلت إيجار ${MN[M]}</b><div><label>المبلغ<input type="number" inputmode="decimal" id="r-amt" class="keep" value="${Math.round(lastRent(Y,M)*100)/100||''}" placeholder="0"></label><button class="btn" id="addRent">أضف الإيجار</button></div><small class="mute" style="display:block;margin-top:6px">ينضاف «مدفوع مقدم»: ينحسب على الربح وما ينقص من الكاش أو البنك</small></div>`:''}
   ${instDue(Y,M).map(({a,k})=>`<div class="rentw"><b>⚠ قسط «${esc(a.note)}» لشهر ${MN[M]}</b><div><span class="mute" style="flex:1">${raw(aPer(a),2)} ريال · قسط ${k} من ${aN(a)}</span><button class="btn" data-inst="${a.id}">سجّل القسط</button></div></div>`).join('')}
   <div class="hero" style="margin-top:14px"><small>${MN[M]} ${Y} · صافي الربح</small><b class="num ${r.net<0?'neg':''}">${r.net<0?'('+raw(r.net,2)+')':raw(r.net,2)}</b>
   ${pv.has&&r.has?`<span class="sub">الدخل ${pct((r.inc-pv.inc)/pv.inc)} عن ${M?MN[M-1]:"ديسمبر "+(Y-1)}</span>`:''}
@@ -405,12 +405,12 @@ function rRec(){
     <label>المبلغ<input class="keep" type="number" inputmode="decimal" id="e-amt" required step="any" value="${ed?num(ed.amount):''}"></label>
     <label class="wide">البيان<input class="keep" id="e-note" placeholder="اقمشه شتوي" value="${ed?esc(ed.note):''}"></label>
     <label class="wide">النوع<select class="keep" id="e-cat">${CATS.map(c=>`<option ${ed&&ed.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
-    <div class="wide paysel" role="radiogroup" aria-label="دفعته من"><span>دفعته من</span>${[['cash','💵 كاش'],['bank','🏦 بنك']].map(([v,l])=>`<label><input type="radio" name="e-pay" value="${v}" ${(ed?ed.pay:lastPay)===v?'checked':''}>${l}</label>`).join('')}</div>
+    <div class="wide paysel" role="radiogroup" aria-label="دفعته من"><span>دفعته من</span>${[['cash','💵 كاش'],['bank','🏦 بنك'],['pre','📅 مدفوع مقدم']].map(([v,l])=>`<label><input type="radio" name="e-pay" value="${v}" ${(ed?ed.pay:lastPay)===v?'checked':''}>${l}</label>`).join('')}</div>
     <button class="btn" type="submit">${ed?'حفظ':'إضافة'}</button>
   </form>${ed?'<button class="btn ghost" id="cancelEdit" style="margin-top:8px">إلغاء التعديل</button>':''}</div>
   </div><div class="card main"><h3>مصروفات ${MN[M]} <small>${raw(r.ex,2)} ريال</small></h3>
   ${rent(Y)?`<div class="exp"><div>إيجار المحل<small>إجار · تلقائي من الإعدادات</small></div><b class="num">${raw(rent(Y),2)}</b><span></span><span></span></div>`:''}
-  ${(d.expenses||[]).map((e,i)=>`<div class="exp"><div>${esc(e.note)||'<span class="mute">بدون بيان</span>'}<small>${CATS.includes(e.cat)?esc(e.cat):'<span class="neg">بدون نوع</span>'}${e.aid?' · قسط (ما يطلع من الكاش أو البنك)':e.pay==='bank'?' · 🏦 بنك':e.pay==='cash'?' · 💵 كاش':Y*12+M>=bT()?' · <span class="neg">اختار كاش أو بنك ✎</span>':''}</small>${e.aid?'':`<button class="toa" data-toa="${i}">⇄ انقله للمصاريف المقسّطة</button>`}</div><b class="num">${raw(e.amount,2)}</b><button class="ico" data-ed="${i}" aria-label="تعديل">✎</button><button class="ico del" data-del="${i}" aria-label="حذف">✕</button></div>`).join('')}
+  ${(d.expenses||[]).map((e,i)=>`<div class="exp"><div>${esc(e.note)||'<span class="mute">بدون بيان</span>'}<small>${CATS.includes(e.cat)?esc(e.cat):'<span class="neg">بدون نوع</span>'}${e.aid?' · قسط (ما يطلع من الكاش أو البنك)':e.pay==='bank'?' · 🏦 بنك':e.pay==='cash'?' · 💵 كاش':e.pay==='pre'?' · 📅 مدفوع مقدم':Y*12+M>=bT()?' · <span class="neg">اختار كاش أو بنك ✎</span>':''}</small>${e.aid?'':`<button class="toa" data-toa="${i}">⇄ انقله للمصاريف المقسّطة</button>`}</div><b class="num">${raw(e.amount,2)}</b><button class="ico" data-ed="${i}" aria-label="تعديل">✎</button><button class="ico del" data-del="${i}" aria-label="حذف">✕</button></div>`).join('')}
   ${!(d.expenses||[]).length&&!rent(Y)?'<p class="mute">ما فيه مصروفات في هالشهر.</p>':''}</div></div>
   ${adjCard(d)}
   ${movesCard(d)}
@@ -429,7 +429,7 @@ $('p-rec').addEventListener('click',e=>{
   if(e.target.id==='m-add'){const a=num($('m-amt').value);if(!(a>0)){$('m-amt').focus();return}const d=structuredClone(get(Y,M));d.moves=[...(d.moves||[]),{t:$('m-t').value,amount:a,note:$('m-note').value.trim()}];save(Y,M,d);return}
   const md=e.target.closest('[data-mdel]');if(md){const d=structuredClone(get(Y,M)),v=(d.moves||[])[+md.dataset.mdel];if(v&&confirm(`تحذف «${MOV[v.t][0]}» ${raw(v.amount)}؟`)){d.moves.splice(+md.dataset.mdel,1);save(Y,M,d)}}});
 $('p-rec').addEventListener('click',e=>{const b=e.target.closest('[data-inst]');if(!b)return;const x=instDue(Y,M).find(z=>z.a.id===b.dataset.inst);if(!x)return;const d=structuredClone(get(Y,M));d.expenses=[...(d.expenses||[]),{amount:aPer(x.a),note:`${x.a.note} (قسط ${x.k} من ${aN(x.a)})`,cat:x.a.cat||'مصروفات تشغيل المحل',aid:x.a.id}];save(Y,M,d)});
-$('p-rec').addEventListener('click',e=>{if(e.target.id!=='addRent')return;const v=num($('r-amt').value);if(!(v>0)){$('r-amt').focus();return}const d=structuredClone(get(Y,M));d.expenses=[...(d.expenses||[]),{amount:v,note:'إيجار المحل',cat:'إجار'}];save(Y,M,d)});
+$('p-rec').addEventListener('click',e=>{if(e.target.id!=='addRent')return;const v=num($('r-amt').value);if(!(v>0)){$('r-amt').focus();return}const d=structuredClone(get(Y,M));d.expenses=[...(d.expenses||[]),{amount:v,note:'إيجار المحل',cat:'إجار',pay:'pre'}];save(Y,M,d)});
 $('p-rec').addEventListener('change',e=>{const f=e.target.id;if(!f.startsWith('f-'))return;const d=structuredClone(get(Y,M));d[f.slice(2)]=num(e.target.value);save(Y,M,d)});
 $('p-rec').addEventListener('submit',e=>{
   e.preventDefault();const a=num($('e-amt').value);if(!a)return;
@@ -569,7 +569,7 @@ const XL=(()=>{const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++
  return{book,save,table,val}})()
 function yearModel(y){
   const c=yc(y),cl=cats(y),ct=cl.reduce((a,x)=>a+x[1],0),list=[];
-  MN.forEach((_,m)=>{if(rent(y))list.push([MN[m],'إيجار المحل (تلقائي)','إجار','-',r2(rent(y))]);(get(y,m).expenses||[]).forEach(e=>list.push([MN[m],e.note||'-',CATS.includes(e.cat)?e.cat:'بدون نوع',(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':'-'),r2(e.amount)]))});
+  MN.forEach((_,m)=>{if(rent(y))list.push([MN[m],'إيجار المحل (تلقائي)','إجار','-',r2(rent(y))]);(get(y,m).expenses||[]).forEach(e=>list.push([MN[m],e.note||'-',CATS.includes(e.cat)?e.cat:'بدون نوع',(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':e.pay==='pre'?'مدفوع مقدم':'-'),r2(e.amount)]))});
   const cash=c.rows.reduce((a,r)=>a+num(r.d.cash),0),net=c.rows.reduce((a,r)=>a+num(r.d.network),0),tam=c.rows.reduce((a,r)=>a+num(r.d.tamara),0),tops=c.rows.reduce((a,r)=>a+num(r.d.tamaraOps),0);
   return{title:'التقرير السنوي '+y,per:'يناير – ديسمبر '+y,no:'ACC-'+y+'-'+stamp().replace(/[-:T]/g,'').slice(4,12),
    K:[['الدخل',r2(c.inc),'كاش '+raw(cash)+' · شبكة '+raw(net)+' · تمارا '+raw(tam)],['المصروفات',r2(c.ex),c.inc?Math.round(c.ex/c.inc*100)+'% من الدخل':''],['الرواتب',r2(c.sal),c.inc?Math.round(c.sal/c.inc*100)+'% من الدخل':''],['صافي الربح',r2(c.net),c.inc?'هامش الربح '+Math.round(c.net/c.inc*100)+'%':''],['تمارا',r2(tam),raw(tops)+' عملية'],['ثياب تفصيل',c.tailor,''],['ثياب جاهز',c.ready,'']],
@@ -587,7 +587,7 @@ function pSum(a,b){const R=[];for(let t=a;t<=b;t++){const r=calc(tY(t),tM(t));R.
   S.net=S.inc-S.ex-S.sal;S.has=R.some(o=>o.r.has);S.n=R.length;return S}
 function periodModel(a,b){const S=pSum(a,b),cm={},list=[];
   S.R.forEach(({t})=>{const y=tY(t),m=tM(t);if(rent(y)){cm['إجار']=(cm['إجار']||0)+rent(y);list.push([tN(t),'إيجار المحل (تلقائي)','إجار','-',r2(rent(y))])}
-    (get(y,m).expenses||[]).forEach(e=>{const k=CATS.includes(e.cat)?e.cat:'بدون نوع';cm[k]=(cm[k]||0)+num(e.amount);list.push([tN(t),e.note||'-',k,(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':'-'),r2(e.amount)])})});
+    (get(y,m).expenses||[]).forEach(e=>{const k=CATS.includes(e.cat)?e.cat:'بدون نوع';cm[k]=(cm[k]||0)+num(e.amount);list.push([tN(t),e.note||'-',k,(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':e.pay==='pre'?'مدفوع مقدم':'-'),r2(e.amount)])})});
   const cl=Object.entries(cm).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]),ct=cl.reduce((x,c)=>x+c[1],0),P=pSum(a-12,b-12),pc=(n,o)=>o?(n>=o?'+':'')+Math.round((n-o)/Math.abs(o)*100)+'%':'-';
   const best=S.R.filter(o=>o.r.has).sort((x,y)=>y.r.net-x.r.net),per=tN(a)+' – '+tN(b);
   return{title:'تقرير فترة '+per,per:per+' ('+S.n+' شهور)',no:'ACC-P-'+stamp().replace(/[-:T]/g,'').slice(4,12),
@@ -609,6 +609,7 @@ function balCard(y,m){const B=bal(y,m);if(!B)return BAL()?'':`<div class="card">
   <div><h4>🏦 البنك</h4>${L('أول الشهر',sg(B.ob))}${L('+ شبكة وتمارا وإيداع',raw(f.bIn,2),'pos')}${L('− مصروفات',raw(f.bExp,2),'neg')}${L('− رواتب تحويل',raw(f.bSal,2),'neg')}${f.bOut-f.bExp-f.bSal?L('− سحب / شراء',raw(f.bOut-f.bExp-f.bSal,2),'neg'):''}
     <div class="kv tot"><span>المفروض يكون في البنك</span><b class="${B.cb<0?'neg':''}">${sg(B.cb)}</b></div>
     <label class="cnt">شفت التطبيق ولقيت<input type="number" inputmode="decimal" id="c-bank" class="keep" value="${d.bankCount??''}" placeholder="اختياري"></label>${d.bankCount!=null&&d.bankCount!==''?diff(num(d.bankCount),B.cb):''}</div></div>
+  ${f.pre?`<p class="mute" style="margin:10px 0 0;font-size:13.5px">دفع مقدم هالشهر: <b>${raw(f.pre,2)}</b> (المصروف نفسه ينحسب على الشهور)</p>`:''}
   ${f.own?`<p class="mute" style="margin:10px 0 0;font-size:13.5px">سحب شخصي هالشهر: <b>${raw(f.own,2)}</b> (ما انحسب مصروف على المحل)</p>`:''}</div>`}
 function balSec(a,b){const R=[];for(let t=Math.max(a,bT());t<=b;t++){const B=bal(Math.floor(t/12),t%12);if(B)R.push([tN(t),r2(B.oc),r2(B.f.cIn),r2(B.f.cOut),r2(B.cc),r2(B.ob),r2(B.f.bIn),r2(B.f.bOut),r2(B.cb),r2(B.f.own)])}
   return R.length?[{t:'الكاش والبنك',head:['الشهر','كاش أول','كاش دخل','كاش طلع','كاش آخر','بنك أول','بنك دخل','بنك طلع','بنك آخر','سحب شخصي'],rows:R}]:[]}
@@ -625,7 +626,7 @@ function periodCard(){const ys=allYears(),T=[];ys.forEach(y=>MN.forEach((_,m)=>T
   <button class="btn" id="p-go" style="width:100%">اطلع التقرير</button></div>`}
 function monthModel(y,m){
   const r=calc(y,m),ly=calc(y-1,m),list=[];if(rent(y))list.push(['إيجار المحل (تلقائي)','إجار',r2(rent(y))]);
-  (r.d.expenses||[]).forEach(e=>list.push([e.note||'-',CATS.includes(e.cat)?e.cat:'بدون نوع',(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':'-'),r2(e.amount)]));if(rent(y))list[0].splice(2,0,'-');
+  (r.d.expenses||[]).forEach(e=>list.push([e.note||'-',CATS.includes(e.cat)?e.cat:'بدون نوع',(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':e.pay==='pre'?'مدفوع مقدم':'-'),r2(e.amount)]));if(rent(y))list[0].splice(2,0,'-');
   const S=[{t:'المصروفات',head:['البيان','النوع','الدفع','المبلغ'],rows:list,tot:['المجموع','','',r2(r.ex)]},...adjSec(y*12+m,y*12+m),...balSec(y*12+m,y*12+m),...movSec(y*12+m,y*12+m)];
   if(ly.has||ly.ex)S.push({t:'مقارنة مع '+MN[m]+' '+(y-1),head:['البند',MN[m]+' '+(y-1),MN[m]+' '+y,'الفرق'],rows:[['الدخل',r2(ly.inc),r2(r.inc),r2(r.inc-ly.inc)],['المصروفات',r2(ly.ex),r2(r.ex),r2(r.ex-ly.ex)],['الرواتب',r2(ly.sal),r2(r.sal),r2(r.sal-ly.sal)],['صافي الربح',r2(ly.net),r2(r.net),r2(r.net-ly.net)]]});
   return{title:'تقرير شهر '+MN[m]+' '+y,per:MN[m]+' '+y,no:'ACC-'+y+p2(m+1)+'-'+stamp().replace(/[-:T]/g,'').slice(6,12),
@@ -679,7 +680,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(
 document.addEventListener('click',e=>{if(e.target.id!=='bk')return;const b=e.target;b.disabled=true;b.textContent='جاري تجهيز الملف…';
   try{const ys=allYears(),mr=[],er=[],vr=[],jr=[];
     ys.forEach(y=>MN.forEach((n,m)=>{const r=calc(y,m);if(r.has||r.ex||num(r.d.salaries)||(r.d.adj||[]).length)mr.push([y,n,r2(r.d.cash),r2(r.d.network),r2(r.d.tamara),num(r.d.tamaraOps),r2(r.inc),r2(r.ex),r2(r.sal),num(r.d.salBank),r2(r.net),num(r.d.tailor),num(r.d.ready),r.d.cashCount??'',r.d.bankCount??'']);(r.d.adj||[]).forEach(v=>jr.push([y,n,v.name||'',v.t==='ded'?'خصم':'عمولة',v.note||'',r2(v.amount)]));(r.d.moves||[]).forEach(v=>vr.push([y,n,(MOV[v.t]||['?'])[0],v.note||'',r2(v.amount)]));
-      if(rent(y))er.push([y,n,'إيجار المحل (تلقائي)','إجار','-',r2(rent(y))]);(r.d.expenses||[]).forEach(e=>er.push([y,n,e.note||'',CATS.includes(e.cat)?e.cat:'بدون نوع',(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':'-'),r2(e.amount)]))}));
+      if(rent(y))er.push([y,n,'إيجار المحل (تلقائي)','إجار','-',r2(rent(y))]);(r.d.expenses||[]).forEach(e=>er.push([y,n,e.note||'',CATS.includes(e.cat)?e.cat:'بدون نوع',(e.aid?'قسط':e.pay==='bank'?'بنك':e.pay==='cash'?'كاش':e.pay==='pre'?'مدفوع مقدم':'-'),r2(e.amount)]))}));
     XL.save(XL.book([XL.table('الشهور','كل الشهور',['السنة','الشهر','كاش','شبكة','تمارا','عمليات تمارا','الدخل','المصروفات','الرواتب','منها تحويل','صافي الربح','تفصيل','جاهز','الكاش (عدّيت)','البنك (التطبيق)'],mr),XL.table('المصروفات','كل المصروفات',['السنة','الشهر','البيان','النوع','الدفع','المبلغ'],er),XL.table('حركات','حركات الكاش والبنك',['السنة','الشهر','الحركة','ملاحظة','المبلغ'],vr),XL.table('خصومات','خصومات وعمولات العمال',['السنة','الشهر','العامل','النوع','السبب','المبلغ'],jr),XL.table('مقسطة','المصاريف المقسّطة',['الاسم','المبلغ','شهر الشراء','سنة الشراء','السنين','قسط الشهر','النوع','انسجل','باقي'],ALIST().map(x=>{const d=aDone(x);return[x.note,r2(x.amount),MN[num(x.m)],x.y,num(x.years),r2(aPer(x)),x.cat,r2(d.v),r2(num(x.amount)-d.v)]})),XL.table('الإعدادات','إعدادات السنين',['السنة','الإيجار السنوي','هدف الدخل الشهري'],ys.map(y=>[y,num(cfg(y).rent),num(cfg(y).target)]))]),'نسخة-احتياطية-محاسبة-فن-ردن-'+fd(stamp())+'.xlsx');
     b.textContent='انحفظ الملف ✓'}catch(err){b.textContent='ما قدرت أجهّز الملف'}
   setTimeout(()=>{b.disabled=false;b.textContent='تنزيل نسخة احتياطية'},2500)});
